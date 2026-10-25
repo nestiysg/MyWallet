@@ -158,16 +158,16 @@ class _GroupCard extends StatelessWidget {
     // as its total; for expenses, heading over the budget with what's
     // coming is a warning sign.
     final projectedSpent = controller.projectedSpent(summary);
-    // Red and "Over budget" only when the real budget is over (see
-    // FinanceGroupSummary.isOverBudget). 90% of the budget used, this
-    // period's share of a longer budget used up, or going over once
+    // Red and "Over budget" only for a real budget gone over (see
+    // FinanceGroupSummary.isOverBudget). 90% used, a virtual budget (a
+    // monthly budget's share of this week) gone over, or going over once
     // upcoming spending lands only shows a warning sign.
     final over = summary.isOverBudget;
     final warning =
         !over &&
         (summary.needsWarning ||
             (!isIncome &&
-                summary.isWholeBudget &&
+                !summary.isAllTime &&
                 summary.hasLimit &&
                 projectedSpent > summary.scaledLimit));
     final category = FinanceCategory.fromId(summary.group.iconId);
@@ -187,7 +187,8 @@ class _GroupCard extends StatelessWidget {
     final badgeLabel = isIncome
         ? '${_money(projectedSpent, currency)} Total'
         : summary.hasBudget
-        ? '${_moneyWhole(summary.diff, currency)} ${over ? 'Over budget' : 'Remaining'}'
+        ? '${_moneyWhole(summary.diff, currency)} '
+              '${over ? 'Over budget' : summary.isOver ? 'Over' : 'Remaining'}'
         : _money(summary.spent, currency);
     final progress = isIncome
         ? (summary.hasLimit

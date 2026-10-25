@@ -6,6 +6,12 @@ import '../../../routes/app_routes.dart';
 import '../../../shared/services/tips_service.dart';
 
 class NavController extends GetxController {
+  // Bottom tabs.
+  static const homeTab = 0;
+  static const expensesTab = 1;
+  static const incomeTab = 2;
+  static const settingsTab = 3;
+
   final currentIndex = 0.obs;
 
   @override

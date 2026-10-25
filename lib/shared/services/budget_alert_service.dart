@@ -13,7 +13,7 @@ import 'storage_service.dart';
 /// Each group is checked against its own real budget cycle (a weekly
 /// budget against this week, a yearly one against this year, a budget
 /// that never resets against all its spending), whatever period the
-/// Budgets tab is showing: a yearly budget's monthly share running out
+/// Expenses tab is showing: a yearly budget's monthly share running out
 /// is not an alarm. A group alerts once per cycle; the next cycle can
 /// alert again.
 ///

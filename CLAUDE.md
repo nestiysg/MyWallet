@@ -5,8 +5,14 @@ app, which is now **My Grocery** (`nestiysg/nestiymainapp`, `com.nestiy.app`). B
 the same nestiy.com accounts and read the same data through the website's PHP API
 (`api/finance.php`, `api/photos.php`, `api/auth.php`; the website repo is `nestiysg/WebSite`).
 
-- Flutter + GetX. Screens: Home (Nestiy greeting + summary), Budgets (finance groups and
-  transactions), Settings. No Firebase: there is no push and no old-account hand-off in this app.
+- Flutter + GetX. Tabs: Home (Nestiy greeting, cashflow graph and totals), Expenses and Income
+  (that type's finance groups and transactions), Settings. No Firebase: there is no push and no
+  old-account hand-off in this app. Over-budget notifications are local (BudgetAlertService).
+- Budgets: an over-budget alarm (red, Attention card, notification) only for a real budget gone
+  over; a period shorter than the budget (a monthly budget viewed by week) is a "virtual" share
+  that only shows a warning sign, as does 90% of a budget used.
+- The home graph uses finance.php action "daily" (website v76); with an older website it falls
+  back to one summary request per bar.
 - The app identifies itself to nestiy.com as `X-Nestiy-Client: nestiy-app` (an existing app client),
   so nestiy.com needs no code change. Apple sign-in needs `com.nestiy.mywallet` added to
   `apple_client_ids` in the website's `api/config.php`.

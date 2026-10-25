@@ -252,18 +252,23 @@ class FinanceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    fetchFinanceData();
+    fetchFinanceData().then((_) => _prefetch());
+    Get.find<BudgetAlertService>().check();
 
-    // Refresh when the Budgets tab (index 1) is selected.
+    // Refresh when the Expenses or Income tab is selected.
     final navController = Get.find<NavController>();
     _navWorker = ever(navController.currentIndex, (index) {
-      if (index == 1) fetchFinanceData();
+      if (index == NavController.expensesTab || index == NavController.incomeTab) {
+        fetchFinanceData();
+      }
     });
 
-    // Refresh when data changes (groups/items added, updated, deleted).
+    // Reload everything when data changes (groups/items added, updated,
+    // deleted); a new transaction may also push a group over its budget.
     final dataChangeService = Get.find<DataChangeService>();
     _dataChangeWorker = ever(dataChangeService.dataChanged, (_) {
-      fetchFinanceData();
+      fetchFinanceData(reload: true).then((_) => _prefetch());
+      Get.find<BudgetAlertService>().check();
     });
   }
 
@@ -293,107 +298,166 @@ class FinanceController extends GetxController {
     fetchFinanceData();
   }
 
-  Future<void> fetchFinanceData() async {
+  // What was loaded for each period viewed (key: period|offset), so
+  // switching back to one shows it at once while it reloads quietly.
+  // Cleared when anything changes.
+  final _cache = <String, _PeriodData>{};
+  // The groups, loaded once and again when anything changes; switching
+  // periods doesn't need them again.
+  List<FinanceGroupModel>? _groups;
+
+  String _keyOf(FinancePeriod p, int offset) =>
+      '${p.name}|${p == FinancePeriod.all ? 0 : offset}';
+
+  String get _currentKey => _keyOf(period.value, periodOffset.value);
+
+  /// Shows the selected period: straight from the cache when it was
+  /// loaded before, then fresh from nestiy.com. [reload] also reloads
+  /// the groups and forgets the other periods (after a change).
+  Future<void> fetchFinanceData({bool reload = false}) async {
+    if (reload) _cache.clear();
+    final p = period.value;
+    final offset = periodOffset.value;
+    final key = _keyOf(p, offset);
+    final cached = _cache[key];
+    if (cached != null) _apply(cached);
+    final showSpinner = cached == null;
     try {
-      isLoading.value = true;
+      if (showSpinner) isLoading.value = true;
+      if (reload || _groups == null) _groups = await _api.groups();
+      final data = await _load(p, offset, _groups!);
+      _cache[key] = data;
+      if (_currentKey == key) _apply(data);
+      _checkLater(p, offset, data);
+    } catch (e) {
+      if (cached == null) {
+        customSnackBar(
+          text: e is ApiException ? e.message : 'Failed to load finance data.',
+          type: SnackBarType.error,
+        );
+      }
+    } finally {
+      if (showSpinner) isLoading.value = false;
+    }
+  }
 
-      // nestiy.com returns the groups in the user's order (see reorderGroups).
-      final groups = await _api.groups();
+  void _apply(_PeriodData data) {
+    recurringRules.assignAll(data.rules);
+    _upcomingRealTotals = data.upcoming;
+    hasLaterData.value = data.hasLaterData;
+    groupSummaries.assignAll(data.summaries);
+  }
 
-      if (groups.isEmpty) {
-        groupSummaries.clear();
-        recurringRules.clear();
-        _upcomingRealTotals = {};
+  // One period's totals: each group's spend in the range, real future-
+  // dated transactions up to upcomingCutoff (someone pre-logging one
+  // ahead of time) and the active recurring rules; plus all-time spend
+  // for budgets that never reset. Both requests go at once.
+  Future<_PeriodData> _load(
+    FinancePeriod p,
+    int offset,
+    List<FinanceGroupModel> groups,
+  ) async {
+    final (start, end) = p.range(offset: offset);
+    final cutoff = p == FinancePeriod.all || offset != 0 ? null : p.fullEnd();
+    final needsAllTime = groups.any(
+      (g) =>
+          g.type == FinanceGroupType.expenses &&
+          g.limitAmount > 0 &&
+          g.resetFrequency == BudgetResetFrequency.none,
+    );
+    final now = DateTime.now();
+    final results = await Future.wait([
+      _api.summary(start: start, end: end, upcomingUntil: cutoff),
+      if (needsAllTime)
+        _api.summary(start: kAllTimeStart, end: end.isAfter(now) ? end : now),
+    ]);
+    final summary = results.first;
+    final allTime = needsAllTime ? results[1].spent : const <String, double>{};
+
+    return _PeriodData(
+      rules: summary.rules,
+      upcoming: summary.upcoming,
+      summaries: [
+        for (final group in groups)
+          FinanceGroupSummary(
+            group: group,
+            spent: summary.spent[group.id] ?? 0,
+            scaledLimit: group.scaledLimitAmount(period: p, periodStart: start),
+            isVirtual:
+                group.resetFrequency != BudgetResetFrequency.none &&
+                !group.budgetFitsIn(p),
+            allTimeSpent:
+                group.type == FinanceGroupType.expenses &&
+                    group.limitAmount > 0 &&
+                    group.resetFrequency == BudgetResetFrequency.none
+                ? allTime[group.id] ?? 0
+                : null,
+          ),
+      ],
+    );
+  }
+
+  // Whether the period after [offset] has anything in it yet, so the
+  // forward arrow can step into it. Checked after the period shows, so
+  // it never holds the screen up.
+  Future<void> _checkLater(FinancePeriod p, int offset, _PeriodData data) async {
+    if (p == FinancePeriod.all || offset < 0) return;
+    final next = (p.range(offset: offset + 1).$1, p.fullEnd(offset: offset + 1));
+    var later = data.rules.any((r) => r.active && _occurrences(r, next).isNotEmpty);
+    if (!later) {
+      try {
+        final s = await _api.summary(start: next.$1, end: next.$2);
+        later = s.spent.values.any((v) => v != 0);
+      } catch (_) {
         return;
       }
-
-      final offset = periodOffset.value;
-      final (start, end) = period.value.range(offset: offset);
-      // A group whose budget is longer than the viewed period (a yearly
-      // budget viewed by month) or never resets is judged on its whole
-      // budget cycle around this period, fetched separately below.
-      final now = DateTime.now();
-      final lastDay = end.isAfter(now) ? end : now;
-      final budgetRanges = <String, (DateTime, DateTime)>{};
-      final groupBudgetRange = <String, String>{};
-      for (final group in groups) {
-        if (group.type != FinanceGroupType.expenses ||
-            group.limitAmount <= 0 ||
-            group.budgetFitsIn(period.value)) {
-          continue;
-        }
-        final (cycleStart, cycleEnd) = group.resetFrequency.cycleRange(start);
-        final range = (cycleStart, cycleEnd.isAfter(lastDay) ? lastDay : cycleEnd);
-        final key = '${range.$1.millisecondsSinceEpoch}-${range.$2.millisecondsSinceEpoch}';
-        budgetRanges[key] = range;
-        groupBudgetRange[group.id] = key;
-      }
-      // The next period, to tell whether there's anything to step forward into.
-      final next = period.value != FinancePeriod.all && offset >= 0
-          ? (
-              period.value.range(offset: offset + 1).$1,
-              period.value.fullEnd(offset: offset + 1),
-            )
-          : null;
-
-      // Each group's spend in the range, real future-dated transactions
-      // up to upcomingCutoff (someone pre-logging one ahead of time), and
-      // the active recurring rules; then the longer budget cycles and the
-      // next period, all at once.
-      final budgetKeys = budgetRanges.keys.toList();
-      final results = await Future.wait([
-        _api.summary(start: start, end: end, upcomingUntil: upcomingCutoff),
-        for (final key in budgetKeys)
-          _api.summary(start: budgetRanges[key]!.$1, end: budgetRanges[key]!.$2),
-        if (next != null) _api.summary(start: next.$1, end: next.$2),
-      ]);
-      final summary = results.first;
-      final budgetSpent = {
-        for (var i = 0; i < budgetKeys.length; i++) budgetKeys[i]: results[i + 1].spent,
-      };
-
-      recurringRules.assignAll(summary.rules);
-      _upcomingRealTotals = summary.upcoming;
-      hasLaterData.value =
-          next != null &&
-          (results.last.spent.values.any((v) => v != 0) ||
-              summary.rules.any(
-                (r) => r.active && _occurrences(r, next).isNotEmpty,
-              ));
-
-      groupSummaries.assignAll([
-        for (final group in groups)
-          if (groupBudgetRange[group.id] case final key?)
-            FinanceGroupSummary(
-              group: group,
-              spent: summary.spent[group.id] ?? 0,
-              scaledLimit: group.scaledLimitAmount(
-                period: period.value,
-                periodStart: start,
-              ),
-              budgetSpent: budgetSpent[key]?[group.id] ?? 0,
-              budgetLimit: group.limitAmount,
-            )
-          else
-            FinanceGroupSummary(
-              group: group,
-              spent: summary.spent[group.id] ?? 0,
-              scaledLimit: group.scaledLimitAmount(
-                period: period.value,
-                periodStart: start,
-              ),
-            ),
-      ]);
-      // A new transaction may have pushed a group over its budget.
-      Get.find<BudgetAlertService>().check();
-    } catch (e) {
-      customSnackBar(
-        text: e is ApiException ? e.message : 'Failed to load finance data.',
-        type: SnackBarType.error,
-      );
-    } finally {
-      isLoading.value = false;
     }
+    data.hasLaterData = later;
+    if (_currentKey == _keyOf(p, offset)) hasLaterData.value = later;
+  }
+
+  // Loads the other periods' current totals (and last period's) in the
+  // background, so the first switch to them is instant too.
+  Future<void> _prefetch() async {
+    final groups = _groups;
+    if (groups == null) return;
+    final wanted = <(FinancePeriod, int)>[
+      for (final p in FinancePeriod.values) (p, 0),
+      if (period.value != FinancePeriod.all) (period.value, -1),
+    ];
+    await Future.wait([
+      for (final (p, offset) in wanted)
+        if (!_cache.containsKey(_keyOf(p, offset)))
+          _load(p, offset, groups).then((data) {
+            _cache[_keyOf(p, offset)] = data;
+            _checkLater(p, offset, data);
+          }).catchError((_) {}),
+    ]);
+  }
+
+  /// The Expenses or Income tab's groups, in the user's order.
+  List<FinanceGroupSummary> summariesOf(FinanceGroupType type) =>
+      groupSummaries.where((s) => s.group.type == type).toList();
+
+  /// Moves a group card on the Expenses or Income tab, where the indexes
+  /// count only that tab's groups. The other tab's groups keep their places.
+  Future<void> reorderGroupsOfType(
+    FinanceGroupType type,
+    int oldIndex,
+    int newIndex,
+  ) {
+    final ofType = [
+      for (var i = 0; i < groupSummaries.length; i++)
+        if (groupSummaries[i].group.type == type) i,
+    ];
+    if (oldIndex >= ofType.length) return Future.value();
+    // ReorderableListView reports newIndex as if the item were still in
+    // its old slot, so moving down overshoots by one.
+    if (newIndex > oldIndex) newIndex -= 1;
+    newIndex = newIndex.clamp(0, ofType.length - 1);
+    final from = ofType[oldIndex];
+    final to = ofType[newIndex];
+    return reorderGroups(from, to > from ? to + 1 : to);
   }
 
   /// Moves a group card on the Finance tab (long-press and drag) and
@@ -412,6 +476,9 @@ class FinanceController extends GetxController {
 
     try {
       await _api.reorderGroups([for (final s in reordered) s.group.id]);
+      // Other periods were loaded in the old order.
+      _groups = [for (final s in reordered) s.group];
+      _cache.removeWhere((key, _) => key != _currentKey);
     } catch (_) {
       groupSummaries.assignAll(previous);
       customSnackBar(
@@ -496,4 +563,14 @@ class FinanceController extends GetxController {
       );
     }
   }
+}
+
+/// One period's loaded totals (see FinanceController._load).
+class _PeriodData {
+  _PeriodData({required this.rules, required this.upcoming, required this.summaries});
+
+  final List<FinanceRecurringRuleModel> rules;
+  final Map<String, double> upcoming;
+  final List<FinanceGroupSummary> summaries;
+  bool hasLaterData = false;
 }

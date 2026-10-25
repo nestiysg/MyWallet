@@ -38,7 +38,9 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
                 child: Container(
                   height: 30,
                   decoration: BoxDecoration(
-                    color: selected ? AppTheme.white : Colors.transparent,
+                    // A solid deep-green pill (white text 5:1), so the chosen period
+                    // stands out in the dark theme as well as the light one.
+                    color: selected ? const Color(0xFF2E7D32) : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                     boxShadow: selected
                         ? [
@@ -55,8 +57,8 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
                     entry.value,
                     style: TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? AppTheme.textColor : AppTheme.greyColor,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      color: selected ? Colors.white : AppTheme.greyColor,
                     ),
                   ),
                 ),

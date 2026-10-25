@@ -52,6 +52,8 @@ class CreateFinanceGroupController extends GetxController {
       resetFrequency.value = args.resetFrequency;
       selectedCategory.value = FinanceCategory.fromId(args.iconId);
     } else {
+      // New from the Expenses or Income tab: start as that type.
+      if (args is FinanceGroupType) type.value = args;
       groupCode = _generateGroupCode();
     }
   }

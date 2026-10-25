@@ -70,38 +70,41 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
       final count = controller.periodCount.value;
       final summary = controller.budgetSummary;
       final scaled = controller.scaledLimit(group);
-      // A yearly budget viewed by month, or one that never resets, shows
-      // its whole budget; otherwise this period's (whole) budget.
-      final wholeBudget = summary == null || summary.isWholeBudget;
-      final spent = wholeBudget
-          ? actualSpent + upcomingTotal
-          : summary.budgetSpent;
-      final limit = wholeBudget ? scaled : summary.budgetLimit;
+      // A budget that never resets shows all of its spending against
+      // its whole limit; otherwise this period's spending (and what's
+      // still coming) against this period's budget.
+      final allTime = summary?.isAllTime ?? false;
+      final isVirtual = summary?.isVirtual ?? false;
+      final spent = allTime ? summary!.budgetSpent : actualSpent + upcomingTotal;
+      final limit = allTime ? summary!.budgetLimit : scaled;
       final hasLimit = limit > 0;
-      final over = summary?.isOverBudget ?? (hasLimit && actualSpent > limit);
+      // The alarm only for a real budget gone over; a virtual one (a
+      // monthly budget's share of this week) or the coming spending
+      // going over only warns.
+      final over =
+          summary?.isOverBudget ?? (!isVirtual && hasLimit && actualSpent > limit);
       final warning =
-          !over &&
-          ((summary?.needsWarning ?? false) ||
-              (hasLimit &&
-                  spent >= limit * FinanceGroupSummary.warningShare));
+          !over && hasLimit && spent >= limit * FinanceGroupSummary.warningShare;
       final currency = group.currency;
       final expenseWord = count == 1 ? 'expense' : 'expenses';
       final periodLabel = controller.selectedPeriod.label;
       final budgetScope = switch (group.resetFrequency) {
-        _ when wholeBudget => '',
         BudgetResetFrequency.none => ' · budget never resets',
-        final f => ' · ${f.name} budget',
+        final f when isVirtual => ' · share of the ${f.name} budget',
+        _ => '',
       };
       final subtitle =
           '$count $expenseWord $periodLabel'
-          '${wholeBudget && upcomingTotal > 0 ? ' + upcoming' : ''}$budgetScope';
+          '${!allTime && upcomingTotal > 0 ? ' + upcoming' : ''}$budgetScope';
       final title = over
           ? 'Over Budget'
-          : warning
-          ? (hasLimit && spent >= limit * FinanceGroupSummary.warningShare
-                ? 'Close to Budget'
-                : 'Over ${controller.selectedPeriod.label}’s share')
-          : 'Within Budget';
+          : !warning
+          ? 'Within Budget'
+          : spent <= limit
+          ? 'Close to Budget'
+          : isVirtual
+          ? 'Over ${controller.selectedPeriod.label}’s share'
+          : 'Over with upcoming';
 
       final bg = over ? _alarmBg : warning ? _overBg : _okBg;
       final border = over ? _alarmBorder : warning ? _overBorder : _okBorder;

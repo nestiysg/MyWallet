@@ -9,26 +9,27 @@ class FinanceGroupSummary {
   // group.limitAmount rescaled to the currently-selected reporting
   // period (see FinanceGroupModel.scaledLimitAmount).
   final double scaledLimit;
-  // The real budget this group is judged against, and what was spent
-  // against it. Same as spent/scaledLimit when the viewed period holds
-  // whole budget cycles. When it is shorter (a yearly budget viewed by
-  // month), these are the whole budget cycle around the viewed period;
-  // for a budget that never resets, all of the group's spending.
+  // What this group is judged against, and what was spent against it.
+  // Normally spent/scaledLimit. For a budget that never resets, all of
+  // the group's spending against its whole limit.
   final double budgetSpent;
   final double budgetLimit;
-  // False when budgetSpent/budgetLimit are a longer budget than the
-  // viewed period (see above).
-  final bool isWholeBudget;
+  // The viewed period is shorter than the group's budget (a monthly
+  // budget viewed by week): scaledLimit is only a share of the real
+  // budget, a "virtual" budget that can warn but never alarm.
+  final bool isVirtual;
+  // budgetSpent is all of the group's spending (a budget that never resets).
+  final bool isAllTime;
 
-  const FinanceGroupSummary({
+  FinanceGroupSummary({
     required this.group,
     required this.spent,
     required this.scaledLimit,
-    double? budgetSpent,
-    double? budgetLimit,
-  }) : budgetSpent = budgetSpent ?? spent,
-       budgetLimit = budgetLimit ?? scaledLimit,
-       isWholeBudget = budgetLimit == null;
+    this.isVirtual = false,
+    double? allTimeSpent,
+  }) : budgetSpent = allTimeSpent ?? spent,
+       budgetLimit = allTimeSpent == null ? scaledLimit : group.limitAmount,
+       isAllTime = allTimeSpent != null;
 
   /// Share of the budget used at which a group starts showing a warning.
   static const warningShare = 0.9;
@@ -39,17 +40,22 @@ class FinanceGroupSummary {
 
   bool get hasBudget => budgetLimit > 0;
 
-  /// Over its real budget: the only case that raises an over-budget
-  /// alarm. Income going over its target is good, so never for income.
-  bool get isOverBudget => isExpense && hasBudget && budgetSpent > budgetLimit;
+  /// Over a real budget: the only case that raises an over-budget alarm.
+  /// Not for a virtual budget, and never for income, where going over
+  /// the target is good.
+  bool get isOverBudget =>
+      isExpense && hasBudget && !isVirtual && budgetSpent > budgetLimit;
 
-  /// A warning sign without an alarm: 90% of the real budget used, or
-  /// this period's share of a longer budget used up.
+  /// Spent more than the budget shown, real or virtual.
+  bool get isOver => hasBudget && budgetSpent > budgetLimit;
+
+  /// A warning sign without an alarm: 90% of the budget used, or a
+  /// virtual budget gone over.
   bool get needsWarning =>
       isExpense &&
       !isOverBudget &&
-      ((hasBudget && budgetSpent >= budgetLimit * warningShare) ||
-          (!isWholeBudget && hasLimit && spent > scaledLimit));
+      hasBudget &&
+      budgetSpent >= budgetLimit * warningShare;
 
   double get diff => (budgetSpent - budgetLimit).abs();
 

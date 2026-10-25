@@ -85,6 +85,13 @@ class AppTheme {
   /// Red text for over-budget and low stock (a lighter red reads better on dark).
   static Color get dangerText => _pick(0xFFE72608, 0xFFF87171);
 
+  // Cashflow graph (home): income, expenses and the running cashflow.
+  // Teal / red / indigo rather than green / red, so they stay apart for
+  // colour-blind eyes (checked in both themes against the card colour).
+  static Color get chartIncome => _pick(0xFF0D9488, 0xFF0FA394);
+  static Color get chartExpense => _pick(0xFFDC2626, 0xFFEF4444);
+  static Color get chartCashflow => _pick(0xFF4F46E5, 0xFF7378F0);
+
   static Color get successSurface => _pick(0xFFF0FDF4, 0xFF15261B);
   static Color get successChip => _pick(0xFFDCFCE7, 0xFF1C3324);
   static Color get successBorder => _pick(0xFFBBF7D0, 0xFF25543A);

@@ -68,7 +68,7 @@ class DashboardPage extends GetView<FinanceController> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: _NestiyGreeting(
-                    onTap: () => navController.changePage(1),
+                    onTap: () => navController.changePage(NavController.expensesTab),
                   ),
                 ),
 
@@ -89,7 +89,7 @@ class DashboardPage extends GetView<FinanceController> {
                     }
 
                     return FinanceSummarySection(
-                      onSeeAll: () => navController.changePage(1),
+                      onSeeAll: () => navController.changePage(NavController.expensesTab),
                     );
                   }),
                 ),

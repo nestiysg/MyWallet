@@ -94,6 +94,26 @@ class FinanceApi {
     );
   }
 
+  /// Each day's income and expense totals for [start]..[end], by local
+  /// date (website v76). Keys are midnight of each day.
+  Future<Map<DateTime, (double, double)>> daily({required DateTime start, required DateTime end}) async {
+    final r = await _api.get('finance', 'daily', query: {
+      'start': '${start.millisecondsSinceEpoch}',
+      'end': '${end.millisecondsSinceEpoch}',
+      if (await timeZone() case final tz?) 'timeZone': tz,
+    });
+    final days = r['days'];
+    if (days is! Map) return {};
+    return {
+      for (final e in days.entries)
+        if (e.value is List && (e.value as List).length == 2)
+          DateTime.parse(e.key.toString()): (
+            ((e.value as List)[0] as num).toDouble(),
+            ((e.value as List)[1] as num).toDouble(),
+          ),
+    };
+  }
+
   /// A group's transactions, newest first. [byCode] searches transaction codes, else notes.
   Future<FinanceItemsPage> items({
     required String groupId,

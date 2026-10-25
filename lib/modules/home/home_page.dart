@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 import '../../theme/theme.dart';
 import '../dashboard/pages/dashboard_page.dart';
+import '../finance/models/finance_group_model.dart';
 import '../finance/pages/finance_page.dart';
 import '../settings/pages/settings_page.dart';
 import 'controllers/nav_controller.dart';
@@ -15,17 +16,20 @@ class HomePage extends GetView<NavController> {
 
   static const _navItems = [
     _NavItem(label: 'Home', assetPath: 'assets/images/home.svg'),
-    _NavItem(label: 'Budgets', assetPath: 'assets/images/finance.svg'),
+    _NavItem(label: 'Expenses', assetPath: 'assets/images/expenses.svg'),
+    _NavItem(label: 'Income', assetPath: 'assets/images/income.svg'),
     _NavItem(label: 'Settings', assetPath: 'assets/images/settings.svg'),
   ];
 
   Widget _buildTabPage(int index) {
     switch (index) {
-      case 0:
+      case NavController.homeTab:
         return const DashboardPage();
-      case 1:
-        return const FinancePage();
-      case 2:
+      case NavController.expensesTab:
+        return const FinancePage(type: FinanceGroupType.expenses);
+      case NavController.incomeTab:
+        return const FinancePage(type: FinanceGroupType.income);
+      case NavController.settingsTab:
         return const SettingsPage();
       default:
         return const DashboardPage();

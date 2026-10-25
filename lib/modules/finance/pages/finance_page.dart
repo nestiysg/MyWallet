@@ -5,19 +5,25 @@ import 'package:get/get.dart';
 import '../../../routes/app_routes.dart';
 import '../../../theme/theme.dart';
 import '../controllers/finance_controller.dart';
+import '../models/finance_group_model.dart';
 import '../widgets/finance_alert_card.dart';
 import '../widgets/finance_groups_section.dart';
 import '../widgets/finance_period_nav_strip.dart';
 import '../widgets/finance_period_selector.dart';
 import '../../../shared/widgets/nestiy.dart';
 
+/// The Expenses or Income tab: the period, then that type's groups.
 class FinancePage extends GetView<FinanceController> {
-  const FinancePage({super.key});
+  const FinancePage({super.key, required this.type});
+
+  final FinanceGroupType type;
+
+  bool get _isExpenses => type == FinanceGroupType.expenses;
 
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      onRefresh: controller.fetchFinanceData,
+      onRefresh: () => controller.fetchFinanceData(reload: true),
       color: AppTheme.primaryColor,
       child: Padding(
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
@@ -51,7 +57,7 @@ class FinancePage extends GetView<FinanceController> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Finances',
+                          _isExpenses ? 'Expenses' : 'Income',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
@@ -61,12 +67,18 @@ class FinancePage extends GetView<FinanceController> {
                       ),
                       _HeaderIconButton(
                         icon: Icons.create_new_folder_outlined,
-                        onTap: () => Get.toNamed(Routes.CREATE_FINANCE_GROUP),
+                        onTap: () => Get.toNamed(
+                          Routes.CREATE_FINANCE_GROUP,
+                          arguments: type,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       _HeaderIconButton(
                         icon: Icons.add_circle_outline,
-                        onTap: () => Get.toNamed(Routes.ADD_FINANCE_ITEM),
+                        onTap: () => Get.toNamed(
+                          Routes.ADD_FINANCE_ITEM,
+                          arguments: {'type': type},
+                        ),
                       ),
                     ],
                   ),
@@ -75,24 +87,28 @@ class FinancePage extends GetView<FinanceController> {
                 const FinancePeriodSelector(),
                 const FinancePeriodNavStrip(),
                 const SizedBox(height: 8),
-                const NestiyTip(
-                  id: 'finance_groups',
+                NestiyTip(
+                  id: _isExpenses ? 'finance_groups' : 'income_groups',
                   pose: NestiyPose.pointing,
-                  margin: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  message:
-                      'Each group is a budget for spending or a target for income. Tap a group '
-                      'to add transactions. Press and hold a group to drag it into your own order.',
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  message: _isExpenses
+                      ? 'Each group is a budget for your spending. Tap a group to add '
+                            'transactions. Press and hold a group to drag it into your own order.'
+                      : 'Each group is a target for your income, like Salary. Tap a group to '
+                            'add what you receive. Press and hold a group to reorder.',
                 ),
 
-                // Alert Card
-                Obx(
-                  () => FinanceAlertCard(
-                    overLimitSummaries: controller.overLimitSummaries,
+                // Alert Card (over-budget expenses only)
+                if (_isExpenses)
+                  Obx(
+                    () => FinanceAlertCard(
+                      overLimitSummaries: controller.overLimitSummaries,
+                    ),
                   ),
-                ),
 
                 // Groups Section (shimmer / empty / list)
                 Obx(() {
+                  final summaries = controller.summariesOf(type);
                   final showShimmer =
                       controller.isLoading.value &&
                       controller.groupSummaries.isEmpty;
@@ -101,14 +117,15 @@ class FinancePage extends GetView<FinanceController> {
                     return const FinanceGroupsSectionShimmer();
                   }
 
-                  if (controller.groupSummaries.isEmpty) {
-                    return const _FinanceEmptyState();
+                  if (summaries.isEmpty) {
+                    return _FinanceEmptyState(isExpenses: _isExpenses);
                   }
 
                   return FinanceGroupsSection(
-                    summaries: controller.groupSummaries,
+                    summaries: summaries,
                     onDeleteGroup: controller.deleteGroup,
-                    onReorder: controller.reorderGroups,
+                    onReorder: (from, to) =>
+                        controller.reorderGroupsOfType(type, from, to),
                   );
                 }),
 
@@ -123,18 +140,21 @@ class FinancePage extends GetView<FinanceController> {
 }
 
 class _FinanceEmptyState extends StatelessWidget {
-  const _FinanceEmptyState();
+  const _FinanceEmptyState({required this.isExpenses});
+
+  final bool isExpenses;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 24),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
       child: NestiyMessage(
         pose: NestiyPose.sleeping,
-        title: 'No budgets yet',
-        message:
-            'Tap the folder icon at the top to create a group: an expense budget '
-            '(like Food or Transport) or an income target (like Salary).',
+        title: isExpenses ? 'No budgets yet' : 'No income groups yet',
+        message: isExpenses
+            ? 'Tap the folder icon at the top to create a budget for your spending, '
+                  'like Food or Transport.'
+            : 'Tap the folder icon at the top to create an income group, like Salary.',
       ),
     );
   }

@@ -71,7 +71,7 @@ class FinanceItemsController extends GetxController {
     periodStart: _selectedRange.$1,
   );
 
-  /// This group's card on the Budgets tab, with its real budget and
+  /// This group's card on the Expenses or Income tab, with its real budget and
   /// warning state (see FinanceGroupSummary). Null until it has loaded.
   FinanceGroupSummary? get budgetSummary => _financeController?.groupSummaries
       .firstWhereOrNull((s) => s.group.id == groupId);

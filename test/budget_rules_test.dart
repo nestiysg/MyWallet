@@ -48,28 +48,36 @@ void main() {
   });
 
   group('alarms and warnings', () {
-    test('using up a yearly budget’s monthly share only warns', () {
+    test('a monthly budget viewed by week only warns when the week’s share is used up', () {
       final s = FinanceGroupSummary(
-        group: _group(BudgetResetFrequency.yearly),
-        spent: 150,
-        scaledLimit: 100,
-        budgetSpent: 400,
-        budgetLimit: 1200,
+        group: _group(BudgetResetFrequency.monthly, limit: 700),
+        spent: 200,
+        scaledLimit: 175,
+        isVirtual: true,
       );
       expect(s.isOverBudget, isFalse);
       expect(s.needsWarning, isTrue);
+      expect(s.isOver, isTrue);
     });
 
-    test('the real budget being over is an alarm', () {
+    test('the same budget viewed by month is an alarm', () {
       final s = FinanceGroupSummary(
-        group: _group(BudgetResetFrequency.yearly),
-        spent: 150,
-        scaledLimit: 100,
-        budgetSpent: 1300,
-        budgetLimit: 1200,
+        group: _group(BudgetResetFrequency.monthly, limit: 700),
+        spent: 723,
+        scaledLimit: 700,
       );
       expect(s.isOverBudget, isTrue);
       expect(s.needsWarning, isFalse);
+    });
+
+    test('a budget that never resets is judged on all its spending', () {
+      final s = FinanceGroupSummary(
+        group: _group(BudgetResetFrequency.none, limit: 500),
+        spent: 50,
+        scaledLimit: 500,
+        allTimeSpent: 520,
+      );
+      expect(s.isOverBudget, isTrue);
     });
 
     test('90% of a budget warns, less does not', () {

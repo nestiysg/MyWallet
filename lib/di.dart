@@ -5,6 +5,7 @@ import 'shared/services/storage_service.dart';
 import 'shared/services/theme_service.dart';
 import 'shared/services/tips_service.dart';
 import 'shared/services/data_change_service.dart';
+import 'shared/services/budget_alert_service.dart';
 
 Future<void> initDependencies() async {
   // Initialize Storage Service
@@ -24,4 +25,10 @@ Future<void> initDependencies() async {
 
   // Initialize Data Change Service
   Get.put<DataChangeService>(DataChangeService(), permanent: true);
+
+  // Over-budget notifications (needs the API and the signed-in account)
+  await Get.putAsync<BudgetAlertService>(
+    () => BudgetAlertService().init(),
+    permanent: true,
+  );
 }

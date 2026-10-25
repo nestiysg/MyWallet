@@ -1,13 +1,15 @@
 # dart run flutter_launcher_icons
-# My Wallet uses the official Nestiy logo (no app-specific artwork yet, see CLAUDE.md).
+# My Wallet's launcher icon is the owner's own artwork (a wallet with cash, a card and coins,
+# Oct 2026): assets/icon/source/app_icon_original.jpg, made full-bleed in assets/icon/app_icon.png.
+# The splash screen and in-app logo places still use the official Nestiy logo.
 flutter_launcher_icons:
-  image_path: "assets/logo.png"
+  image_path: "assets/icon/app_icon.png"
 
   android: "ic_launcher"
   min_sdk_android: 21 # android min sdk min:16, default 21
-  adaptive_icon_background: "assets/logo_background.png"
-  adaptive_icon_foreground: "assets/logo_foreground.png"
-  adaptive_icon_foreground_inset: 18
+  adaptive_icon_background: "#C0EBFD"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  adaptive_icon_foreground_inset: 16
 
   ios: true
   remove_alpha_ios: true

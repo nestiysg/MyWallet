@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../api/api_client.dart';
 import '../../../api/finance_api.dart';
+import '../../../shared/services/budget_alert_service.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../theme/app_theme.dart';
@@ -382,6 +383,8 @@ class FinanceController extends GetxController {
             ),
           ),
       ]);
+      // A new transaction may have pushed a group over its budget.
+      Get.find<BudgetAlertService>().check();
     } catch (e) {
       customSnackBar(
         text: e is ApiException ? e.message : 'Failed to load finance data.',

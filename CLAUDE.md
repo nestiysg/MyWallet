@@ -28,8 +28,11 @@ repo.
 
 **Never replace the official Nestiy logo** (the green house with the leaf, `assets/logo*.png` and
 `assets/images/logo.svg`) with the character. App icons, splash screens, sign-in screens, headers and
-other places for the logo keep it as it is; the character goes alongside it. My Wallet's launcher
-icon is the official logo until the owner provides app-specific artwork.
+other places for the logo keep it as it is; the character goes alongside it.
+
+**Exception, My Wallet app icon (owner's request, Oct 2026):** the launcher icon is the owner's own
+artwork (a green wallet with cash, a card and coins, `assets/icon/source/app_icon_original.jpg`),
+not the official logo. The splash screen and in-app logo places still use the official logo.
 
 **Whenever you create or change graphics** (icons, splash screens, illustrations, empty states,
 onboarding, store artwork), read the brand guide first and use Nestiy as described there.

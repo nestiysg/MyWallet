@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../shared/constants/app_constants.dart';
 import '../../../routes/app_routes.dart';
+import '../../../shared/services/budget_alert_service.dart';
 import '../../../shared/services/theme_service.dart';
 import '../../../shared/services/tips_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
@@ -82,6 +83,10 @@ class SettingsPage extends GetView<SettingsController> {
                       const SizedBox(height: 12),
                       const _ThemeChooser(),
                       const SizedBox(height: 28),
+                      const _SectionTitle(title: 'NOTIFICATIONS'),
+                      const SizedBox(height: 12),
+                      const _BudgetAlertsSwitch(),
+                      const SizedBox(height: 28),
                       const _SectionTitle(title: 'INFORMATION & SUPPORT'),
                       const SizedBox(height: 12),
                       Container(
@@ -157,6 +162,69 @@ class SettingsPage extends GetView<SettingsController> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _BudgetAlertsSwitch extends StatelessWidget {
+  const _BudgetAlertsSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final alerts = Get.find<BudgetAlertService>();
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.white,
+        borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppConstants.defaultPadding,
+        vertical: 8,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.notifications_active_outlined,
+            color: AppTheme.primaryColor,
+            size: 22,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Over-budget alerts',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Get a notification when a budget goes over its limit.',
+                  style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
+                ),
+              ],
+            ),
+          ),
+          Obx(
+            () => Switch.adaptive(
+              value: alerts.enabled.value,
+              activeTrackColor: AppTheme.primaryColor,
+              onChanged: alerts.setEnabled,
+            ),
+          ),
+        ],
       ),
     );
   }

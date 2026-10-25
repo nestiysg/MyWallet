@@ -38,28 +38,32 @@ class AddFinanceItemPage extends GetView<AddFinanceItemController> {
                   padding: const EdgeInsets.all(AppConstants.defaultPadding),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      NestiyTip(
+                    children: [
+                      const NestiyTip(
                         id: 'add_finance_item',
                         margin: EdgeInsets.only(bottom: 16),
                         message:
                             'Bills and salary that repeat? Turn on Recurring and I’ll add them for '
                             'you every week, month or year. You can also attach a photo of the bill.',
                       ),
-                      FinanceItemTypeToggle(),
-                      SizedBox(height: 20),
-                      FinanceItemGroupField(),
-                      SizedBox(height: 24),
-                      FinanceItemValueField(),
-                      SizedBox(height: 24),
-                      FinanceItemInfoField(),
-                      SizedBox(height: 24),
-                      FinanceItemDateField(),
-                      SizedBox(height: 24),
-                      FinanceItemRecurringSection(),
-                      SizedBox(height: 24),
-                      FinanceItemBillField(),
-                      SizedBox(height: 16),
+                      // Opened from the Expenses or Income tab (or a
+                      // group), the type is already set.
+                      if (!controller.typeLocked || controller.isEditMode) ...const [
+                        FinanceItemTypeToggle(),
+                        SizedBox(height: 20),
+                      ],
+                      const FinanceItemGroupField(),
+                      const SizedBox(height: 24),
+                      const FinanceItemValueField(),
+                      const SizedBox(height: 24),
+                      const FinanceItemInfoField(),
+                      const SizedBox(height: 24),
+                      const FinanceItemDateField(),
+                      const SizedBox(height: 24),
+                      const FinanceItemRecurringSection(),
+                      const SizedBox(height: 24),
+                      const FinanceItemBillField(),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),

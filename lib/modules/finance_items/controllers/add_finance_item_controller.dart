@@ -24,7 +24,18 @@ class AddFinanceItemController extends GetxController {
   bool _markedRemoteBillForDeletion = false;
 
   bool get isEditMode => _editingItem != null;
-  String get pageTitle => isEditMode ? 'Edit Item' : 'Add Item';
+  String get pageTitle => isEditMode
+      ? 'Edit Item'
+      : !typeLocked
+      ? 'Add Item'
+      : type.value == FinanceGroupType.expenses
+      ? 'Add Expense'
+      : 'Add Income';
+
+  /// Opened from the Expenses or Income tab, or from a group: the type is
+  /// set, so the Expenses / Income switch is hidden and only that
+  /// type's groups are offered.
+  bool typeLocked = false;
   String get submitButtonLabel => isEditMode ? 'Update Item' : 'Save Item';
 
   // ── Image upload tuning (matches My Grocery's item photos) ────────────
@@ -44,7 +55,7 @@ class AddFinanceItemController extends GetxController {
 
   final type = FinanceGroupType.expenses.obs;
 
-  // ── Groups dropdown ──────────────────────────────────────────
+  // ── Group picker (a grid of the type's groups) ────────────────
   final groups = <FinanceGroupModel>[].obs;
   final selectedGroup = Rxn<FinanceGroupModel>();
   final isGroupError = false.obs;
@@ -91,6 +102,7 @@ class AddFinanceItemController extends GetxController {
       _prefillGroupId = args['groupId']?.toString();
       if (args['type'] is FinanceGroupType) {
         type.value = args['type'] as FinanceGroupType;
+        typeLocked = true;
       }
       itemCode = _generateItemCode();
     } else {
@@ -120,7 +132,10 @@ class AddFinanceItemController extends GetxController {
     return 'FTX-$letters-$digits';
   }
 
-  // ── Fetch user's finance groups for the dropdown ──────────────
+  /// After a group was created from the picker.
+  Future<void> reloadGroups() => _fetchGroups();
+
+  // ── Fetch user's finance groups for the picker ────────────────
   Future<void> _fetchGroups() async {
     try {
       isFetchingGroups.value = true;

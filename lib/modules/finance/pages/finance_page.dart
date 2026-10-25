@@ -72,14 +72,6 @@ class FinancePage extends GetView<FinanceController> {
                           arguments: type,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      _HeaderIconButton(
-                        icon: Icons.add_circle_outline,
-                        onTap: () => Get.toNamed(
-                          Routes.ADD_FINANCE_ITEM,
-                          arguments: {'type': type},
-                        ),
-                      ),
                     ],
                   ),
                 ),

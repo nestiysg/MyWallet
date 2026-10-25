@@ -6,7 +6,6 @@ import '../../../routes/app_routes.dart';
 import '../../../theme/theme.dart';
 import '../controllers/finance_controller.dart';
 import '../widgets/finance_alert_card.dart';
-import '../widgets/finance_custom_range_chip.dart';
 import '../widgets/finance_groups_section.dart';
 import '../widgets/finance_period_nav_strip.dart';
 import '../widgets/finance_period_selector.dart';
@@ -75,7 +74,6 @@ class FinancePage extends GetView<FinanceController> {
 
                 const FinancePeriodSelector(),
                 const FinancePeriodNavStrip(),
-                const FinanceCustomRangeChip(),
                 const SizedBox(height: 8),
                 const NestiyTip(
                   id: 'finance_groups',

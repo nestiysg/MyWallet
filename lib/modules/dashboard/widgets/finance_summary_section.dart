@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../finance/controllers/finance_controller.dart';
-import 'finance_summary_custom_range_chip.dart';
 import 'finance_summary_overview.dart';
 import 'finance_summary_period_nav_strip.dart';
 import 'finance_summary_period_selector.dart';
@@ -68,7 +67,6 @@ class FinanceSummarySection extends GetView<FinanceController> {
             children: [
               const FinanceSummaryPeriodSelector(),
               const FinanceSummaryPeriodNavStrip(),
-              const FinanceSummaryCustomRangeChip(),
               const SizedBox(height: 18),
               const FinanceSummaryOverview(),
               const SizedBox(height: 18),

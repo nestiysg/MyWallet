@@ -6,15 +6,16 @@ import 'package:intl/intl.dart';
 import '../../api/finance_api.dart';
 import '../../modules/auth/services/auth_service.dart';
 import '../../modules/finance/models/finance_group_model.dart';
-import '../../modules/finance/models/finance_period.dart';
 import 'storage_service.dart';
 
 /// Sends a phone notification when an expense group goes over its budget.
 ///
-/// Each group is checked against its own budget cycle (a weekly budget
-/// against this week, a monthly one against this month, ...), whatever
-/// period the Budgets tab is showing. A group alerts once per cycle; the
-/// next cycle can alert again.
+/// Each group is checked against its own real budget cycle (a weekly
+/// budget against this week, a yearly one against this year, a budget
+/// that never resets against all its spending), whatever period the
+/// Budgets tab is showing: a yearly budget's monthly share running out
+/// is not an alarm. A group alerts once per cycle; the next cycle can
+/// alert again.
 ///
 /// The check runs when the app opens or comes back to the front, and
 /// whenever the budgets reload (e.g. after adding a transaction). There is
@@ -147,6 +148,7 @@ class BudgetAlertService extends GetxService with WidgetsBindingObserver {
       BudgetResetFrequency.weekly => 'this week',
       BudgetResetFrequency.monthly => 'this month',
       BudgetResetFrequency.yearly => 'this year',
+      BudgetResetFrequency.none => 'in total',
     };
     await _plugin.show(
       id: group.id.hashCode & 0x7fffffff,
@@ -165,20 +167,11 @@ class BudgetAlertService extends GetxService with WidgetsBindingObserver {
     );
   }
 
+  // The current budget cycle up to today (all time for a budget that
+  // never resets).
   (DateTime, DateTime) _currentCycle(BudgetResetFrequency frequency) {
-    switch (frequency) {
-      case BudgetResetFrequency.daily:
-        final now = DateTime.now();
-        return (
-          DateTime(now.year, now.month, now.day),
-          DateTime(now.year, now.month, now.day, 23, 59, 59),
-        );
-      case BudgetResetFrequency.weekly:
-        return FinancePeriod.weekly.range();
-      case BudgetResetFrequency.monthly:
-        return FinancePeriod.monthly.range();
-      case BudgetResetFrequency.yearly:
-        return FinancePeriod.yearly.range();
-    }
+    final now = DateTime.now();
+    final (start, _) = frequency.cycleRange(now);
+    return (start, DateTime(now.year, now.month, now.day, 23, 59, 59));
   }
 }

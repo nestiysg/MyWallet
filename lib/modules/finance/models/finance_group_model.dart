@@ -15,7 +15,10 @@ enum BudgetResetFrequency {
   daily,
   weekly,
   monthly,
-  yearly;
+  yearly,
+  // A group budget that never resets: the limit covers all of the
+  // group's spending. Only for groups, never a repeat frequency.
+  none;
 
   static BudgetResetFrequency fromName(String? name) => values.firstWhere(
     (r) => r.name == name,
@@ -56,6 +59,39 @@ _kFrequencyMultipliers = {
 };
 
 extension BudgetResetFrequencyScaling on BudgetResetFrequency {
+  /// Rough length of one budget cycle in days, for counting cycles.
+  int get cycleDays => switch (this) {
+    BudgetResetFrequency.daily => 1,
+    BudgetResetFrequency.weekly => 7,
+    BudgetResetFrequency.monthly => 30,
+    BudgetResetFrequency.yearly => 365,
+    BudgetResetFrequency.none => 1 << 30,
+  };
+
+  /// The calendar budget cycle that contains [anchor]: its day, its
+  /// week (Monday first), month or year. A budget that never resets
+  /// has one cycle covering all time.
+  (DateTime, DateTime) cycleRange(DateTime anchor) {
+    final day = DateTime(anchor.year, anchor.month, anchor.day);
+    DateTime endOfDay(DateTime d) => DateTime(d.year, d.month, d.day, 23, 59, 59);
+    switch (this) {
+      case BudgetResetFrequency.daily:
+        return (day, endOfDay(day));
+      case BudgetResetFrequency.weekly:
+        final start = day.subtract(Duration(days: day.weekday - 1));
+        return (start, endOfDay(start.add(const Duration(days: 6))));
+      case BudgetResetFrequency.monthly:
+        return (
+          DateTime(day.year, day.month, 1),
+          endOfDay(DateTime(day.year, day.month + 1, 0)),
+        );
+      case BudgetResetFrequency.yearly:
+        return (DateTime(day.year, 1, 1), endOfDay(DateTime(day.year, 12, 31)));
+      case BudgetResetFrequency.none:
+        return (kAllTimeStart, DateTime(9999, 12, 31, 23, 59, 59));
+    }
+  }
+
   /// Multiplier to convert an amount set at this cadence into the
   /// equivalent amount at [target]'s cadence (e.g. weekly.multiplierTo
   /// (monthly) == 4).
@@ -111,11 +147,28 @@ class FinanceGroupModel {
     updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
   );
 
+  /// True when [period] is at least as long as this group's budget
+  /// cycle (a monthly budget viewed by month or year, any budget under
+  /// All), so the scaled limit is made of whole, real budgets. When it
+  /// is shorter (a yearly budget viewed by month) the scaled limit is
+  /// only a share of the real budget. Never true for a budget that
+  /// never resets, whose real budget is always its whole limit.
+  bool budgetFitsIn(FinancePeriod period) {
+    if (resetFrequency == BudgetResetFrequency.none) return false;
+    if (period == FinancePeriod.all) return true;
+    final target = switch (period) {
+      FinancePeriod.weekly => BudgetResetFrequency.weekly,
+      FinancePeriod.monthly => BudgetResetFrequency.monthly,
+      _ => BudgetResetFrequency.yearly,
+    };
+    return resetFrequency.multiplierTo(target) >= 1;
+  }
+
   /// [limitAmount] rescaled from this group's own [resetFrequency] to
   /// match the currently-selected reporting [period] — e.g. a $100/week
-  /// limit shows as $400 while viewing "Monthly". For [FinancePeriod.
-  /// custom] (no fixed cadence), scales from a daily rate using
-  /// [rangeDays] instead.
+  /// limit shows as $400 while viewing "Monthly". Under [FinancePeriod.
+  /// all], one budget per cycle since the group was created. A budget
+  /// that never resets stays its whole [limitAmount].
   ///
   /// If the group was created partway through the viewed [period] (a
   /// weekly budget viewed under "Monthly", a monthly budget viewed
@@ -127,13 +180,15 @@ class FinanceGroupModel {
   /// case) is unaffected.
   double scaledLimitAmount({
     required FinancePeriod period,
-    required int rangeDays,
     required DateTime periodStart,
   }) {
-    if (period == FinancePeriod.custom) {
-      final dailyRate =
-          limitAmount * resetFrequency.multiplierTo(BudgetResetFrequency.daily);
-      return dailyRate * rangeDays;
+    // A budget that never resets is one amount for all time.
+    if (resetFrequency == BudgetResetFrequency.none) return limitAmount;
+    // All: one budget for each cycle since the group was created.
+    if (period == FinancePeriod.all) {
+      final days = DateTime.now().difference(createdAt).inDays + 1;
+      final cycles = (days / resetFrequency.cycleDays).ceil();
+      return limitAmount * (cycles < 1 ? 1 : cycles);
     }
     final target = period == FinancePeriod.weekly
         ? BudgetResetFrequency.weekly
@@ -166,12 +221,7 @@ class FinanceGroupModel {
     // period that's slightly longer than an exact multiple of the
     // cycle (e.g. a 30/31-day month vs. 4 even 7-day weeks) never
     // reports more than the flat amount.
-    final cycleDays = switch (resetFrequency) {
-      BudgetResetFrequency.daily => 1,
-      BudgetResetFrequency.weekly => 7,
-      BudgetResetFrequency.monthly => 30,
-      BudgetResetFrequency.yearly => 365,
-    };
+    final cycleDays = resetFrequency.cycleDays;
     final activeDays = periodEnd.difference(createdAt).inDays + 1;
     final cyclesActive = (activeDays / cycleDays).ceil();
     final cyclesPerPeriod = resetFrequency.multiplierTo(target);
@@ -188,8 +238,8 @@ class FinanceGroupModel {
         return DateTime(periodStart.year, periodStart.month + 1, 0);
       case FinancePeriod.yearly:
         return DateTime(periodStart.year, 12, 31);
-      case FinancePeriod.custom:
-        return periodStart;
+      case FinancePeriod.all:
+        return DateTime.now();
     }
   }
 }

@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import '../../../theme/app_theme.dart';
 import '../../finance/controllers/finance_controller.dart';
 
-/// Weekly / Monthly / Yearly / Custom segmented control, sized to sit
+/// Weekly / Monthly / Yearly / All segmented control, sized to sit
 /// inside the dashboard's Finances card (which already provides its
 /// own padding — unlike `FinancePeriodSelector` on the Finance page,
 /// this has no outer padding of its own).
@@ -15,7 +15,7 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
     FinancePeriod.weekly: 'Weekly',
     FinancePeriod.monthly: 'Monthly',
     FinancePeriod.yearly: 'Yearly',
-    FinancePeriod.custom: 'Custom',
+    FinancePeriod.all: 'All',
   };
 
   @override
@@ -34,7 +34,7 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(9),
                 onTap: () =>
-                    controller.selectPeriod(entry.key, context: context),
+                    controller.selectPeriod(entry.key),
                 child: Container(
                   height: 30,
                   decoration: BoxDecoration(

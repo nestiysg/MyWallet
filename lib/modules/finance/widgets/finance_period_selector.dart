@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/finance_controller.dart';
 
-/// Weekly / Monthly / Yearly / Custom segmented control.
+/// Weekly / Monthly / Yearly / All segmented control.
 class FinancePeriodSelector extends GetView<FinanceController> {
   const FinancePeriodSelector({super.key});
 
@@ -12,7 +12,7 @@ class FinancePeriodSelector extends GetView<FinanceController> {
     FinancePeriod.weekly: 'Weekly',
     FinancePeriod.monthly: 'Monthly',
     FinancePeriod.yearly: 'Yearly',
-    FinancePeriod.custom: 'Custom',
+    FinancePeriod.all: 'All',
   };
 
   @override
@@ -33,7 +33,7 @@ class FinancePeriodSelector extends GetView<FinanceController> {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(9),
                   onTap: () =>
-                      controller.selectPeriod(entry.key, context: context),
+                      controller.selectPeriod(entry.key),
                   child: Container(
                     height: 30,
                     decoration: BoxDecoration(

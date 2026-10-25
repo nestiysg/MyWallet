@@ -1,18 +1,17 @@
-import 'package:flutter/material.dart';
+enum FinancePeriod { weekly, monthly, yearly, all }
 
-enum FinancePeriod { weekly, monthly, yearly, custom }
+/// The first day "All" counts from: older than any transaction.
+final DateTime kAllTimeStart = DateTime(1970);
 
 extension FinancePeriodRange on FinancePeriod {
   /// The [start, end] date bounds for this period, evaluated against
   /// "now" and shifted by [offset] whole periods (e.g. -1 = last
-  /// month for [FinancePeriod.monthly]). [offset] is ignored for
-  /// [FinancePeriod.custom]. At [offset] 0 (the current period),
-  /// [end] is "now" (a to-date range); for past periods, [end] is
-  /// that period's actual last day, since "now" doesn't apply to a
-  /// fully-elapsed period. [customRange] is required (and used) only
-  /// for [FinancePeriod.custom] — falls back to the current calendar
-  /// month when a custom period has no range picked yet.
-  (DateTime, DateTime) range({DateTimeRange? customRange, int offset = 0}) {
+  /// month, +1 = next month for [FinancePeriod.monthly]). [offset] is
+  /// ignored for [FinancePeriod.all]. At [offset] 0 (the current
+  /// period), [end] is "now" (a to-date range); for past and future
+  /// periods, [end] is that period's actual last day. [FinancePeriod.all]
+  /// runs from the first transaction ever up to today.
+  (DateTime, DateTime) range({int offset = 0}) {
     final now = DateTime.now();
     switch (this) {
       case FinancePeriod.weekly:
@@ -32,11 +31,24 @@ extension FinancePeriodRange on FinancePeriod {
         final start = DateTime(now.year + offset, 1, 1);
         final end = offset == 0 ? now : DateTime(start.year, 12, 31);
         return (start, _endOfDay(end));
-      case FinancePeriod.custom:
-        if (customRange == null) {
-          return (DateTime(now.year, now.month, 1), _endOfDay(now));
-        }
-        return (customRange.start, _endOfDay(customRange.end));
+      case FinancePeriod.all:
+        return (kAllTimeStart, _endOfDay(now));
+    }
+  }
+
+  /// The period's actual last day (unlike [range]'s "now" at offset 0).
+  /// For [FinancePeriod.all], today.
+  DateTime fullEnd({int offset = 0}) {
+    final (start, end) = range(offset: offset);
+    switch (this) {
+      case FinancePeriod.weekly:
+        return _endOfDay(start.add(const Duration(days: 6)));
+      case FinancePeriod.monthly:
+        return _endOfDay(DateTime(start.year, start.month + 1, 0));
+      case FinancePeriod.yearly:
+        return _endOfDay(DateTime(start.year, 12, 31));
+      case FinancePeriod.all:
+        return end;
     }
   }
 
@@ -49,8 +61,8 @@ extension FinancePeriodRange on FinancePeriod {
         return 'this month';
       case FinancePeriod.yearly:
         return 'this year';
-      case FinancePeriod.custom:
-        return 'in this range';
+      case FinancePeriod.all:
+        return 'in total';
     }
   }
 }

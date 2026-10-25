@@ -32,9 +32,9 @@ class UpcomingItemRow extends GetView<FinanceItemsController> {
   Widget build(BuildContext context) {
     final isExpense =
         controller.group.value?.type == FinanceGroupType.expenses;
-    final amountColor = isExpense
-        ? AppTheme.accentColor
-        : AppTheme.incomeColor;
+    // Softer than the day's total above the row, which stands out instead.
+    final amountColor = (isExpense ? AppTheme.accentColor : AppTheme.incomeColor)
+        .withValues(alpha: 0.7);
     final amountText =
         '${isExpense ? '-' : '+'} ${_money(occurrence.amount, occurrence.currency)}';
     final title = (occurrence.note ?? '').trim().isNotEmpty
@@ -71,8 +71,8 @@ class UpcomingItemRow extends GetView<FinanceItemsController> {
                     Text(
                       amountText,
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                         color: amountColor,
                       ),
                     ),

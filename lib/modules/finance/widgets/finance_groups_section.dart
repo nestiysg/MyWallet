@@ -152,37 +152,52 @@ class _GroupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final currency = summary.group.currency;
     final isIncome = summary.group.type == FinanceGroupType.income;
+    final controller = Get.find<FinanceController>();
     // Folds in upcoming recurring + future-dated amounts for the rest
-    // of the period, not just what's already posted — matches the
-    // per-group "Within Budget" banner (finance_budget_banner.dart),
-    // which already includes this. Used for both types now: income's
-    // "Total" and, below, the expense "Remaining"/"Over budget" badge
-    // and every card's progress bar.
-    final projectedSpent = Get.find<FinanceController>().projectedSpent(
-      summary,
-    );
-    // Going over a budget is bad (expenses), but going over an income
-    // target is good — only flag expenses as "over" for color/label.
-    final over =
-        summary.hasLimit &&
-        projectedSpent > summary.scaledLimit &&
-        !isIncome;
+    // of the period, not just what's already posted. Income shows it
+    // as its total; for expenses, heading over the budget with what's
+    // coming is a warning sign.
+    final projectedSpent = controller.projectedSpent(summary);
+    // Red and "Over budget" only when the real budget is over (see
+    // FinanceGroupSummary.isOverBudget). 90% of the budget used, this
+    // period's share of a longer budget used up, or going over once
+    // upcoming spending lands only shows a warning sign.
+    final over = summary.isOverBudget;
+    final warning =
+        !over &&
+        (summary.needsWarning ||
+            (!isIncome &&
+                summary.isWholeBudget &&
+                summary.hasLimit &&
+                projectedSpent > summary.scaledLimit));
     final category = FinanceCategory.fromId(summary.group.iconId);
-    final badgeColor = over ? AppTheme.accentColor : AppTheme.greenText;
+    final badgeColor = over
+        ? AppTheme.accentColor
+        : warning
+        ? AppTheme.warningAccentStrong
+        : AppTheme.greenText;
     final badgeBg = over
         ? AppTheme.accentColor.withValues(alpha: 0.1)
+        : warning
+        ? AppTheme.warningAccentStrong.withValues(alpha: 0.12)
         : AppTheme.primaryColor.withValues(alpha: 0.12);
     // Income groups always show a total, never "Remaining" / "Over
     // budget" — those only make sense against an expense budget.
-    final projectedDiff = (projectedSpent - summary.scaledLimit).abs();
+    // Expenses count what's left of the real budget.
     final badgeLabel = isIncome
         ? '${_money(projectedSpent, currency)} Total'
-        : summary.hasLimit
-        ? '${_moneyWhole(projectedDiff, currency)} ${over ? 'Over budget' : 'Remaining'}'
-        : _money(projectedSpent, currency);
-    final progress = summary.hasLimit
-        ? (projectedSpent / summary.scaledLimit).clamp(0, 1).toDouble()
-        : 1.0;
+        : summary.hasBudget
+        ? '${_moneyWhole(summary.diff, currency)} ${over ? 'Over budget' : 'Remaining'}'
+        : _money(summary.spent, currency);
+    final progress = isIncome
+        ? (summary.hasLimit
+              ? (projectedSpent / summary.scaledLimit).clamp(0, 1).toDouble()
+              : 1.0)
+        : summary.progress;
+    final subtitle = [
+      isIncome ? 'Income' : 'Expenses',
+      if (summary.group.limitAmount > 0) _budgetLabel(summary.group),
+    ].join(' · ');
 
     return GestureDetector(
       onTap: () => Get.toNamed(
@@ -238,9 +253,7 @@ class _GroupCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        summary.group.type.name == 'income'
-                            ? 'Income group'
-                            : 'Expenses group',
+                        subtitle,
                         style: TextStyle(
                           fontSize: 13,
                           color: AppTheme.greyColor,
@@ -250,6 +263,14 @@ class _GroupCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
+                if (warning) ...[
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: AppTheme.warningAccentStrong,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -280,7 +301,11 @@ class _GroupCard extends StatelessWidget {
                 minHeight: 6,
                 backgroundColor: AppTheme.backgroundColor,
                 valueColor: AlwaysStoppedAnimation(
-                  over ? AppTheme.accentColor : AppTheme.primaryColor,
+                  over
+                      ? AppTheme.accentColor
+                      : warning
+                      ? AppTheme.warningAccentStrong
+                      : AppTheme.primaryColor,
                 ),
               ),
             ),
@@ -289,6 +314,18 @@ class _GroupCard extends StatelessWidget {
       ),
     );
   }
+}
+
+// e.g. "Monthly budget", "Budget never resets" ("target" for income).
+String _budgetLabel(FinanceGroupModel group) {
+  final word = group.type == FinanceGroupType.income ? 'target' : 'budget';
+  return switch (group.resetFrequency) {
+    BudgetResetFrequency.daily => 'Daily $word',
+    BudgetResetFrequency.weekly => 'Weekly $word',
+    BudgetResetFrequency.monthly => 'Monthly $word',
+    BudgetResetFrequency.yearly => 'Yearly $word',
+    BudgetResetFrequency.none => '${word[0].toUpperCase()}${word.substring(1)} never resets',
+  };
 }
 
 /// Loading placeholder for [FinanceGroupsSection].

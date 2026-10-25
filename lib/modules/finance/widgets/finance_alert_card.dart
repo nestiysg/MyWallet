@@ -12,8 +12,8 @@ String _money(double amount, String currency) =>
 String _moneyWhole(double amount, String currency) =>
     '$currency ${NumberFormat('#,##0').format(amount)}';
 
-/// "Attention Needed" card — lists groups over their budget/target
-/// for the currently-selected period. Hidden entirely when there
+/// "Attention Needed" card — lists expense groups over their real
+/// budget (see FinanceGroupSummary.isOverBudget). Hidden entirely when there
 /// are none.
 class FinanceAlertCard extends StatelessWidget {
   const FinanceAlertCard({super.key, required this.overLimitSummaries});
@@ -151,7 +151,7 @@ class _AlertRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Budget ${_moneyWhole(summary.scaledLimit, currency)}',
+                  'Budget ${_moneyWhole(summary.budgetLimit, currency)}',
                   style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
                 ),
               ],
@@ -161,7 +161,7 @@ class _AlertRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                _money(summary.spent, currency),
+                _money(summary.budgetSpent, currency),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,

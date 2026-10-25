@@ -145,10 +145,12 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                final upcoming = controller.upcomingEntries;
+                final upcomingEntries = controller.upcomingEntries;
                 final items = controller.items;
+                final isExpense =
+                    controller.group.value?.type != FinanceGroupType.income;
 
-                if (items.isEmpty && upcoming.isEmpty) {
+                if (items.isEmpty && upcomingEntries.isEmpty) {
                   return FinanceItemsEmptyState(
                     isSearchFiltered: controller.searchQuery.value.isNotEmpty,
                   );
@@ -160,6 +162,14 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                 final current = controller.searchQuery.value.isEmpty
                     ? _withDayTotals(items)
                     : <Object>[...items];
+                // Coming transactions get the same daily totals, soonest
+                // day first; each day moves down into the list above as
+                // it arrives.
+                final upcoming = _upcomingWithDayTotals(
+                  upcomingEntries,
+                  currency: controller.group.value?.currency ?? '',
+                  isExpense: isExpense,
+                );
 
                 final upcomingCount = upcoming.length;
                 // Only label the two groups when both are present —
@@ -191,10 +201,12 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
 
                       if (i < upcomingCount) {
                         return switch (upcoming[i]) {
+                          _DayTotal day => _DayTotalRow(day),
                           UpcomingEntryItem(item: final item) =>
                             _deletableRow(context, item),
                           UpcomingEntryOccurrence(occurrence: final occurrence) =>
                             UpcomingItemRow(occurrence: occurrence),
+                          _ => const SizedBox.shrink(),
                         };
                       }
                       i -= upcomingCount;
@@ -255,6 +267,30 @@ List<Object> _withDayTotals(List<FinanceItemModel> items) {
   return rows;
 }
 
+/// The same for the "Upcoming" rows: real future-dated transactions
+/// and recurring ones still to come, which are already sorted by date.
+List<Object> _upcomingWithDayTotals(
+  List<UpcomingEntry> entries, {
+  required String currency,
+  required bool isExpense,
+}) {
+  final rows = <Object>[];
+  _DayTotal? day;
+  for (final entry in entries) {
+    final date = DateUtils.dateOnly(entry.date);
+    if (day == null || day.date != date) {
+      day = _DayTotal(date: date, currency: currency, isExpense: isExpense);
+      rows.add(day);
+    }
+    day.total += switch (entry) {
+      UpcomingEntryItem(item: final item) => item.amount,
+      UpcomingEntryOccurrence(occurrence: final occurrence) => occurrence.amount,
+    };
+    rows.add(entry);
+  }
+  return rows;
+}
+
 class _DayTotal {
   _DayTotal({required this.date, required this.currency, required this.isExpense});
 
@@ -277,6 +313,7 @@ class _DayTotalRow extends StatelessWidget {
     final today = DateUtils.dateOnly(DateTime.now());
     if (day.date == today) return 'Today';
     if (day.date == today.subtract(const Duration(days: 1))) return 'Yesterday';
+    if (day.date == today.add(const Duration(days: 1))) return 'Tomorrow';
     return _dateFormat.format(day.date);
   }
 
@@ -299,10 +336,18 @@ class _DayTotalRow extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            '${day.isExpense ? 'Spent' : 'Received'} '
-            '${day.currency} ${_amountFormat.format(day.total)}',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+          // Stands out more than each transaction's own amount below it.
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '${day.isExpense ? 'Spent' : 'Received'} '
+              '${day.currency} ${_amountFormat.format(day.total)}',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: color),
+            ),
           ),
         ],
       ),

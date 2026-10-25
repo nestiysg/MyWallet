@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../finance/models/finance_group_model.dart';
+import '../../finance/models/finance_group_summary.dart';
 import '../../finance/models/finance_period.dart';
 import '../controllers/finance_items_controller.dart';
 import '../../../theme/app_theme.dart';
@@ -26,6 +27,10 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
   static Color get _overAccent => AppTheme.warningAccentStrong;
   static Color get _overTitle => AppTheme.warningTitle;
   static Color get _overSubtitle => AppTheme.warningText;
+
+  static Color get _alarmBg => AppTheme.dangerSurface;
+  static Color get _alarmBorder => AppTheme.dangerBorder;
+  static Color get _alarmAccent => AppTheme.dangerText;
 
   static Color get _okBg => AppTheme.successSurface;
   static Color get _okBorder => AppTheme.successBorder;
@@ -56,27 +61,53 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
 
       // Fold in this group's upcoming total — real future-dated items
       // plus projected recurring occurrences for the rest of whichever
-      // period is selected (see FinanceItemsController.upcomingTotal)
-      // — so the banner warns about a budget that's headed over, not
-      // just one that's already over.
+      // period is selected (see FinanceItemsController.upcomingTotal).
+      // Heading over the budget with it only warns; the alarm ("Over
+      // Budget") is for the real budget being over (see
+      // FinanceGroupSummary.isOverBudget).
       final actualSpent = controller.periodSpent.value;
       final upcomingTotal = controller.upcomingTotal;
-      final spent = actualSpent + upcomingTotal;
       final count = controller.periodCount.value;
-      final limit = controller.scaledLimit(group);
+      final summary = controller.budgetSummary;
+      final scaled = controller.scaledLimit(group);
+      // A yearly budget viewed by month, or one that never resets, shows
+      // its whole budget; otherwise this period's (whole) budget.
+      final wholeBudget = summary == null || summary.isWholeBudget;
+      final spent = wholeBudget
+          ? actualSpent + upcomingTotal
+          : summary.budgetSpent;
+      final limit = wholeBudget ? scaled : summary.budgetLimit;
       final hasLimit = limit > 0;
-      final over = hasLimit && spent > limit;
+      final over = summary?.isOverBudget ?? (hasLimit && actualSpent > limit);
+      final warning =
+          !over &&
+          ((summary?.needsWarning ?? false) ||
+              (hasLimit &&
+                  spent >= limit * FinanceGroupSummary.warningShare));
       final currency = group.currency;
       final expenseWord = count == 1 ? 'expense' : 'expenses';
       final periodLabel = controller.selectedPeriod.label;
+      final budgetScope = switch (group.resetFrequency) {
+        _ when wholeBudget => '',
+        BudgetResetFrequency.none => ' · budget never resets',
+        final f => ' · ${f.name} budget',
+      };
       final subtitle =
-          '$count $expenseWord $periodLabel${upcomingTotal > 0 ? ' + upcoming' : ''}';
+          '$count $expenseWord $periodLabel'
+          '${wholeBudget && upcomingTotal > 0 ? ' + upcoming' : ''}$budgetScope';
+      final title = over
+          ? 'Over Budget'
+          : warning
+          ? (hasLimit && spent >= limit * FinanceGroupSummary.warningShare
+                ? 'Close to Budget'
+                : 'Over ${controller.selectedPeriod.label}’s share')
+          : 'Within Budget';
 
-      final bg = over ? _overBg : _okBg;
-      final border = over ? _overBorder : _okBorder;
-      final accent = over ? _overAccent : _okAccent;
-      final titleColor = over ? _overTitle : _okTitle;
-      final subtitleColor = over ? _overSubtitle : _okSubtitle;
+      final bg = over ? _alarmBg : warning ? _overBg : _okBg;
+      final border = over ? _alarmBorder : warning ? _overBorder : _okBorder;
+      final accent = over ? _alarmAccent : warning ? _overAccent : _okAccent;
+      final titleColor = over ? _alarmAccent : warning ? _overTitle : _okTitle;
+      final subtitleColor = over || warning ? _overSubtitle : _okSubtitle;
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -94,7 +125,7 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Icon(
-                    over
+                    over || warning
                         ? Icons.warning_amber_rounded
                         : Icons.check_circle_outline_rounded,
                     color: accent,
@@ -106,7 +137,7 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          over ? 'Over Budget' : 'Within Budget',
+                          title,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,

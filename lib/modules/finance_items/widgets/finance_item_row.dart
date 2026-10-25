@@ -29,9 +29,9 @@ class FinanceItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isExpense = item.type == FinanceGroupType.expenses;
-    final amountColor = isExpense
-        ? AppTheme.accentColor
-        : AppTheme.incomeColor;
+    // Softer than the day's total above the row, which stands out instead.
+    final amountColor = (isExpense ? AppTheme.accentColor : AppTheme.incomeColor)
+        .withValues(alpha: 0.7);
     final amountText =
         '${isExpense ? '-' : '+'} ${_money(item.amount, item.currency)}';
     final title = (item.note ?? '').trim().isNotEmpty
@@ -67,8 +67,8 @@ class FinanceItemRow extends StatelessWidget {
                     Text(
                       amountText,
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                         color: amountColor,
                       ),
                     ),

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../api/api_client.dart';
@@ -6,7 +5,6 @@ import '../../../api/finance_api.dart';
 import '../../../shared/services/budget_alert_service.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
-import '../../../theme/app_theme.dart';
 import '../../home/controllers/nav_controller.dart';
 import '../../finance_items/models/finance_recurring_rule_model.dart';
 import '../../finance_items/models/upcoming_occurrence.dart';
@@ -21,10 +19,13 @@ class FinanceController extends GetxController {
 
   final isLoading = false.obs;
   final period = FinancePeriod.monthly.obs;
-  final customRange = Rx<DateTimeRange?>(null);
   // Whole-periods offset from the current one (0 = current, -1 = last
-  // week/month/year, ...). Ignored for FinancePeriod.custom.
+  // week/month/year, +1 = next, ...). Ignored for FinancePeriod.all.
   final periodOffset = 0.obs;
+  // Whether the next period has anything in it yet: a transaction
+  // logged ahead of time or a recurring one due then. Past periods can
+  // always step forward; the current and future ones only into this.
+  final hasLaterData = false.obs;
   final groupSummaries = <FinanceGroupSummary>[].obs;
   final recurringRules = <FinanceRecurringRuleModel>[].obs;
   // groupId -> total of that group's real, future-dated financeItems
@@ -35,11 +36,16 @@ class FinanceController extends GetxController {
   // already current by the time that Rx change triggers a rebuild.
   Map<String, double> _upcomingRealTotals = {};
 
-  // Over-budget expenses need attention; income exceeding its target
-  // doesn't, so income groups never show up in the alert list.
-  List<FinanceGroupSummary> get overLimitSummaries => groupSummaries
-      .where((s) => s.isOverLimit && s.group.type == FinanceGroupType.expenses)
-      .toList();
+  // Expenses over their real budget need attention (see
+  // FinanceGroupSummary.isOverBudget); income exceeding its target
+  // doesn't, and neither does a share of a longer budget, which only
+  // shows a warning sign on its card.
+  List<FinanceGroupSummary> get overLimitSummaries =>
+      groupSummaries.where((s) => s.isOverBudget).toList();
+
+  bool get canGoNext =>
+      period.value != FinancePeriod.all &&
+      (periodOffset.value < 0 || hasLaterData.value);
 
   // ── Dashboard summary (derived from groupSummaries — no extra
   // queries; recomputed automatically whenever groupSummaries changes,
@@ -81,8 +87,8 @@ class FinanceController extends GetxController {
   // period on top of real `spent`: not-yet-occurred recurring cycles
   // (from active financeRecurringRules, see _projectedRemainder) plus
   // real, future-dated financeItems someone already logged ahead of
-  // time (see _upcomingRealTotals). A past period or an already-
-  // elapsed custom range always returns the real, unprojected spend.
+  // time (see _upcomingRealTotals). A past period or the All view
+  // always returns the real, unprojected spend.
   // Used by the Dashboard's Finances card, and by the Finance tab's
   // income group cards (expense cards compare `spent` against a
   // budget limit instead, where projecting forward wouldn't make
@@ -131,20 +137,30 @@ class FinanceController extends GetxController {
   );
 
   double _projectedRemainder(FinanceGroupSummary summary) {
-    final periodEnd = upcomingCutoff;
-    if (periodEnd == null) return 0;
-    if (recurringRules.isEmpty) return 0;
+    final window = projectionWindow;
+    if (window == null) return 0;
 
     var remainder = 0.0;
     for (final rule in recurringRules) {
-      if (rule.groupId != summary.group.id) continue;
-      var next = _firstFutureOccurrence(rule.nextRunDate, rule.frequency);
-      while (!next.isAfter(periodEnd)) {
-        remainder += rule.amount;
-        next = _advanceDate(next, rule.frequency);
-      }
+      if (rule.groupId != summary.group.id || !rule.active) continue;
+      remainder += rule.amount * _occurrences(rule, window).length;
     }
     return remainder;
+  }
+
+  // The dates [rule] will still add a transaction on within [window].
+  List<DateTime> _occurrences(
+    FinanceRecurringRuleModel rule,
+    (DateTime, DateTime) window,
+  ) {
+    final (from, to) = window;
+    final dates = <DateTime>[];
+    var next = _firstFutureOccurrence(rule.nextRunDate, rule.frequency);
+    while (!next.isAfter(to)) {
+      if (!next.isBefore(from)) dates.add(next);
+      next = _advanceDate(next, rule.frequency);
+    }
+    return dates;
   }
 
   // A rule's nextRunDate can lag behind "now" if the daily recurring
@@ -164,71 +180,49 @@ class FinanceController extends GetxController {
     return next;
   }
 
-  // The end of whatever's currently being viewed, ignoring range()'s
-  // "to-date" cap at offset 0 — i.e. where an "upcoming" projection
-  // should stop. Null when there's nothing left to come: a past
-  // period (any offset other than 0), or a custom range that's
-  // already fully elapsed. Works across weekly/monthly/yearly/custom
-  // alike, not just Yearly — a week or month still has real days left
-  // in it just as a year does.
+  // Where real, future-dated transactions stop being "upcoming" for
+  // the current period: its actual last day, past range()'s "to-date"
+  // cap. Null for a past or future period (its whole range is already
+  // loaded) and for All (up to today).
   DateTime? get upcomingCutoff {
-    if (period.value == FinancePeriod.custom) {
-      final range = customRange.value;
-      if (range == null) return null;
-      final end = DateTime(
-        range.end.year,
-        range.end.month,
-        range.end.day,
-        23,
-        59,
-        59,
-      );
-      return end.isAfter(DateTime.now()) ? end : null;
+    if (period.value == FinancePeriod.all || periodOffset.value != 0) {
+      return null;
     }
-    if (periodOffset.value != 0) return null;
-    final (start, _) = period.value.range(offset: periodOffset.value);
-    return _periodEnd(period.value, start);
+    return period.value.fullEnd();
   }
 
-  // The period's actual last day (unlike range()'s offset-0 "now"),
-  // mirroring the same formulas range() uses for past periods. Not
-  // meaningful for FinancePeriod.custom — upcomingCutoff handles that
-  // case itself via customRange before ever reaching here.
-  DateTime _periodEnd(FinancePeriod p, DateTime start) {
-    switch (p) {
-      case FinancePeriod.weekly:
-        return start.add(const Duration(days: 6));
-      case FinancePeriod.monthly:
-        return DateTime(start.year, start.month + 1, 0);
-      case FinancePeriod.yearly:
-        return DateTime(start.year, 12, 31);
-      case FinancePeriod.custom:
-        return start;
-    }
+  // When recurring rules' coming transactions count for the viewed
+  // period: the rest of the current period, or the whole of a future
+  // one. Null for past periods and All, which have nothing ahead.
+  (DateTime, DateTime)? get projectionWindow {
+    final offset = periodOffset.value;
+    if (period.value == FinancePeriod.all || offset < 0) return null;
+    final end = period.value.fullEnd(offset: offset);
+    if (offset == 0) return (DateTime.now(), end);
+    final (start, _) = period.value.range(offset: offset);
+    return (start, end);
   }
 
   // Every future occurrence of one group's active recurring rules
   // between now and upcomingCutoff — powers the Finance tab's group
   // page "Upcoming" section, across whichever period is selected.
   List<UpcomingOccurrence> upcomingOccurrencesForGroup(String groupId) {
-    final periodEnd = upcomingCutoff;
-    if (periodEnd == null) return [];
+    final window = projectionWindow;
+    if (window == null) return [];
 
     final occurrences = <UpcomingOccurrence>[];
     for (final rule in recurringRules) {
       if (rule.groupId != groupId || !rule.active) continue;
-      var next = _firstFutureOccurrence(rule.nextRunDate, rule.frequency);
-      while (!next.isAfter(periodEnd)) {
+      for (final date in _occurrences(rule, window)) {
         occurrences.add(
           UpcomingOccurrence(
-            date: next,
+            date: date,
             amount: rule.amount,
             currency: rule.currency,
             frequency: rule.frequency,
             note: rule.note,
           ),
         );
-        next = _advanceDate(next, rule.frequency);
       }
     }
 
@@ -246,6 +240,9 @@ class FinanceController extends GetxController {
         return DateTime(base.year, base.month + 1, base.day);
       case BudgetResetFrequency.yearly:
         return DateTime(base.year + 1, base.month, base.day);
+      case BudgetResetFrequency.none:
+        // Not a repeat frequency: nothing comes after.
+        return DateTime(9999);
     }
   }
 
@@ -277,51 +274,7 @@ class FinanceController extends GetxController {
     super.onClose();
   }
 
-  Future<void> selectPeriod(
-    FinancePeriod value, {
-    BuildContext? context,
-  }) async {
-    if (value == FinancePeriod.custom) {
-      if (context == null) return;
-      final now = DateTime.now();
-      final picked = await showDateRangePicker(
-        context: context,
-        firstDate: DateTime(now.year - 5),
-        lastDate: now,
-        initialDateRange:
-            customRange.value ??
-            DateTimeRange(
-              start: now.subtract(const Duration(days: 7)),
-              end: now,
-            ),
-        // Force the picker's selected-range highlight to the app's
-        // primary green. colorScheme.primary covers the selected-day
-        // circles; the connecting range band is a separate property
-        // (DatePickerThemeData.rangeSelectionBackgroundColor) — without
-        // overriding both, the band falls back to the theme's default
-        // (red) accent.
-        builder: (dialogContext, child) {
-          final theme = Theme.of(dialogContext);
-          return Theme(
-            data: theme.copyWith(
-              colorScheme: theme.colorScheme.copyWith(
-                primary: AppTheme.primaryColor,
-                onPrimary: Colors.white,
-              ),
-              datePickerTheme: theme.datePickerTheme.copyWith(
-                rangeSelectionBackgroundColor: AppTheme.primaryColor.withValues(
-                  alpha: 0.15,
-                ),
-              ),
-            ),
-            child: child!,
-          );
-        },
-      );
-      // User cancelled the picker — leave the current period untouched.
-      if (picked == null) return;
-      customRange.value = picked;
-    }
+  Future<void> selectPeriod(FinancePeriod value) async {
     if (value != period.value) {
       periodOffset.value = 0;
     }
@@ -335,7 +288,7 @@ class FinanceController extends GetxController {
   }
 
   void nextPeriod() {
-    if (periodOffset.value >= 0) return;
+    if (!canGoNext) return;
     periodOffset.value += 1;
     fetchFinanceData();
   }
@@ -354,34 +307,82 @@ class FinanceController extends GetxController {
         return;
       }
 
-      final (start, end) = period.value.range(
-        customRange: customRange.value,
-        offset: periodOffset.value,
-      );
-      final rangeDays = end.difference(start).inDays + 1;
-      // One request: each group's spend in the range, real future-dated
-      // transactions up to upcomingCutoff (someone pre-logging one ahead
-      // of time), and the active recurring rules.
-      final summary = await _api.summary(
-        start: start,
-        end: end,
-        upcomingUntil: upcomingCutoff,
-      );
+      final offset = periodOffset.value;
+      final (start, end) = period.value.range(offset: offset);
+      // A group whose budget is longer than the viewed period (a yearly
+      // budget viewed by month) or never resets is judged on its whole
+      // budget cycle around this period, fetched separately below.
+      final now = DateTime.now();
+      final lastDay = end.isAfter(now) ? end : now;
+      final budgetRanges = <String, (DateTime, DateTime)>{};
+      final groupBudgetRange = <String, String>{};
+      for (final group in groups) {
+        if (group.type != FinanceGroupType.expenses ||
+            group.limitAmount <= 0 ||
+            group.budgetFitsIn(period.value)) {
+          continue;
+        }
+        final (cycleStart, cycleEnd) = group.resetFrequency.cycleRange(start);
+        final range = (cycleStart, cycleEnd.isAfter(lastDay) ? lastDay : cycleEnd);
+        final key = '${range.$1.millisecondsSinceEpoch}-${range.$2.millisecondsSinceEpoch}';
+        budgetRanges[key] = range;
+        groupBudgetRange[group.id] = key;
+      }
+      // The next period, to tell whether there's anything to step forward into.
+      final next = period.value != FinancePeriod.all && offset >= 0
+          ? (
+              period.value.range(offset: offset + 1).$1,
+              period.value.fullEnd(offset: offset + 1),
+            )
+          : null;
+
+      // Each group's spend in the range, real future-dated transactions
+      // up to upcomingCutoff (someone pre-logging one ahead of time), and
+      // the active recurring rules; then the longer budget cycles and the
+      // next period, all at once.
+      final budgetKeys = budgetRanges.keys.toList();
+      final results = await Future.wait([
+        _api.summary(start: start, end: end, upcomingUntil: upcomingCutoff),
+        for (final key in budgetKeys)
+          _api.summary(start: budgetRanges[key]!.$1, end: budgetRanges[key]!.$2),
+        if (next != null) _api.summary(start: next.$1, end: next.$2),
+      ]);
+      final summary = results.first;
+      final budgetSpent = {
+        for (var i = 0; i < budgetKeys.length; i++) budgetKeys[i]: results[i + 1].spent,
+      };
 
       recurringRules.assignAll(summary.rules);
       _upcomingRealTotals = summary.upcoming;
+      hasLaterData.value =
+          next != null &&
+          (results.last.spent.values.any((v) => v != 0) ||
+              summary.rules.any(
+                (r) => r.active && _occurrences(r, next).isNotEmpty,
+              ));
 
       groupSummaries.assignAll([
         for (final group in groups)
-          FinanceGroupSummary(
-            group: group,
-            spent: summary.spent[group.id] ?? 0,
-            scaledLimit: group.scaledLimitAmount(
-              period: period.value,
-              rangeDays: rangeDays,
-              periodStart: start,
+          if (groupBudgetRange[group.id] case final key?)
+            FinanceGroupSummary(
+              group: group,
+              spent: summary.spent[group.id] ?? 0,
+              scaledLimit: group.scaledLimitAmount(
+                period: period.value,
+                periodStart: start,
+              ),
+              budgetSpent: budgetSpent[key]?[group.id] ?? 0,
+              budgetLimit: group.limitAmount,
+            )
+          else
+            FinanceGroupSummary(
+              group: group,
+              spent: summary.spent[group.id] ?? 0,
+              scaledLimit: group.scaledLimitAmount(
+                period: period.value,
+                periodStart: start,
+              ),
             ),
-          ),
       ]);
       // A new transaction may have pushed a group over its budget.
       Get.find<BudgetAlertService>().check();

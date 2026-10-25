@@ -7,6 +7,7 @@ import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../finance/controllers/finance_controller.dart';
 import '../../finance/models/finance_group_model.dart';
+import '../../finance/models/finance_group_summary.dart';
 import '../models/finance_item_model.dart';
 import '../models/upcoming_entry.dart';
 import '../models/upcoming_occurrence.dart';
@@ -47,7 +48,6 @@ class FinanceItemsController extends GetxController {
   late String groupName;
 
   Worker? _periodWorker;
-  Worker? _customRangeWorker;
   Worker? _periodOffsetWorker;
 
   // The date range (and item list) follow the period selected on the
@@ -61,21 +61,20 @@ class FinanceItemsController extends GetxController {
       _financeController?.period.value ?? FinancePeriod.monthly;
 
   (DateTime, DateTime) get _selectedRange => selectedPeriod.range(
-    customRange: _financeController?.customRange.value,
     offset: _financeController?.periodOffset.value ?? 0,
   );
 
   // group.limitAmount rescaled to the currently-selected reporting
   // period, same logic FinanceController uses for the group cards.
-  double scaledLimit(FinanceGroupModel g) {
-    final (start, end) = _selectedRange;
-    final rangeDays = end.difference(start).inDays + 1;
-    return g.scaledLimitAmount(
-      period: selectedPeriod,
-      rangeDays: rangeDays,
-      periodStart: start,
-    );
-  }
+  double scaledLimit(FinanceGroupModel g) => g.scaledLimitAmount(
+    period: selectedPeriod,
+    periodStart: _selectedRange.$1,
+  );
+
+  /// This group's card on the Budgets tab, with its real budget and
+  /// warning state (see FinanceGroupSummary). Null until it has loaded.
+  FinanceGroupSummary? get budgetSummary => _financeController?.groupSummaries
+      .firstWhereOrNull((s) => s.group.id == groupId);
 
   // This group's not-yet-occurred recurring transactions for the rest
   // of the currently-selected period — empty when viewing a past
@@ -130,10 +129,6 @@ class FinanceItemsController extends GetxController {
     final financeController = _financeController;
     if (financeController != null) {
       _periodWorker = ever(financeController.period, (_) => refresh());
-      _customRangeWorker = ever(
-        financeController.customRange,
-        (_) => refresh(),
-      );
       _periodOffsetWorker = ever(
         financeController.periodOffset,
         (_) => refresh(),
@@ -146,7 +141,6 @@ class FinanceItemsController extends GetxController {
     searchController.dispose();
     _periodWorker?.dispose();
     _periodOffsetWorker?.dispose();
-    _customRangeWorker?.dispose();
     super.onClose();
   }
 

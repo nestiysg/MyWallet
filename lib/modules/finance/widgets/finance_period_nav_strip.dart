@@ -5,9 +5,9 @@ import 'package:intl/intl.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/finance_controller.dart';
 
-/// Prev/next navigation for Weekly/Monthly/Yearly periods — lets you
-/// step through past weeks/months/years. Hidden for Custom, which
-/// has its own range chip.
+/// Prev/next navigation for Weekly/Monthly/Yearly periods: step back
+/// through past weeks/months/years, and forward into coming ones that
+/// already have transactions. Hidden for All.
 class FinancePeriodNavStrip extends GetView<FinanceController> {
   const FinancePeriodNavStrip({super.key});
 
@@ -24,7 +24,7 @@ class FinancePeriodNavStrip extends GetView<FinanceController> {
         return _yearFormat.format(start);
       case FinancePeriod.weekly:
         return '${_dayFormat.format(start)} → ${_dayYearFormat.format(end)}';
-      case FinancePeriod.custom:
+      case FinancePeriod.all:
         return '';
     }
   }
@@ -33,11 +33,12 @@ class FinancePeriodNavStrip extends GetView<FinanceController> {
   Widget build(BuildContext context) {
     return Obx(() {
       final period = controller.period.value;
-      if (period == FinancePeriod.custom) return const SizedBox.shrink();
+      if (period == FinancePeriod.all) return const SizedBox.shrink();
 
       final offset = controller.periodOffset.value;
-      final (start, end) = period.range(offset: offset);
-      final canGoNext = offset < 0;
+      final start = period.range(offset: offset).$1;
+      final end = period.fullEnd(offset: offset);
+      final canGoNext = controller.canGoNext;
 
       return Container(
         margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),

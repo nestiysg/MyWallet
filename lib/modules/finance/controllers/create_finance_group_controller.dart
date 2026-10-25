@@ -109,6 +109,11 @@ class CreateFinanceGroupController extends GetxController {
       BudgetResetFrequency.monthly: 'month',
       BudgetResetFrequency.yearly: 'year',
     };
+    if (resetFrequency.value == BudgetResetFrequency.none) {
+      return isExpenses
+          ? 'The budget never resets: it covers all spending in this group.'
+          : 'The target never resets: it covers all earnings in this group.';
+    }
     final subject = isExpenses ? 'Spending resets' : 'Earnings reset';
     return '$subject every ${unit[resetFrequency.value]}.';
   }

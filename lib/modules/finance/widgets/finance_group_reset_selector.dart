@@ -5,7 +5,7 @@ import '../../../theme/app_theme.dart';
 import '../controllers/create_finance_group_controller.dart';
 import '../models/finance_group_model.dart';
 
-/// Budget reset segmented control (Daily/Weekly/Monthly/Yearly) +
+/// Budget reset segmented control (Daily/Weekly/Monthly/Yearly/Never) +
 /// dynamic hint text below it.
 class FinanceGroupResetSelector extends GetView<CreateFinanceGroupController> {
   const FinanceGroupResetSelector({super.key});
@@ -15,6 +15,7 @@ class FinanceGroupResetSelector extends GetView<CreateFinanceGroupController> {
     BudgetResetFrequency.weekly: 'Weekly',
     BudgetResetFrequency.monthly: 'Monthly',
     BudgetResetFrequency.yearly: 'Yearly',
+    BudgetResetFrequency.none: 'Never',
   };
 
   @override

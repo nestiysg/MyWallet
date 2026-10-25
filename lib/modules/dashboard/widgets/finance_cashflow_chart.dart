@@ -10,10 +10,10 @@ import '../controllers/cashflow_chart_controller.dart';
 
 const _hiddenAmount = '••••';
 
-/// Income (bars up), expenses (bars down) and the running cashflow (a
-/// line) for the selected period, across the whole card. Tap or drag
-/// along it to see one day's or month's numbers. Days still to come
-/// are drawn lighter, with the cashflow line dashed.
+/// Running income, expenses and cashflow through the selected period:
+/// glowing lines across the whole card, the cashflow line on top with a
+/// soft fill and a ring at today. Tap or drag along it to read the
+/// running totals at a day or month. What's still to come is dashed.
 class FinanceCashflowChart extends StatefulWidget {
   const FinanceCashflowChart({super.key, required this.currency});
 
@@ -30,9 +30,8 @@ class _FinanceCashflowChartState extends State<FinanceCashflowChart> {
 
   void _select(Offset position, double width, int count) {
     if (count == 0) return;
-    final plotWidth = width - _ChartPainter.leftInset;
-    final x = (position.dx - _ChartPainter.leftInset).clamp(0, plotWidth - 1);
-    setState(() => _selected = (x / plotWidth * count).floor().clamp(0, count - 1));
+    final x = position.dx.clamp(0, width - 1);
+    setState(() => _selected = (x / width * count).floor().clamp(0, count - 1));
   }
 
   @override
@@ -53,7 +52,7 @@ class _FinanceCashflowChartState extends State<FinanceCashflowChart> {
                 ? const _Legend()
                 : _Readout(
                     bucket: buckets[selected],
-                    cashflow: _runningCashflow(buckets, selected),
+                    totals: _runningTotals(buckets, selected),
                     unit: unit,
                     currency: widget.currency,
                     hidden: hidden,
@@ -91,7 +90,6 @@ class _FinanceCashflowChartState extends State<FinanceCashflowChart> {
                             cashflow: AppTheme.chartCashflow,
                             grid: AppTheme.dividerColor,
                             label: AppTheme.greyColor,
-                            highlight: AppTheme.greyTint2,
                             surface: AppTheme.white,
                           ),
                         ),
@@ -105,12 +103,15 @@ class _FinanceCashflowChartState extends State<FinanceCashflowChart> {
   }
 }
 
-double _runningCashflow(List<CashflowBucket> buckets, int upTo) {
-  var total = 0.0;
+/// Income, expenses and cashflow from the start of the period through
+/// bucket [upTo].
+(double, double, double) _runningTotals(List<CashflowBucket> buckets, int upTo) {
+  var income = 0.0, expenses = 0.0;
   for (var i = 0; i <= upTo; i++) {
-    total += buckets[i].income - buckets[i].expenses;
+    income += buckets[i].income;
+    expenses += buckets[i].expenses;
   }
-  return total;
+  return (income, expenses, income - expenses);
 }
 
 class _Legend extends StatelessWidget {
@@ -129,10 +130,14 @@ class _Legend extends StatelessWidget {
         ),
       ],
     );
-    Widget bar(Color c) => Container(
-      width: 8,
-      height: 12,
-      decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2)),
+    Widget line(Color c) => Container(
+      width: 14,
+      height: 2.5,
+      decoration: BoxDecoration(
+        color: c,
+        borderRadius: BorderRadius.circular(2),
+        boxShadow: [BoxShadow(color: c.withValues(alpha: 0.6), blurRadius: 4)],
+      ),
     );
     return Align(
       alignment: Alignment.centerLeft,
@@ -140,30 +145,20 @@ class _Legend extends StatelessWidget {
         spacing: 16,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          item(bar(AppTheme.chartIncome), 'Income'),
-          item(bar(AppTheme.chartExpense), 'Expenses'),
-          item(
-            Container(
-              width: 14,
-              height: 2.5,
-              decoration: BoxDecoration(
-                color: AppTheme.chartCashflow,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            'Cashflow',
-          ),
+          item(line(AppTheme.chartIncome), 'Income'),
+          item(line(AppTheme.chartExpense), 'Expenses'),
+          item(line(AppTheme.chartCashflow), 'Cashflow'),
         ],
       ),
     );
   }
 }
 
-/// The tapped day's or month's numbers, in place of the legend.
+/// The running totals at the tapped day or month, in place of the legend.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.bucket,
-    required this.cashflow,
+    required this.totals,
     required this.unit,
     required this.currency,
     required this.hidden,
@@ -171,7 +166,7 @@ class _Readout extends StatelessWidget {
   });
 
   final CashflowBucket bucket;
-  final double cashflow;
+  final (double, double, double) totals;
   final CashflowUnit unit;
   final String currency;
   final bool hidden;
@@ -207,13 +202,13 @@ class _Readout extends StatelessWidget {
             child: Row(
               children: [
                 dot(AppTheme.chartIncome),
-                Text('+${amount(bucket.income)}', style: style),
+                Text('In ${amount(totals.$1)}', style: style),
                 const SizedBox(width: 10),
                 dot(AppTheme.chartExpense),
-                Text('-${amount(bucket.expenses)}', style: style),
+                Text('Out ${amount(totals.$2)}', style: style),
                 const SizedBox(width: 10),
                 dot(AppTheme.chartCashflow),
-                Text(amount(cashflow), style: style),
+                Text('Net ${amount(totals.$3)}', style: style),
               ],
             ),
           ),
@@ -241,12 +236,10 @@ class _ChartPainter extends CustomPainter {
     required this.cashflow,
     required this.grid,
     required this.label,
-    required this.highlight,
     required this.surface,
   });
 
-  /// Room for the amounts on the left.
-  static const leftInset = 40.0;
+  static const _topInset = 14.0;
   static const _bottomInset = 22.0;
 
   final List<CashflowBucket> buckets;
@@ -258,129 +251,124 @@ class _ChartPainter extends CustomPainter {
   final Color cashflow;
   final Color grid;
   final Color label;
-  final Color highlight;
   final Color surface;
 
   @override
   void paint(Canvas canvas, Size size) {
     final n = buckets.length;
-    final plot = Rect.fromLTRB(leftInset, 6, size.width, size.height - _bottomInset);
-
-    // Running cashflow after each bar.
-    final running = <double>[];
-    var total = 0.0;
-    for (final b in buckets) {
-      total += b.income - b.expenses;
-      running.add(total);
-    }
-
-    var top = 0.0, bottom = 0.0;
-    for (var i = 0; i < n; i++) {
-      top = math.max(top, math.max(buckets[i].income, running[i]));
-      bottom = math.min(bottom, math.min(-buckets[i].expenses, running[i]));
-    }
-    if (top == 0 && bottom == 0) top = 1;
-    top = _nice(top);
-    bottom = bottom < 0 ? -_nice(-bottom) : 0;
-    double y(double v) => plot.bottom - (v - bottom) / (top - bottom) * plot.height;
-    final zero = y(0);
-
+    final plot = Rect.fromLTRB(0, _topInset, size.width, size.height - _bottomInset);
     final labelStyle = TextStyle(
       fontFamily: 'Manrope',
       color: label,
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: FontWeight.w500,
     );
-    final compact = NumberFormat.compact();
 
-    // Recessive grid: top, zero line, bottom.
-    final gridPaint = Paint()
-      ..color = grid
-      ..strokeWidth = 1;
-    for (final v in {top, bottom}) {
-      if (v == 0) continue;
-      _dashed(canvas, Offset(plot.left, y(v)), Offset(plot.right, y(v)), gridPaint);
+    // Running totals at the end of each bucket, drawn at its middle.
+    final runIncome = <double>[], runExpense = <double>[], runCash = <double>[];
+    var ti = 0.0, te = 0.0;
+    for (final b in buckets) {
+      ti += b.income;
+      te += b.expenses;
+      runIncome.add(ti);
+      runExpense.add(te);
+      runCash.add(ti - te);
     }
-    canvas.drawLine(Offset(plot.left, zero), Offset(plot.right, zero), gridPaint..strokeWidth = 1.2);
-    for (final v in {top, 0.0, bottom}) {
+    if (n == 0) runIncome.add(0);
+    final all = [...runIncome, ...runExpense, ...runCash];
+    var lo = all.reduce(math.min), hi = all.reduce(math.max);
+    if (hi - lo < 1) hi = lo + 1;
+    final step = _nice((hi - lo) / 4);
+    lo = (lo / step).floor() * step;
+    hi = (hi / step).ceil() * step;
+    double y(double v) => plot.bottom - (v - lo) / (hi - lo) * plot.height;
+    double x(int i) => n == 0 ? plot.left : plot.left + plot.width * (i + 0.5) / n;
+
+    // Faint horizontal grid with its amount just above each line, left.
+    final gridPaint = Paint()
+      ..color = grid.withValues(alpha: 0.7)
+      ..strokeWidth = 1;
+    final compact = NumberFormat.compact();
+    for (var v = lo; v <= hi + step / 2; v += step) {
+      final gy = y(v);
+      canvas.drawLine(Offset(plot.left, gy), Offset(plot.right, gy), gridPaint);
+      if (gy - plot.top < 12 && v != hi) continue;
       _text(
         canvas,
-        hidden ? (v == 0 ? '0' : _hiddenAmount) : compact.format(v),
-        Offset(leftInset - 6, y(v)),
+        hidden ? '••••' : compact.format(v).toLowerCase(),
+        Offset(plot.left, gy - 2),
         labelStyle,
-        alignRight: true,
+        above: true,
       );
     }
     if (n == 0) return;
 
-    final slot = plot.width / n;
-    final barWidth = math.min(16.0, math.max(2.0, slot * 0.62));
-    final radius = Radius.circular(math.min(4, barWidth / 2));
+    // The last point that isn't still to come (today), or -1.
+    var lastPast = buckets.indexWhere((b) => b.isUpcoming) - 1;
+    if (lastPast == -2) lastPast = n - 1;
 
-    if (selected != null) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(plot.left + slot * selected!, plot.top, slot, plot.height),
-          const Radius.circular(6),
-        ),
-        Paint()..color = highlight,
+    List<Offset> points(List<double> run) => [for (var i = 0; i < n; i++) Offset(x(i), y(run[i]))];
+    final cashPoints = points(runCash);
+
+    // Soft fill under the cashflow line, fading downwards.
+    final area = Path()..moveTo(cashPoints.first.dx, plot.bottom);
+    for (final p in cashPoints.take(lastPast + 1)) {
+      area.lineTo(p.dx, p.dy);
+    }
+    area
+      ..lineTo(cashPoints[math.max(lastPast, 0)].dx, plot.bottom)
+      ..close();
+    if (lastPast >= 0) {
+      canvas.drawPath(
+        area,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset(0, plot.top),
+            Offset(0, plot.bottom),
+            [cashflow.withValues(alpha: 0.22), cashflow.withValues(alpha: 0)],
+          ),
       );
     }
 
-    for (var i = 0; i < n; i++) {
-      final b = buckets[i];
-      final cx = plot.left + slot * (i + 0.5);
-      final alpha = b.isUpcoming ? 0.4 : 1.0;
-      // 1px off the zero line, rounded at the data end only.
-      if (b.income > 0) {
-        canvas.drawRRect(
-          RRect.fromRectAndCorners(
-            Rect.fromLTRB(cx - barWidth / 2, y(b.income), cx + barWidth / 2, zero - 1),
-            topLeft: radius,
-            topRight: radius,
-          ),
-          Paint()..color = income.withValues(alpha: alpha),
-        );
-      }
-      if (b.expenses > 0) {
-        canvas.drawRRect(
-          RRect.fromRectAndCorners(
-            Rect.fromLTRB(cx - barWidth / 2, zero + 1, cx + barWidth / 2, y(-b.expenses)),
-            bottomLeft: radius,
-            bottomRight: radius,
-          ),
-          Paint()..color = expense.withValues(alpha: alpha),
-        );
-      }
+    _glowLine(canvas, points(runIncome), lastPast, income, 1.8);
+    _glowLine(canvas, points(runExpense), lastPast, expense, 1.8);
+    _glowLine(canvas, cashPoints, lastPast, cashflow, 2.4);
+
+    // A ring at today on the cashflow line.
+    if (lastPast >= 0) {
+      final ring = cashPoints[lastPast];
+      canvas.drawCircle(
+        ring,
+        7,
+        Paint()
+          ..color = cashflow.withValues(alpha: 0.35)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawCircle(ring, 5.5, Paint()..color = surface);
+      canvas.drawCircle(
+        ring,
+        5.5,
+        Paint()
+          ..color = cashflow
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.4,
+      );
     }
 
-    // Running cashflow: solid up to today, dashed for what's to come.
-    final linePaint = Paint()
-      ..color = cashflow
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    Offset point(int i) => Offset(plot.left + slot * (i + 0.5), y(running[i]));
-    final past = Path();
-    var pastLast = -1;
-    for (var i = 0; i < n && !buckets[i].isUpcoming; i++) {
-      i == 0 ? past.moveTo(point(i).dx, point(i).dy) : past.lineTo(point(i).dx, point(i).dy);
-      pastLast = i;
-    }
-    if (pastLast == 0) {
-      canvas.drawCircle(point(0), 2, linePaint..style = PaintingStyle.fill);
-      linePaint.style = PaintingStyle.stroke;
-    } else if (pastLast > 0) {
-      canvas.drawPath(past, linePaint);
-    }
-    for (var i = math.max(pastLast, 0); i < n - 1; i++) {
-      _dashed(canvas, point(i), point(i + 1), linePaint);
-    }
     if (selected != null) {
-      final p = point(selected!);
-      canvas.drawCircle(p, 6, Paint()..color = surface);
-      canvas.drawCircle(p, 4, Paint()..color = cashflow);
+      final sx = x(selected!);
+      canvas.drawLine(
+        Offset(sx, plot.top),
+        Offset(sx, plot.bottom),
+        Paint()
+          ..color = label.withValues(alpha: 0.5)
+          ..strokeWidth = 1,
+      );
+      for (final (run, c) in [(runIncome, income), (runExpense, expense), (runCash, cashflow)]) {
+        final p = Offset(sx, y(run[selected!]));
+        canvas.drawCircle(p, 5, Paint()..color = surface);
+        canvas.drawCircle(p, 3.5, Paint()..color = c);
+      }
     }
 
     // X labels: a few, never crowded.
@@ -396,13 +384,44 @@ class _ChartPainter extends CustomPainter {
         CashflowUnit.month => n <= 12 ? DateFormat('MMM').format(d) : DateFormat('MMM yy').format(d),
         CashflowUnit.year => '${d.year}',
       };
-      _text(canvas, text, Offset(plot.left + slot * (i + 0.5), size.height - 9), labelStyle, center: true);
+      _text(canvas, text, Offset(x(i), size.height - 9), labelStyle, center: true);
     }
   }
 
-  // A round number at or above v: 1, 2, 2.5 or 5 times a power of ten.
+  // A line with a soft glow under it, solid through [lastPast] and
+  // dashed after it (what's still to come).
+  static void _glowLine(Canvas canvas, List<Offset> pts, int lastPast, Color color, double width) {
+    final solid = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (var i = 1; i <= lastPast && i < pts.length; i++) {
+      solid.lineTo(pts[i].dx, pts[i].dy);
+    }
+    final glow = Paint()
+      ..color = color.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width + 4
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(solid, glow);
+    canvas.drawPath(solid, line);
+    final faded = Paint()
+      ..color = color.withValues(alpha: 0.6)
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+    for (var i = math.max(lastPast, 0); i < pts.length - 1; i++) {
+      _dashed(canvas, pts[i], pts[i + 1], faded);
+    }
+  }
+
+  // A round step: 1, 2, 2.5 or 5 times a power of ten.
   static double _nice(double v) {
-    if (v <= 0) return 0;
+    if (v <= 0) return 1;
     final p = math.pow(10, (math.log(v) / math.ln10).floor()).toDouble();
     for (final m in [1.0, 2.0, 2.5, 5.0, 10.0]) {
       if (v <= m * p) return m * p;
@@ -425,15 +444,16 @@ class _ChartPainter extends CustomPainter {
     String text,
     Offset at,
     TextStyle style, {
-    bool alignRight = false,
     bool center = false,
+    bool above = false,
   }) {
     final tp = TextPainter(
       text: TextSpan(text: text, style: style),
       textDirection: ui.TextDirection.ltr,
     )..layout();
-    final dx = alignRight ? at.dx - tp.width : (center ? at.dx - tp.width / 2 : at.dx);
-    tp.paint(canvas, Offset(dx, at.dy - tp.height / 2));
+    final dx = center ? at.dx - tp.width / 2 : at.dx;
+    final dy = above ? at.dy - tp.height : at.dy - tp.height / 2;
+    tp.paint(canvas, Offset(dx, dy));
   }
 
   @override

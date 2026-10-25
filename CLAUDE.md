@@ -11,8 +11,9 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - Budgets: an over-budget alarm (red, Attention card, notification) only for a real budget gone
   over; a period shorter than the budget (a monthly budget viewed by week) is a "virtual" share
   that only shows a warning sign, as does 90% of a budget used.
-- The home graph uses finance.php action "daily" (website v76); with an older website it falls
-  back to one summary request per bar.
+- The home graph (glowing running-total lines: income, expenses, cashflow) uses finance.php
+  action "daily" (website v76); with an older website it falls
+  back to one summary request per day or month.
 - The app identifies itself to nestiy.com as `X-Nestiy-Client: nestiy-app` (an existing app client),
   so nestiy.com needs no code change. Apple sign-in needs `com.nestiy.mywallet` added to
   `apple_client_ids` in the website's `api/config.php`.

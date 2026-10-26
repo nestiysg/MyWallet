@@ -65,11 +65,11 @@ class FinanceItemsController extends GetxController {
   );
 
   // group.limitAmount rescaled to the currently-selected reporting
-  // period, same logic FinanceController uses for the group cards.
-  double scaledLimit(FinanceGroupModel g) => g.scaledLimitAmount(
-    period: selectedPeriod,
-    periodStart: _selectedRange.$1,
-  );
+  // period: the group card's own figure (which knows the group's first
+  // transaction, for All), or worked out here until that has loaded.
+  double scaledLimit(FinanceGroupModel g) =>
+      budgetSummary?.scaledLimit ??
+      g.scaledLimitAmount(period: selectedPeriod, periodStart: _selectedRange.$1);
 
   /// This group's card on the Expenses or Income tab, with its real budget and
   /// warning state (see FinanceGroupSummary). Null until it has loaded.

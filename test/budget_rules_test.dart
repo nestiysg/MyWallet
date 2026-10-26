@@ -32,6 +32,36 @@ void main() {
       }
     });
 
+    test('All counts one budget per calendar cycle from the first transaction', () {
+      expect(BudgetResetFrequency.monthly.cyclesBetween(DateTime(2026, 8, 20), DateTime(2026, 10, 3)), 3);
+      expect(BudgetResetFrequency.yearly.cyclesBetween(DateTime(2024, 12, 31), DateTime(2026, 1, 1)), 3);
+      expect(BudgetResetFrequency.weekly.cyclesBetween(DateTime(2026, 10, 12), DateTime(2026, 10, 25)), 2);
+      expect(BudgetResetFrequency.daily.cyclesBetween(DateTime(2026, 10, 1), DateTime(2026, 10, 1)), 1);
+
+      // Made this month, but with transactions from 5 months ago: 6 budgets.
+      final now = DateTime.now();
+      final g = FinanceGroupModel(
+        id: 'g', groupCode: '', name: 'Loans', type: FinanceGroupType.expenses, currency: 'SGD',
+        limitAmount: 500, resetFrequency: BudgetResetFrequency.monthly,
+        createdAt: DateTime(now.year, now.month, 1), updatedAt: now,
+      );
+      final first = DateTime(now.year, now.month - 5, 10);
+      expect(
+        g.scaledLimitAmount(period: FinancePeriod.all, periodStart: kAllTimeStart, firstTransaction: first),
+        3000,
+      );
+      expect(g.scaledLimitAmount(period: FinancePeriod.all, periodStart: kAllTimeStart), 500);
+      // And a past month before it was made still has its budget.
+      expect(
+        g.scaledLimitAmount(
+          period: FinancePeriod.monthly,
+          periodStart: DateTime(now.year, now.month - 2, 1),
+          firstTransaction: first,
+        ),
+        500,
+      );
+    });
+
     test('cycle ranges are calendar periods', () {
       final anchor = DateTime(2026, 10, 15);
       expect(BudgetResetFrequency.yearly.cycleRange(anchor).$1, DateTime(2026));

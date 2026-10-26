@@ -120,7 +120,9 @@ class CashflowChartController extends GetxController {
     final types = {
       for (final s in _finance.groupSummaries) s.group.id: s.group.type,
     };
-    final first = p == FinancePeriod.all ? _earliestGroup() ?? start : start;
+    final first = p == FinancePeriod.all
+        ? _finance.firstTransaction ?? _earliestGroup() ?? start
+        : start;
     final (_, ranges) = _bucketRanges(p, first, end);
     final results = await Future.wait([
       for (final (from, to) in ranges) _api.summary(start: from, end: to),

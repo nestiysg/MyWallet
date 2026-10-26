@@ -68,6 +68,23 @@ extension BudgetResetFrequencyScaling on BudgetResetFrequency {
     BudgetResetFrequency.none => 1 << 30,
   };
 
+  /// How many calendar budget cycles run from the one holding [first]
+  /// through the one holding [last], both counted (e.g. monthly from
+  /// 20 Aug to 3 Oct is 3: Aug, Sep, Oct).
+  int cyclesBetween(DateTime first, DateTime last) {
+    if (last.isBefore(first)) return 1;
+    final a = cycleRange(first).$1, b = cycleRange(last).$1;
+    return switch (this) {
+      BudgetResetFrequency.daily =>
+        DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays + 1,
+      BudgetResetFrequency.weekly =>
+        DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays ~/ 7 + 1,
+      BudgetResetFrequency.monthly => (b.year - a.year) * 12 + b.month - a.month + 1,
+      BudgetResetFrequency.yearly => b.year - a.year + 1,
+      BudgetResetFrequency.none => 1,
+    };
+  }
+
   /// The calendar budget cycle that contains [anchor]: its day, its
   /// week (Monday first), month or year. A budget that never resets
   /// has one cycle covering all time.
@@ -147,6 +164,16 @@ class FinanceGroupModel {
     updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
   );
 
+  /// When the group began: its creation, or its first transaction if
+  /// that's earlier (transactions can be dated before the group was made,
+  /// or come from before a move between apps).
+  DateTime startedAt(DateTime? firstTransaction) {
+    final created = createdAt.year > 1970 ? createdAt : null;
+    if (firstTransaction == null) return created ?? DateTime.now();
+    if (created == null || firstTransaction.isBefore(created)) return firstTransaction;
+    return created;
+  }
+
   /// True when [period] is at least as long as this group's budget
   /// cycle (a monthly budget viewed by month or year, any budget under
   /// All), so the scaled limit is made of whole, real budgets. When it
@@ -181,14 +208,15 @@ class FinanceGroupModel {
   double scaledLimitAmount({
     required FinancePeriod period,
     required DateTime periodStart,
+    DateTime? firstTransaction,
   }) {
     // A budget that never resets is one amount for all time.
     if (resetFrequency == BudgetResetFrequency.none) return limitAmount;
-    // All: one budget for each cycle since the group was created.
+    // All: one budget for each calendar cycle from the group's start
+    // (its creation or its first transaction, whichever is earlier)
+    // through today.
     if (period == FinancePeriod.all) {
-      final days = DateTime.now().difference(createdAt).inDays + 1;
-      final cycles = (days / resetFrequency.cycleDays).ceil();
-      return limitAmount * (cycles < 1 ? 1 : cycles);
+      return limitAmount * resetFrequency.cyclesBetween(startedAt(firstTransaction), DateTime.now());
     }
     final target = period == FinancePeriod.weekly
         ? BudgetResetFrequency.weekly
@@ -196,10 +224,11 @@ class FinanceGroupModel {
         ? BudgetResetFrequency.monthly
         : BudgetResetFrequency.yearly;
     final fullAmount = limitAmount * resetFrequency.multiplierTo(target);
+    final began = startedAt(firstTransaction);
 
-    if (!createdAt.isAfter(periodStart)) return fullAmount;
+    if (!began.isAfter(periodStart)) return fullAmount;
     final periodEnd = _periodEnd(period, periodStart);
-    if (createdAt.isAfter(periodEnd)) return 0;
+    if (began.isAfter(periodEnd)) return 0;
 
     // Calendar-month granularity for the yearly view: a year cleanly
     // divides into named months (Jan..Dec), so count those directly
@@ -210,7 +239,7 @@ class FinanceGroupModel {
         resetFrequency == BudgetResetFrequency.monthly) {
       // Creation month counts as active (e.g. created in June → June
       // through December = 7 of 12 months).
-      final monthsActive = 13 - createdAt.month;
+      final monthsActive = 13 - began.month;
       return fullAmount * monthsActive / 12;
     }
 
@@ -222,7 +251,7 @@ class FinanceGroupModel {
     // cycle (e.g. a 30/31-day month vs. 4 even 7-day weeks) never
     // reports more than the flat amount.
     final cycleDays = resetFrequency.cycleDays;
-    final activeDays = periodEnd.difference(createdAt).inDays + 1;
+    final activeDays = periodEnd.difference(began).inDays + 1;
     final cyclesActive = (activeDays / cycleDays).ceil();
     final cyclesPerPeriod = resetFrequency.multiplierTo(target);
     return fullAmount * (cyclesActive / cyclesPerPeriod).clamp(0, 1);

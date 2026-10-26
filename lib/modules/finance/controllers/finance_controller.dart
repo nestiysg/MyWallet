@@ -276,6 +276,10 @@ class FinanceController extends GetxController {
   // The groups, loaded once and again when anything changes; switching
   // periods doesn't need them again.
   List<FinanceGroupModel>? _groups;
+  // Each group's first transaction date (null: none yet), looked up once
+  // and again after a change. A group's budget counts from its first
+  // transaction when that's before the group was made.
+  final _firstDates = <String, DateTime?>{};
 
   String _keyOf(FinancePeriod p, int offset) =>
       '${p.name}|${p == FinancePeriod.all ? 0 : offset}';
@@ -286,7 +290,10 @@ class FinanceController extends GetxController {
   /// loaded before, then fresh from nestiy.com. [reload] also reloads
   /// the groups and forgets the other periods (after a change).
   Future<void> fetchFinanceData({bool reload = false}) async {
-    if (reload) _cache.clear();
+    if (reload) {
+      _cache.clear();
+      _firstDates.clear();
+    }
     final p = period.value;
     final offset = periodOffset.value;
     final key = _keyOf(p, offset);
@@ -340,9 +347,10 @@ class FinanceController extends GetxController {
       _api.summary(start: start, end: end, upcomingUntil: cutoff),
       if (needsAllTime)
         _api.summary(start: kAllTimeStart, end: end.isAfter(now) ? end : now),
+      _loadFirstDates(groups).then((_) => null),
     ]);
-    final summary = results.first;
-    final allTime = needsAllTime ? results[1].spent : const <String, double>{};
+    final summary = results.first!;
+    final allTime = needsAllTime ? results[1]!.spent : const <String, double>{};
 
     // What's still to come in the period, per group: recurring
     // transactions due, plus future-dated ones already added (the
@@ -365,7 +373,11 @@ class FinanceController extends GetxController {
           FinanceGroupSummary(
             group: group,
             spent: summary.spent[group.id] ?? 0,
-            scaledLimit: group.scaledLimitAmount(period: p, periodStart: start),
+            scaledLimit: group.scaledLimitAmount(
+              period: p,
+              periodStart: start,
+              firstTransaction: _firstDates[group.id],
+            ),
             upcoming: upcomingOf(group.id),
             isVirtual:
                 group.resetFrequency != BudgetResetFrequency.none &&
@@ -379,6 +391,48 @@ class FinanceController extends GetxController {
           ),
       ],
     );
+  }
+
+  /// The earliest first transaction of any group, if known.
+  DateTime? get firstTransaction {
+    DateTime? first;
+    for (final d in _firstDates.values) {
+      if (d != null && (first == null || d.isBefore(first))) first = d;
+    }
+    return first;
+  }
+
+  // Looks up the first transaction of each group not looked up yet: the
+  // count of its transactions, then the oldest one (they come newest
+  // first). All groups at once.
+  Future<void> _loadFirstDates(List<FinanceGroupModel> groups) async {
+    final missing = groups.where((g) => !_firstDates.containsKey(g.id)).toList();
+    if (missing.isEmpty) return;
+    final now = DateTime.now();
+    await Future.wait([
+      for (final g in missing)
+        () async {
+          try {
+            final page = await _api.items(groupId: g.id, start: kAllTimeStart, end: now, limit: 1);
+            if (page.count == 0) {
+              _firstDates[g.id] = null;
+              return;
+            }
+            final oldest = page.count == 1
+                ? page
+                : await _api.items(
+                    groupId: g.id,
+                    start: kAllTimeStart,
+                    end: now,
+                    offset: page.count - 1,
+                    limit: 1,
+                  );
+            if (oldest.items.isNotEmpty) _firstDates[g.id] = oldest.items.first.date;
+          } catch (_) {
+            // Counted from the group's creation this time; tried again later.
+          }
+        }(),
+    ]);
   }
 
   // Whether the period after [offset] has anything in it yet, so the

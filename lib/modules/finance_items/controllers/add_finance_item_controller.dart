@@ -13,6 +13,8 @@ import '../../../api/finance_api.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../finance/models/finance_group_model.dart';
+import '../../pro/services/pro_service.dart';
+import '../../pro/widgets/plan_limit_sheet.dart';
 import '../models/finance_item_model.dart';
 
 class AddFinanceItemController extends GetxController {
@@ -36,6 +38,9 @@ class AddFinanceItemController extends GetxController {
   /// set, so the Expenses / Income switch is hidden and only that
   /// type's groups are offered.
   bool typeLocked = false;
+
+  /// Opened from Automatic Transactions (a bank email).
+  bool fromBankEmail = false;
   String get submitButtonLabel => isEditMode ? 'Update Item' : 'Save Item';
 
   // ── Image upload tuning (matches My Grocery's item photos) ────────────
@@ -110,6 +115,7 @@ class AddFinanceItemController extends GetxController {
       }
       if (args['note'] is String) noteController.text = args['note'] as String;
       if (args['date'] is DateTime) date.value = args['date'] as DateTime;
+      fromBankEmail = args['source'] == 'bank_email';
       itemCode = _generateItemCode();
     } else {
       itemCode = _generateItemCode();
@@ -346,7 +352,9 @@ class AddFinanceItemController extends GetxController {
         isRecurring: isRecurring.value,
         recurringFrequency: isRecurring.value ? recurringFrequency.value : null,
         photoId: photoId,
+        fromBankEmail: fromBankEmail && existing == null,
       );
+      if (Get.isRegistered<ProService>()) Get.find<ProService>().refreshPlan();
 
       Get.back(result: true);
       customSnackBar(
@@ -357,7 +365,11 @@ class AddFinanceItemController extends GetxController {
 
       Get.find<DataChangeService>().notifyDataChanged();
     } on ApiException catch (e) {
-      customSnackBar(text: e.message, type: SnackBarType.error);
+      if (e.isPlanLimit) {
+        showPlanLimit(e);
+      } else {
+        customSnackBar(text: e.message, type: SnackBarType.error);
+      }
     } catch (_) {
       customSnackBar(
         text: isEditMode

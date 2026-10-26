@@ -41,6 +41,7 @@ class AutoTransactionsPage extends StatelessWidget {
         'amount': t.amount,
         'note': t.note,
         'date': t.date,
+        'source': 'bank_email',
       },
     );
     if (result == true) await _service.remove(t);

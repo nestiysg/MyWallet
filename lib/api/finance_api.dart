@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../modules/finance/models/finance_group_model.dart';
 import '../modules/finance_items/models/finance_item_model.dart';
 import '../modules/finance_items/models/finance_recurring_rule_model.dart';
+import '../modules/pro/models/wallet_plan.dart';
 import 'api_client.dart';
 
 /// Totals for a period: what each group spent (or earned), what's still to come,
@@ -165,6 +166,7 @@ class FinanceApi {
     required bool isRecurring,
     BudgetResetFrequency? recurringFrequency,
     String? photoId,
+    bool fromBankEmail = false,
   }) async {
     final r = await _api.post('finance', 'item_save', {
       if (id != null) 'id': id,
@@ -177,8 +179,16 @@ class FinanceApi {
       if (isRecurring && recurringFrequency != null) 'recurringFrequency': recurringFrequency.name,
       'timeZone': ?(await timeZone()),
       if (photoId != null) 'photoId': photoId.isEmpty ? null : photoId,
+      // counted against the free plan's bank-email transactions a month
+      if (fromBankEmail) 'source': 'bank_email',
     });
     return FinanceItemModel.fromJson((r['item'] as Map).cast<String, dynamic>());
+  }
+
+  /// The account's plan (Free or Pro), its limits and today's / this month's use (website v78).
+  Future<WalletPlan> plan() async {
+    final r = await _api.get('finance', 'plan', query: {if (await timeZone() case final tz?) 'timeZone': tz});
+    return WalletPlan.fromJson((r['plan'] as Map).cast<String, dynamic>());
   }
 
   /// [stopRecurring]: also stop its recurring rule ("this and all future").

@@ -28,14 +28,6 @@ class FinanceController extends GetxController {
   final hasLaterData = false.obs;
   final groupSummaries = <FinanceGroupSummary>[].obs;
   final recurringRules = <FinanceRecurringRuleModel>[].obs;
-  // groupId -> total of that group's real, future-dated financeItems
-  // within upcomingCutoff (someone manually pre-logged a transaction
-  // ahead of time — distinct from a recurring rule's projection, see
-  // _fetchUpcomingRealTotals). Plain field, not Rx: always refreshed
-  // in lockstep with groupSummaries within fetchFinanceData, so it's
-  // already current by the time that Rx change triggers a rebuild.
-  Map<String, double> _upcomingRealTotals = {};
-
   // Expenses over their real budget need attention (see
   // FinanceGroupSummary.isOverBudget); income exceeding its target
   // doesn't, and neither does a share of a longer budget, which only
@@ -83,20 +75,11 @@ class FinanceController extends GetxController {
     return matches.first;
   }
 
-  // Adds everything still ahead in the current, still-in-progress
-  // period on top of real `spent`: not-yet-occurred recurring cycles
-  // (from active financeRecurringRules, see _projectedRemainder) plus
-  // real, future-dated financeItems someone already logged ahead of
-  // time (see _upcomingRealTotals). A past period or the All view
-  // always returns the real, unprojected spend.
-  // Used by the Dashboard's Finances card, and by the Finance tab's
-  // income group cards (expense cards compare `spent` against a
-  // budget limit instead, where projecting forward wouldn't make
-  // sense).
-  double projectedSpent(FinanceGroupSummary s) =>
-      s.spent +
-      _projectedRemainder(s) +
-      (_upcomingRealTotals[s.group.id] ?? 0);
+  // What a group spent (or earned) in the viewed period plus what's
+  // still to come in it (FinanceGroupSummary.upcoming: recurring
+  // transactions due, ones added ahead). Past periods and All have
+  // nothing to come.
+  double projectedSpent(FinanceGroupSummary s) => s.spent + s.upcoming;
 
   double get projectedTotalIncome => groupSummaries
       .where((s) => s.group.type == FinanceGroupType.income)
@@ -129,24 +112,10 @@ class FinanceController extends GetxController {
     return matches.first;
   }
 
-  /// True when the current view is actually projecting anything ahead
-  /// of real spend — a recurring rule's remainder, or a real future-
-  /// dated item. Drives the Dashboard's "includes upcoming" caption.
-  bool get hasActiveProjection => groupSummaries.any(
-    (s) => _projectedRemainder(s) > 0 || (_upcomingRealTotals[s.group.id] ?? 0) > 0,
-  );
-
-  double _projectedRemainder(FinanceGroupSummary summary) {
-    final window = projectionWindow;
-    if (window == null) return 0;
-
-    var remainder = 0.0;
-    for (final rule in recurringRules) {
-      if (rule.groupId != summary.group.id || !rule.active) continue;
-      remainder += rule.amount * _occurrences(rule, window).length;
-    }
-    return remainder;
-  }
+  /// True when the current view counts anything still to come — a
+  /// recurring rule's coming transactions, or a future-dated one.
+  /// Drives the Dashboard's "includes upcoming" caption.
+  bool get hasActiveProjection => groupSummaries.any((s) => s.upcoming > 0);
 
   // The dates [rule] will still add a transaction on within [window].
   List<DateTime> _occurrences(
@@ -194,12 +163,14 @@ class FinanceController extends GetxController {
   // When recurring rules' coming transactions count for the viewed
   // period: the rest of the current period, or the whole of a future
   // one. Null for past periods and All, which have nothing ahead.
-  (DateTime, DateTime)? get projectionWindow {
-    final offset = periodOffset.value;
-    if (period.value == FinancePeriod.all || offset < 0) return null;
-    final end = period.value.fullEnd(offset: offset);
+  (DateTime, DateTime)? get projectionWindow =>
+      _windowFor(period.value, periodOffset.value);
+
+  static (DateTime, DateTime)? _windowFor(FinancePeriod p, int offset) {
+    if (p == FinancePeriod.all || offset < 0) return null;
+    final end = p.fullEnd(offset: offset);
     if (offset == 0) return (DateTime.now(), end);
-    final (start, _) = period.value.range(offset: offset);
+    final (start, _) = p.range(offset: offset);
     return (start, end);
   }
 
@@ -343,7 +314,6 @@ class FinanceController extends GetxController {
 
   void _apply(_PeriodData data) {
     recurringRules.assignAll(data.rules);
-    _upcomingRealTotals = data.upcoming;
     hasLaterData.value = data.hasLaterData;
     groupSummaries.assignAll(data.summaries);
   }
@@ -374,15 +344,29 @@ class FinanceController extends GetxController {
     final summary = results.first;
     final allTime = needsAllTime ? results[1].spent : const <String, double>{};
 
+    // What's still to come in the period, per group: recurring
+    // transactions due, plus future-dated ones already added (the
+    // current period only; a future period's range already holds those).
+    final window = _windowFor(p, offset);
+    double upcomingOf(String groupId) {
+      var total = summary.upcoming[groupId] ?? 0;
+      if (window == null) return total;
+      for (final rule in summary.rules) {
+        if (rule.groupId != groupId || !rule.active) continue;
+        total += rule.amount * _occurrences(rule, window).length;
+      }
+      return total;
+    }
+
     return _PeriodData(
       rules: summary.rules,
-      upcoming: summary.upcoming,
       summaries: [
         for (final group in groups)
           FinanceGroupSummary(
             group: group,
             spent: summary.spent[group.id] ?? 0,
             scaledLimit: group.scaledLimitAmount(period: p, periodStart: start),
+            upcoming: upcomingOf(group.id),
             isVirtual:
                 group.resetFrequency != BudgetResetFrequency.none &&
                 !group.budgetFitsIn(p),
@@ -567,10 +551,9 @@ class FinanceController extends GetxController {
 
 /// One period's loaded totals (see FinanceController._load).
 class _PeriodData {
-  _PeriodData({required this.rules, required this.upcoming, required this.summaries});
+  _PeriodData({required this.rules, required this.summaries});
 
   final List<FinanceRecurringRuleModel> rules;
-  final Map<String, double> upcoming;
   final List<FinanceGroupSummary> summaries;
   bool hasLaterData = false;
 }

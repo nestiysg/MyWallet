@@ -158,23 +158,12 @@ class _GroupCard extends StatelessWidget {
     // as its total; for expenses, heading over the budget with what's
     // coming is a warning sign.
     final projectedSpent = controller.projectedSpent(summary);
-    // Everything the selected period holds: what's been spent plus
-    // what's still to come in it (recurring transactions due, ones added
-    // ahead). "Remaining" and the bar count all of it.
-    final upcoming = projectedSpent - summary.spent;
-    final shownSpent = summary.budgetSpent + upcoming;
-    final shownOver = summary.hasBudget && shownSpent > summary.budgetLimit;
-    // Red and "Over budget" only for a real budget already gone over
-    // (see FinanceGroupSummary.isOverBudget). 90% used, a virtual budget
-    // (a monthly budget's share of this week) gone over, or going over
-    // once the coming spending lands only shows a warning sign.
+    // The red alarm for a real budget gone over, counting what's still
+    // to come this period; a warning sign for a virtual budget (a monthly
+    // budget's share of this week) gone over or 90% of a real one used
+    // (see FinanceGroupSummary).
     final over = summary.isOverBudget;
-    final warning =
-        !over &&
-        !isIncome &&
-        summary.hasBudget &&
-        (summary.needsWarning ||
-            shownSpent >= summary.budgetLimit * FinanceGroupSummary.warningShare);
+    final warning = summary.needsWarning;
     final category = FinanceCategory.fromId(summary.group.iconId);
     final badgeColor = over
         ? AppTheme.accentColor
@@ -191,16 +180,14 @@ class _GroupCard extends StatelessWidget {
     final badgeLabel = isIncome
         ? '${_money(projectedSpent, currency)} Total'
         : summary.hasBudget
-        ? '${_moneyWhole((shownSpent - summary.budgetLimit).abs(), currency)} '
-              '${over ? 'Over budget' : shownOver ? 'Over' : 'Remaining'}'
+        ? '${_moneyWhole(summary.diff, currency)} '
+              '${over ? 'Over budget' : summary.isOver ? 'Over' : 'Remaining'}'
         : _money(projectedSpent, currency);
     final progress = isIncome
         ? (summary.hasLimit
               ? (projectedSpent / summary.scaledLimit).clamp(0, 1).toDouble()
               : 1.0)
-        : summary.hasBudget
-        ? (shownSpent / summary.budgetLimit).clamp(0, 1).toDouble()
-        : 1.0;
+        : summary.progress;
     final subtitle = [
       isIncome ? 'Income' : 'Expenses',
       if (summary.group.limitAmount > 0) _budgetLabel(summary.group),

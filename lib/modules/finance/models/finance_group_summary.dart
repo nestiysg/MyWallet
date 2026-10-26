@@ -20,12 +20,16 @@ class FinanceGroupSummary {
   final bool isVirtual;
   // budgetSpent is all of the group's spending (a budget that never resets).
   final bool isAllTime;
+  // Still to come in the viewed period: recurring transactions due and
+  // ones added ahead. Counted against the budget like what's spent.
+  final double upcoming;
 
   FinanceGroupSummary({
     required this.group,
     required this.spent,
     required this.scaledLimit,
     this.isVirtual = false,
+    this.upcoming = 0,
     double? allTimeSpent,
   }) : budgetSpent = allTimeSpent ?? spent,
        budgetLimit = allTimeSpent == null ? scaledLimit : group.limitAmount,
@@ -40,27 +44,30 @@ class FinanceGroupSummary {
 
   bool get hasBudget => budgetLimit > 0;
 
+  /// Spent plus what's still to come this period, against the budget.
+  double get totalSpent => budgetSpent + upcoming;
+
+  /// Spent more than the budget shown, real or virtual (counting what's
+  /// still to come).
+  bool get isOver => hasBudget && totalSpent > budgetLimit;
+
   /// Over a real budget: the only case that raises an over-budget alarm.
   /// Not for a virtual budget, and never for income, where going over
   /// the target is good.
-  bool get isOverBudget =>
-      isExpense && hasBudget && !isVirtual && budgetSpent > budgetLimit;
+  bool get isOverBudget => isExpense && !isVirtual && isOver;
 
-  /// Spent more than the budget shown, real or virtual.
-  bool get isOver => hasBudget && budgetSpent > budgetLimit;
-
-  /// A warning sign without an alarm: 90% of the budget used, or a
-  /// virtual budget gone over.
+  /// A warning sign without an alarm: a virtual budget gone over, or 90%
+  /// of a real budget used.
   bool get needsWarning =>
       isExpense &&
-      !isOverBudget &&
       hasBudget &&
-      budgetSpent >= budgetLimit * warningShare;
+      !isOverBudget &&
+      totalSpent >= budgetLimit * warningShare;
 
-  double get diff => (budgetSpent - budgetLimit).abs();
+  double get diff => (totalSpent - budgetLimit).abs();
 
   /// 0..1, clamped, for the progress bar. Neutral groups with no
   /// limit set are always shown as "full" but not flagged over.
   double get progress =>
-      hasBudget ? (budgetSpent / budgetLimit).clamp(0, 1).toDouble() : 1.0;
+      hasBudget ? (totalSpent / budgetLimit).clamp(0, 1).toDouble() : 1.0;
 }

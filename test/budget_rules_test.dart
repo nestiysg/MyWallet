@@ -70,6 +70,29 @@ void main() {
       expect(s.needsWarning, isFalse);
     });
 
+    test('a real budget going over with what is still due this month is an alarm', () {
+      final s = FinanceGroupSummary(
+        group: _group(BudgetResetFrequency.monthly, limit: 700),
+        spent: 500,
+        scaledLimit: 700,
+        upcoming: 390,
+      );
+      expect(s.isOverBudget, isTrue);
+      expect(s.needsWarning, isFalse);
+      expect(s.diff, 190);
+    });
+
+    test('90% of a real budget with what is still due only warns', () {
+      final s = FinanceGroupSummary(
+        group: _group(BudgetResetFrequency.monthly, limit: 700),
+        spent: 500,
+        scaledLimit: 700,
+        upcoming: 150,
+      );
+      expect(s.isOverBudget, isFalse);
+      expect(s.needsWarning, isTrue);
+    });
+
     test('a budget that never resets is judged on all its spending', () {
       final s = FinanceGroupSummary(
         group: _group(BudgetResetFrequency.none, limit: 500),

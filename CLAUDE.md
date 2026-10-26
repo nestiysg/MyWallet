@@ -32,8 +32,10 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - The app identifies itself to nestiy.com as `X-Nestiy-Client: nestiy-app` (an existing app client),
   so nestiy.com needs no code change. Apple sign-in needs `com.nestiy.mywallet` added to
   `apple_client_ids` in the website's `api/config.php`.
-- Google sign-in is hidden until its OAuth clients exist (`lib/app/config.dart`:
-  `GOOGLE_IOS_CLIENT_ID` and `GOOGLE_ANDROID_READY` dart-defines, plus the iOS URL scheme).
+- Google sign-in: on iPhone the iOS OAuth client `599386397163-cr3gjp9b…` (website's Google Cloud
+  project, as Smart Office) with the website's client ID from auth.php `config` as server client;
+  set in `lib/app/config.dart` and `GIDClientID` + URL scheme in Info.plist. Android stays hidden
+  until `GOOGLE_ANDROID_READY`.
 - Uploads to TestFlight only with the owner's approval each time (the workflow runs from the Actions
   tab or a testflight-* tag, never on push). Secrets: same Apple certificate and App Store Connect
   key as My Grocery, plus an App Store profile for `com.nestiy.mywallet`.

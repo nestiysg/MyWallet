@@ -81,5 +81,20 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Sign in with Google: My Wallet's iOS OAuth client (same Google Cloud project as the
+	     website's client) and its reversed ID as a URL scheme. Keep in step with lib/app/config.dart. -->
+	<key>GIDClientID</key>
+	<string>599386397163-cr3gjp9bdgbc6cdirjn2rld93vcn43pp.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.599386397163-cr3gjp9bdgbc6cdirjn2rld93vcn43pp</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

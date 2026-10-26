@@ -25,7 +25,10 @@ class AppConfig {
   /// the website's Google client (the one Smart Office's iOS client is in: 599386397163).
   /// Until it exists, the Google button is hidden on iPhone. When adding it, also put it in
   /// `GIDClientID` and its reversed ID in the URL schemes in ios/Runner/Info.plist.
-  static const String googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID', defaultValue: '');
+  static const String googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+    defaultValue: '599386397163-cr3gjp9bdgbc6cdirjn2rld93vcn43pp.apps.googleusercontent.com',
+  );
 
   /// Android needs an Android OAuth client for com.nestiy.mywallet with the signing
   /// key's SHA-1; set to true once it exists.

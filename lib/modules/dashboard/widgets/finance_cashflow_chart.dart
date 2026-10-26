@@ -71,7 +71,7 @@ class _FinanceCashflowChartState extends State<FinanceCashflowChart> {
                 child: SizedBox(
                   width: width,
                   height: 190,
-                  child: _c.isLoading.value && buckets.isEmpty
+                  child: _c.isLoading.value
                       ? const Center(
                           child: SizedBox(
                             width: 22,

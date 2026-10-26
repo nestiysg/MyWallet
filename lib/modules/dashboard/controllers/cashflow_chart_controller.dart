@@ -45,6 +45,8 @@ class CashflowChartController extends GetxController {
   // (before website v76); then each bar is a summary request instead.
   bool _hasDaily = true;
   int _request = 0;
+  // The period the graph is drawn for.
+  String? _shownKey;
 
   final _workers = <Worker>[];
 
@@ -82,21 +84,33 @@ class CashflowChartController extends GetxController {
     final offset = p == FinancePeriod.all ? 0 : _finance.periodOffset.value;
     final key = '${p.name}|$offset';
     final request = ++_request;
-    final start = p.range(offset: offset).$1;
+    var start = p.range(offset: offset).$1;
     final end = p.fullEnd(offset: offset);
+    if (p == FinancePeriod.all) {
+      // All "starts" in 1970, but nestiy.com answers at most 40 years of days:
+      // ask from the first transaction (or 30 years back if not known yet).
+      final earliest = DateTime(end.year - 30, end.month, end.day);
+      final first = _finance.firstTransaction ?? _earliestGroup();
+      start = first != null && first.isAfter(earliest) ? DateTime(first.year, first.month, first.day) : earliest;
+    }
 
     final cached = _cache[key];
     if (cached != null) {
       _build(p, start, end, cached);
+      _shownKey = key;
       return;
     }
-    if (buckets.isEmpty) isLoading.value = true;
+    if (buckets.isEmpty || _shownKey != key) isLoading.value = true;
     try {
       final days = await _loadDays(p, start, end);
       _cache[key] = days;
-      if (request == _request) _build(p, start, end, days);
+      if (request == _request) {
+        _build(p, start, end, days);
+        _shownKey = key;
+      }
     } catch (_) {
-      // Keep what's shown; the next change tries again.
+      // Keep what's shown if it's this period; never another period's graph.
+      if (request == _request && _shownKey != key) buckets.clear();
     } finally {
       if (request == _request) isLoading.value = false;
     }

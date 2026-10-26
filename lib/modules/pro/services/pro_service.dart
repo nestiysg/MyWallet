@@ -73,7 +73,7 @@ abstract class ProStore {
 }
 
 class AppStoreProStore implements ProStore {
-  final _iap = InAppPurchase.instance;
+  InAppPurchase get _iap => InAppPurchase.instance;
   final _products = <String, ProductDetails>{};
 
   @override

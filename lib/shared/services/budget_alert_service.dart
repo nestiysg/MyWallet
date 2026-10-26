@@ -141,6 +141,32 @@ class BudgetAlertService extends GetxService with WidgetsBindingObserver {
     }
   }
 
+  /// Shows a notification for another feature (e.g. new bank
+  /// transactions to review). Asks for permission first if needed.
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String channelId,
+    required String channelName,
+  }) async {
+    if (!_ready || !await _requestPermission()) return;
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          channelName,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+    );
+  }
+
   Future<void> _notify(FinanceGroupModel group, double spent) async {
     final money = NumberFormat.simpleCurrency(name: group.currency);
     final cycle = switch (group.resetFrequency) {

@@ -4,6 +4,8 @@ import '../modules/auth/bindings/auth_binding.dart';
 import '../modules/auth/pages/forgot_password_page.dart';
 import '../modules/auth/pages/login_page.dart';
 import '../modules/auth/pages/register_page.dart';
+import '../modules/bank_mail/pages/auto_transactions_page.dart';
+import '../modules/bank_mail/pages/bank_mail_settings_page.dart';
 import '../modules/dashboard/pages/dashboard_page.dart';
 import '../modules/finance/bindings/create_finance_group_binding.dart';
 import '../modules/finance/pages/create_finance_group_page.dart';
@@ -101,6 +103,14 @@ abstract class AppPages {
         GetPage(
           name: Paths.RECURRING_RULES,
           page: () => const RecurringRulesPage(),
+        ),
+        GetPage(
+          name: Paths.AUTO_TRANSACTIONS,
+          page: () => const AutoTransactionsPage(),
+        ),
+        GetPage(
+          name: Paths.BANK_MAIL_SETTINGS,
+          page: () => const BankMailSettingsPage(),
         ),
       ],
     ),

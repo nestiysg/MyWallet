@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../finance/controllers/finance_controller.dart';
 import '../../home/controllers/nav_controller.dart';
 import '../../../theme/app_theme.dart';
+import '../widgets/auto_transactions_card.dart';
 import '../widgets/finance_summary_section.dart';
 import '../widgets/finance_summary_shimmer.dart';
 import '../../../shared/widgets/nestiy.dart';
@@ -70,6 +71,12 @@ class DashboardPage extends GetView<FinanceController> {
                   child: _NestiyGreeting(
                     onTap: () => navController.changePage(NavController.expensesTab),
                   ),
+                ),
+
+                // Automatic Transactions folder (bank alert emails)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: AutoTransactionsCard(),
                 ),
 
                 // Finances Section

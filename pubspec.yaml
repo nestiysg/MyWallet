@@ -53,6 +53,7 @@ dependencies:
   flutter_image_compress: ^2.3.0
   country_picker: ^2.0.28
   flutter_local_notifications: ^22.3.3
+  enough_mail: ^2.1.7
 
 dev_dependencies:
   flutter_test:

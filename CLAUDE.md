@@ -14,6 +14,12 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - The home graph (glowing running-total lines: income, expenses, cashflow) uses finance.php
   action "daily" (website v76); with an older website it falls
   back to one summary request per day or month.
+- Bank email alerts (Settings → Bank email alerts, `lib/modules/bank_mail/`): the app logs in to
+  the user's own inbox over IMAP (enough_mail) from the phone when it opens or comes back to the
+  front, reads only emails from the bank addresses/domains the user listed, and parks each
+  transaction in Automatic Transactions (Home) for review. The email app password stays in the
+  phone's keychain; found transactions stay on the phone until added to a group. Cleared on
+  sign-out. Notifications only when the app opens (no server push).
 - The app identifies itself to nestiy.com as `X-Nestiy-Client: nestiy-app` (an existing app client),
   so nestiy.com needs no code change. Apple sign-in needs `com.nestiy.mywallet` added to
   `apple_client_ids` in the website's `api/config.php`.

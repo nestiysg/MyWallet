@@ -104,6 +104,12 @@ class AddFinanceItemController extends GetxController {
         type.value = args['type'] as FinanceGroupType;
         typeLocked = true;
       }
+      // From the Automatic Transactions folder: what the bank email said.
+      if (args['amount'] is double) {
+        amountController.text = (args['amount'] as double).toStringAsFixed(2);
+      }
+      if (args['note'] is String) noteController.text = args['note'] as String;
+      if (args['date'] is DateTime) date.value = args['date'] as DateTime;
       itemCode = _generateItemCode();
     } else {
       itemCode = _generateItemCode();

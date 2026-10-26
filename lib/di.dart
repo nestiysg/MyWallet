@@ -6,6 +6,7 @@ import 'shared/services/theme_service.dart';
 import 'shared/services/tips_service.dart';
 import 'shared/services/data_change_service.dart';
 import 'shared/services/budget_alert_service.dart';
+import 'modules/bank_mail/services/bank_mail_service.dart';
 
 Future<void> initDependencies() async {
   // Initialize Storage Service
@@ -31,4 +32,12 @@ Future<void> initDependencies() async {
     () => BudgetAlertService().init(),
     permanent: true,
   );
+
+  // Bank alert emails → Automatic Transactions (needs BudgetAlertService
+  // for its notifications)
+  final bankMail = await Get.putAsync<BankMailService>(
+    () => BankMailService().init(),
+    permanent: true,
+  );
+  if (auth.user.value != null) bankMail.check();
 }

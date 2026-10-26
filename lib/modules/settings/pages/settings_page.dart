@@ -86,6 +86,24 @@ class SettingsPage extends GetView<SettingsController> {
                       const _SectionTitle(title: 'NOTIFICATIONS'),
                       const SizedBox(height: 12),
                       const _BudgetAlertsSwitch(),
+                      const SizedBox(height: 12),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppTheme.white,
+                          borderRadius: BorderRadius.circular(
+                            AppConstants.defaultBorderRadius,
+                          ),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppConstants.defaultPadding,
+                        ),
+                        child: SettingsActionTile(
+                          title: 'Bank email alerts',
+                          icon: Icons.mark_email_unread_outlined,
+                          onTap: () => Get.toNamed(Routes.BANK_MAIL_SETTINGS),
+                          showDivider: false,
+                        ),
+                      ),
                       const SizedBox(height: 28),
                       const _SectionTitle(title: 'INFORMATION & SUPPORT'),
                       const SizedBox(height: 12),

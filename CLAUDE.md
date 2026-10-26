@@ -20,6 +20,9 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   transaction in Automatic Transactions (Home) for review. The email app password stays in the
   phone's keychain; found transactions stay on the phone until added to a group. Cleared on
   sign-out. Notifications only when the app opens (no server push).
+- App Store: `store/APP_STORE_LISTING.md` has every App Store Connect answer. Screenshots are the
+  real screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), framed with
+  captions and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large,ipad}/`.
 - The app identifies itself to nestiy.com as `X-Nestiy-Client: nestiy-app` (an existing app client),
   so nestiy.com needs no code change. Apple sign-in needs `com.nestiy.mywallet` added to
   `apple_client_ids` in the website's `api/config.php`.

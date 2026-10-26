@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../routes/app_routes.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
+import '../../../shared/widgets/custom_button.dart';
 import '../../../theme/app_theme.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../controllers/finance_items_controller.dart';
@@ -117,12 +118,9 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
             ),
           ),
         ),
-        floatingActionButton: FloatingActionButton(
+        floatingActionButton: AddFab(
           onPressed: controller.onAddItemTap,
-          backgroundColor: AppTheme.primaryColor,
-          shape: const CircleBorder(),
-          elevation: 2,
-          child: const Icon(Icons.add, color: Colors.white),
+          tooltip: 'Add transaction',
         ),
         body: Column(
           children: [

@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../routes/app_routes.dart';
+import '../../shared/widgets/custom_button.dart';
 import '../../theme/theme.dart';
 import '../dashboard/pages/dashboard_page.dart';
 import '../finance/models/finance_group_model.dart';
@@ -56,17 +57,12 @@ class HomePage extends GetView<NavController> {
         // group on the add page (same button as inside a group).
         floatingActionButton: financeType == null
             ? null
-            : FloatingActionButton(
-                heroTag: 'add_${financeType.name}',
+            : AddFab(
                 onPressed: () => Get.toNamed(
                   Routes.ADD_FINANCE_ITEM,
                   arguments: {'type': financeType},
                 ),
-                backgroundColor: AppTheme.primaryColor,
-                shape: const CircleBorder(),
-                elevation: 2,
                 tooltip: financeType == FinanceGroupType.expenses ? 'Add expense' : 'Add income',
-                child: const Icon(Icons.add, color: Colors.white),
               ),
         body: KeyedSubtree(
           key: ValueKey(selectedIndex),

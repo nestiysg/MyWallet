@@ -36,8 +36,8 @@ class FakeStore implements ProStore {
 
   @override
   Future<List<StoreProduct>> products(Set<String> ids) async => [
-    const StoreProduct('com.nestiy.mywallet.pro.monthly', 'Nestiy Pro Monthly', r'S$4.98'),
-    const StoreProduct('com.nestiy.mywallet.pro.yearly', 'Nestiy Pro Yearly', r'S$48.98'),
+    const StoreProduct('com.nestiy.mywallet.pro.monthly', 'Nestiy Pro Monthly', r'S$9.98'),
+    const StoreProduct('com.nestiy.mywallet.pro.yearly', 'Nestiy Pro Yearly', r'S$99.98'),
   ];
 
   @override
@@ -172,8 +172,8 @@ void main() {
     expect(find.text('Transactions a day'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
     expect(find.text('Unlimited'), findsNWidgets(3));
-    expect(find.text(r'S$48.98 / year'), findsOneWidget);
-    expect(find.text(r'S$4.98 / month'), findsOneWidget);
+    expect(find.text(r'S$99.98 / year'), findsOneWidget);
+    expect(find.text(r'S$9.98 / month'), findsOneWidget);
     expect(find.text('2 of 5'), findsOneWidget); // today's use of the free plan
     expect(find.textContaining('renews automatically'), findsOneWidget);
     expect(find.text('Restore purchases'), findsOneWidget);

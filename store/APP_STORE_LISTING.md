@@ -13,7 +13,7 @@ Files you upload (all in this repo, folder `store/`):
 | Subscription review screenshot | `store/review/nestiy-pro-iphone.png` (the same one for both subscriptions) |
 | App icon (only if a form asks) | `store/appstore/app-icon-1024.png` |
 
-The prices in the screenshots (S$4.98 / S$48.98) are sample prices. The app always shows the
+The screenshots show the Pro prices, S$9.98 a month and S$99.98 a year. The app always shows the
 real App Store price in the buyer's own currency.
 
 ---
@@ -98,7 +98,7 @@ Then open each one and fill in:
 | --- | --- | --- |
 | Subscription Duration | 1 Month | 1 Year |
 | Availability | All countries or regions | All countries or regions |
-| Subscription Prices → Add price | Pick the SGD (or USD) price; Apple fills the other countries. nestiy.com sells Pro at SGD 9.90 a month | nestiy.com: SGD 99 a year (about 2 months free) |
+| Subscription Prices → Add price | Country **Singapore**, **SGD 9.98**; let Apple fill the other countries | Country **Singapore**, **SGD 99.98** (about 2 months free); let Apple fill the other countries |
 | Family Sharing | Leave off | Leave off |
 | Tax Category | Leave the default ("Match to parent app") | the same |
 | Localization → English: Display Name (35 max) | `Nestiy Pro Monthly` | `Nestiy Pro Yearly` |

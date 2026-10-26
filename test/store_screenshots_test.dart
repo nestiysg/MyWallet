@@ -186,8 +186,8 @@ Future<http.Response> _server(http.Request req) async {
 class _SampleStore implements ProStore {
   @override
   Future<List<StoreProduct>> products(Set<String> ids) async => const [
-    StoreProduct('com.nestiy.mywallet.pro.monthly', 'Nestiy Pro Monthly', r'S$4.98'),
-    StoreProduct('com.nestiy.mywallet.pro.yearly', 'Nestiy Pro Yearly', r'S$48.98'),
+    StoreProduct('com.nestiy.mywallet.pro.monthly', 'Nestiy Pro Monthly', r'S$9.98'),
+    StoreProduct('com.nestiy.mywallet.pro.yearly', 'Nestiy Pro Yearly', r'S$99.98'),
   ];
   @override
   Stream<List<StorePurchase>> get purchases => const Stream.empty();

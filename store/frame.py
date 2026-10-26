@@ -28,6 +28,7 @@ SHOTS = {
     "06-income": ("Track every\nincome", "Salary, side jobs and targets", "celebrate"),
     "07-yearly": ("Week, month,\nyear or all", "Look back, or ahead to what's coming", "thinking"),
     "08-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
+    "09-pro": ("No limits with\nNestiy Pro", "One account, Pro in every Nestiy app", "wink"),
 }
 
 DEVICES = {

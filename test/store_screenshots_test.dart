@@ -355,12 +355,17 @@ void main() {
         await shot(tester, '08-dark');
       });
 
-      // For App Review (each subscription needs a screenshot of where it's sold); not framed.
-      testWidgets('nestiy pro', (tester) async {
+      testWidgets('09 nestiy pro', (tester) async {
         await start(tester);
         Get.toNamed(Routes.PRO);
         await settle(tester);
-        await shot(tester, 'review-pro'); // copied to store/review/
+        await shot(tester, '09-pro');
+        // For App Review (each subscription needs a screenshot of where it's sold): scrolled
+        // to the Subscribe button and the renewal terms; not framed (store/review/).
+        final list = tester.state<ScrollableState>(find.byType(Scrollable).last);
+        list.position.jumpTo(list.position.maxScrollExtent);
+        await settle(tester);
+        await shot(tester, 'review-pro');
       });
     });
   }

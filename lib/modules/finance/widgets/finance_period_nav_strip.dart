@@ -3,11 +3,12 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../../theme/app_theme.dart';
+import 'finance_all_notice.dart';
 import '../controllers/finance_controller.dart';
 
 /// Prev/next navigation for Weekly/Monthly/Yearly periods: step back
 /// through past weeks/months/years, and forward into coming ones that
-/// already have transactions. Hidden for All.
+/// already have transactions. For All, a note of what it covers.
 class FinancePeriodNavStrip extends GetView<FinanceController> {
   const FinancePeriodNavStrip({super.key});
 
@@ -33,7 +34,9 @@ class FinancePeriodNavStrip extends GetView<FinanceController> {
   Widget build(BuildContext context) {
     return Obx(() {
       final period = controller.period.value;
-      if (period == FinancePeriod.all) return const SizedBox.shrink();
+      if (period == FinancePeriod.all) {
+        return const FinanceAllNotice(margin: EdgeInsets.fromLTRB(16, 12, 16, 0));
+      }
 
       final offset = controller.periodOffset.value;
       final start = period.range(offset: offset).$1;

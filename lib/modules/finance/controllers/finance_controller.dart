@@ -280,6 +280,8 @@ class FinanceController extends GetxController {
   // and again after a change. A group's budget counts from its first
   // transaction when that's before the group was made.
   final _firstDates = <String, DateTime?>{};
+  /// The earliest transaction of any group (the start of All), once known.
+  final firstTransactionDate = Rxn<DateTime>();
 
   String _keyOf(FinancePeriod p, int offset) =>
       '${p.name}|${p == FinancePeriod.all ? 0 : offset}';
@@ -407,7 +409,10 @@ class FinanceController extends GetxController {
   // first). All groups at once.
   Future<void> _loadFirstDates(List<FinanceGroupModel> groups) async {
     final missing = groups.where((g) => !_firstDates.containsKey(g.id)).toList();
-    if (missing.isEmpty) return;
+    if (missing.isEmpty) {
+      firstTransactionDate.value = firstTransaction;
+      return;
+    }
     final now = DateTime.now();
     await Future.wait([
       for (final g in missing)
@@ -433,6 +438,7 @@ class FinanceController extends GetxController {
           }
         }(),
     ]);
+    firstTransactionDate.value = firstTransaction;
   }
 
   // Whether the period after [offset] has anything in it yet, so the

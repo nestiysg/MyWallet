@@ -31,9 +31,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>This app needs camera access to scan QR codes and take photos of inventory items.</string>
+	<string>My Wallet uses the camera to take a photo of a bill or receipt and attach it to a transaction.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs photo library access to read QR codes and attach photos to inventory items.</string>
+	<string>My Wallet uses your photos so you can attach a picture of a bill or receipt to a transaction.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

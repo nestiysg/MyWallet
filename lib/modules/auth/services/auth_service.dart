@@ -85,12 +85,7 @@ class AuthService extends GetxService {
 
   /// Returns false if the person closed the Google sheet.
   Future<bool> signInWithGoogle() async {
-    _google ??= GoogleSignIn(
-      scopes: const ['email', 'profile'],
-      clientId: Platform.isIOS ? AppConfig.googleIosClientId : null,
-      serverClientId: AppConfig.googleServerClientId,
-    );
-    final google = _google!;
+    final google = await _googleClient();
     await google.signOut().catchError((_) => null); // always show the account picker
     final account = await google.signIn();
     if (account == null) return false;
@@ -99,6 +94,24 @@ class AuthService extends GetxService {
     final res = await api.post('auth', 'google', {'credential': idToken});
     await _finish(res);
     return true;
+  }
+
+  // On iPhone the token is addressed to the website's own Google client ID (the iOS client is
+  // in the same Google Cloud project, as in Smart Office); the website tells us which one it uses.
+  // Android uses My Grocery's client, which nestiy.com also accepts.
+  Future<GoogleSignIn> _googleClient() async {
+    if (_google != null) return _google!;
+    var serverClientId = AppConfig.googleServerClientId;
+    if (Platform.isIOS) {
+      final cfg = await api.get('auth', 'config');
+      serverClientId = (cfg['googleClientId'] as String?) ?? '';
+      if (serverClientId.isEmpty) throw ApiException('Google sign-in is not set up on the Nestiy website yet.');
+    }
+    return _google = GoogleSignIn(
+      scopes: const ['email', 'profile'],
+      clientId: Platform.isIOS ? AppConfig.googleIosClientId : null,
+      serverClientId: serverClientId,
+    );
   }
 
   /// Returns false if the person closed the Apple sheet.

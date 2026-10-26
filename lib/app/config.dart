@@ -21,9 +21,10 @@ class AppConfig {
   /// accepts its tokens (google_app_client_ids in the website's config.php).
   static const String googleServerClientId = '482392428890-n358j9emt3chvd4n9emi4vdmf3viubie.apps.googleusercontent.com';
 
-  /// The iOS OAuth client for com.nestiy.mywallet (Google Cloud Console, same project).
-  /// Until it exists, the Google button is hidden on iPhone. When adding it, also add
-  /// its reversed ID as a URL scheme in ios/Runner/Info.plist.
+  /// The iOS OAuth client for com.nestiy.mywallet, made in the same Google Cloud project as
+  /// the website's Google client (the one Smart Office's iOS client is in: 599386397163).
+  /// Until it exists, the Google button is hidden on iPhone. When adding it, also put it in
+  /// `GIDClientID` and its reversed ID in the URL schemes in ios/Runner/Info.plist.
   static const String googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID', defaultValue: '');
 
   /// Android needs an Android OAuth client for com.nestiy.mywallet with the signing

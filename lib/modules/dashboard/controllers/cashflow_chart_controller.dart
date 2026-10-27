@@ -79,7 +79,9 @@ class CashflowChartController extends GetxController {
     _storage.setBool(_hiddenKey, hidden.value);
   }
 
-  Future<void> refreshChart() async {
+  /// [attempt]: a failed load is tried again a few times (the app's first
+  /// open sends many requests at once, and the website may turn some away).
+  Future<void> refreshChart({int attempt = 0}) async {
     final p = _finance.period.value;
     final offset = p == FinancePeriod.all ? 0 : _finance.periodOffset.value;
     final key = '${p.name}|$offset';
@@ -111,6 +113,11 @@ class CashflowChartController extends GetxController {
     } catch (_) {
       // Keep what's shown if it's this period; never another period's graph.
       if (request == _request && _shownKey != key) buckets.clear();
+      if (request == _request && attempt < 3) {
+        Future.delayed(Duration(seconds: 1 << attempt), () {
+          if (request == _request && !isClosed) refreshChart(attempt: attempt + 1);
+        });
+      }
     } finally {
       if (request == _request) isLoading.value = false;
     }

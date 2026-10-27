@@ -406,7 +406,8 @@ class FinanceController extends GetxController {
 
   // Looks up the first transaction of each group not looked up yet: the
   // count of its transactions, then the oldest one (they come newest
-  // first). All groups at once.
+  // first). Three groups at a time, so the app's first open doesn't send
+  // the website a burst of requests.
   Future<void> _loadFirstDates(List<FinanceGroupModel> groups) async {
     final missing = groups.where((g) => !_firstDates.containsKey(g.id)).toList();
     if (missing.isEmpty) {
@@ -414,31 +415,38 @@ class FinanceController extends GetxController {
       return;
     }
     final now = DateTime.now();
+    final queue = missing.iterator;
     await Future.wait([
-      for (final g in missing)
+      for (var worker = 0; worker < 3; worker++)
         () async {
-          try {
-            final page = await _api.items(groupId: g.id, start: kAllTimeStart, end: now, limit: 1);
-            if (page.count == 0) {
-              _firstDates[g.id] = null;
-              return;
-            }
-            final oldest = page.count == 1
-                ? page
-                : await _api.items(
-                    groupId: g.id,
-                    start: kAllTimeStart,
-                    end: now,
-                    offset: page.count - 1,
-                    limit: 1,
-                  );
-            if (oldest.items.isNotEmpty) _firstDates[g.id] = oldest.items.first.date;
-          } catch (_) {
-            // Counted from the group's creation this time; tried again later.
+          while (queue.moveNext()) {
+            await _loadFirstDate(queue.current, now);
           }
         }(),
     ]);
     firstTransactionDate.value = firstTransaction;
+  }
+
+  Future<void> _loadFirstDate(FinanceGroupModel g, DateTime now) async {
+    try {
+      final page = await _api.items(groupId: g.id, start: kAllTimeStart, end: now, limit: 1);
+      if (page.count == 0) {
+        _firstDates[g.id] = null;
+        return;
+      }
+      final oldest = page.count == 1
+          ? page
+          : await _api.items(
+              groupId: g.id,
+              start: kAllTimeStart,
+              end: now,
+              offset: page.count - 1,
+              limit: 1,
+            );
+      if (oldest.items.isNotEmpty) _firstDates[g.id] = oldest.items.first.date;
+    } catch (_) {
+      // Counted from the group's creation this time; tried again later.
+    }
   }
 
   // Whether the period after [offset] has anything in it yet, so the

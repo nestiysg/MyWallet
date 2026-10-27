@@ -6,6 +6,7 @@ import 'shared/services/theme_service.dart';
 import 'shared/services/tips_service.dart';
 import 'shared/services/data_change_service.dart';
 import 'shared/services/budget_alert_service.dart';
+import 'shared/services/holiday_service.dart';
 import 'modules/bank_mail/services/bank_mail_service.dart';
 import 'modules/pro/services/pro_service.dart';
 
@@ -27,6 +28,9 @@ Future<void> initDependencies() async {
 
   // Free or Nestiy Pro (the same plan in every Nestiy product), and App Store subscriptions
   Get.put<ProService>(ProService().init(), permanent: true);
+
+  // Public holidays for the date picker (loaded when the picker opens)
+  Get.put<HolidayService>(HolidayService(), permanent: true);
 
   // Initialize Data Change Service
   Get.put<DataChangeService>(DataChangeService(), permanent: true);

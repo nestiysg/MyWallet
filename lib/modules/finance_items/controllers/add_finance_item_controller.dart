@@ -12,6 +12,7 @@ import '../../../api/api_client.dart';
 import '../../../api/finance_api.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
+import '../../../shared/widgets/nestiy_date_picker.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../../pro/services/pro_service.dart';
 import '../../pro/widgets/plan_limit_sheet.dart';
@@ -217,7 +218,7 @@ class AddFinanceItemController extends GetxController {
   }
 
   Future<void> pickDate(BuildContext context) async {
-    final picked = await showDatePicker(
+    final picked = await showNestiyDatePicker(
       context: context,
       initialDate: date.value,
       firstDate: DateTime(2000),

@@ -7,6 +7,7 @@ import 'shared/services/tips_service.dart';
 import 'shared/services/data_change_service.dart';
 import 'shared/services/budget_alert_service.dart';
 import 'shared/services/holiday_service.dart';
+import 'shared/services/status_service.dart';
 import 'modules/bank_mail/services/bank_mail_service.dart';
 import 'modules/pro/services/pro_service.dart';
 
@@ -20,6 +21,8 @@ Future<void> initDependencies() async {
   // Light / dark theme (needs StorageService)
   Get.put<ThemeService>(ThemeService().init(), permanent: true);
   Get.put<TipsService>(TipsService().init(), permanent: true);
+  // Status messages shown by Nestiy in the tip card (customSnackBar)
+  Get.put<StatusService>(StatusService(), permanent: true);
 
   // nestiy.com API and the signed-in account (restored from the phone's keychain)
   final api = Get.put<ApiClient>(ApiClient(), permanent: true);

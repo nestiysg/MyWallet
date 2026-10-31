@@ -22,6 +22,8 @@ to action to buy outside it. Keep it that way in every update: no prices, plans,
 | --- | --- | --- |
 | Screenshots, iPhone 6.9" (required) | `store/appstore/iphone-large/01-home.png` … `08-dark.png` | 1320 × 2868 |
 | Screenshots, iPhone 6.3" (optional) | `store/appstore/iphone/01-home.png` … `08-dark.png` | 1206 × 2622 |
+| Featuring artwork, Header | `store/featuring/header-5244x2950.png` | 5244 × 2950 |
+| Featuring artwork, Search Results | `store/featuring/search-results-3840x1646.png` | 3840 × 1646 |
 | App icon (only if a form asks; normally it comes from the build) | `store/appstore/app-icon-1024.png` | 1024 × 1024 |
 
 No iPad screenshots: the app is iPhone-only. No review screenshots: there are no in-app purchases.
@@ -147,6 +149,16 @@ Upload **01 to 08** in order (drag them in; App Store Connect keeps the file ord
 | 08 | Light and dark themes |
 
 No App Preview video needed.
+
+### 5a+. Header and Search Results artwork
+
+In the artwork box with the **Header** and **Search Results** tabs:
+- **Header** tab → **Upload** → `store/featuring/header-5244x2950.png`
+- **Search Results** tab → **Upload** → `store/featuring/search-results-3840x1646.png`
+
+Then **Preview** to check the crop. The artwork has no text: Nestiy celebrating, the wallet icon
+artwork, coins and the home graph's glowing lines. The important parts are in the middle, so
+Apple's crops keep them. To make them again: `python3 store/feature_art.py`.
 
 ### 5b. Promotional text (170 max)
 

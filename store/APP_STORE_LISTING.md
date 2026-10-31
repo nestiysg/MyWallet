@@ -12,9 +12,13 @@ Files you upload (all in this repo, folder `store/`):
 | App screenshots, iPad 13" | `store/appstore/ipad/01-home.png` … `08-dark.png` (2064 × 2752) |
 | App icon (only if a form asks) | `store/appstore/app-icon-1024.png` |
 
-The app has **no in-app purchases**. Memberships are managed on nestiy.com only. The app never
-shows prices, plans or anything to buy. When an account reaches one of its limits, the app says
-so and asks the person to check their Nestiy membership at nestiy.com (plain text, no link).
+**The story for App Review:** My Wallet is the mobile companion of nestiy.com. It shows and edits
+the same budgets and transactions as the website, with the same Nestiy account. It has **no in-app
+purchases** and never shows prices, plans, memberships or anything to buy, and it never points
+anywhere to buy. When an account reaches one of its limits, the app only says which limit was
+reached. (Apple guideline 3.1.3(f), "free stand-alone apps": a free app that goes with a paid web
+service needs no in-app purchase as long as there's no purchasing in the app and no call to action
+to buy outside it.)
 
 ---
 
@@ -137,7 +141,7 @@ See where your money goes. Budgets that warn you early, a clear cashflow graph, 
 ### 5c. Description (4000 max)
 
 ```
-My Wallet helps you keep your spending on track, with Nestiy, your friendly helper, by your side.
+My Wallet brings your nestiy.com budgets to your phone. Sign in with your Nestiy account and keep your spending on track wherever you are, with Nestiy, your friendly helper, by your side.
 
 BUDGETS THAT WARN YOU EARLY
 • Make a group for each kind of spending, like Groceries, Dining out or Transport, with a budget that resets every day, week, month or year, or never
@@ -214,11 +218,11 @@ it won't: `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HT
 **Notes** (paste):
 
 ```
-My Wallet is the budgets and spending app for nestiy.com. Accounts are shared with the website and our My Grocery app; the demo account above has sample groups and transactions.
+My Wallet is the free mobile companion of nestiy.com, our budgets and spending website: it shows and edits the same budgets and transactions as the website, with the same Nestiy account (also shared with our My Grocery app). The demo account above has sample groups and transactions.
 
 Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in screen. To delete an account: Settings → Delete Account.
 
-Account limits: the app contains no in-app purchases, prices, plans or links to buy anything. Nestiy accounts have usage limits (5 new transactions a day, 1 recurring expense and 1 recurring income, and 10 transactions from bank emails a month). When one is reached, the app shows a notice saying which limit was reached and asking the user to check their Nestiy membership at nestiy.com (plain text, no link or button). Memberships are managed only on nestiy.com.
+Account limits: the app contains no in-app purchases and no prices, plans, memberships or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (5 new transactions a day, 1 recurring expense and 1 recurring income, and 10 transactions from bank emails a month), which the website sets for each account. When one is reached, the app only shows a notice saying which limit was reached.
 
 Bank email alerts (Settings → Bank email alerts) are optional and off by default. If the user turns them on, the app connects to the user's own email account over IMAP directly from the device, using an app password the user creates with their email provider (e.g. Gmail). It reads only emails from bank addresses the user lists, never changes or deletes emails, and shows each transaction in "Automatic transactions" on Home for the user to check and add. The email password is stored only in the device keychain and is never sent to our servers; email content is not sent to our servers either. Testing this needs a real mailbox with bank alerts, so the screenshots show it with sample data.
 
@@ -247,7 +251,7 @@ doesn't ask.
 | --- | --- |
 | 2.1 App completeness | Demo account with sample data |
 | 2.3.3 Screenshots | Real app screens of the current version |
-| 3.1.1 / 3.1.3 Payments | Nothing is sold in the app: no prices, plans, purchase buttons or links. The limit notice only asks the user to check their Nestiy membership at nestiy.com (see "If App Review writes back") |
+| 3.1.1 / 3.1.3(f) Payments | A free companion app to nestiy.com: nothing is sold in the app, and no prices, plans, memberships, purchase buttons, links or calls to action to buy. The limit notice only says which limit was reached |
 | 4.8 Login services | Sign in with Apple next to Google and email |
 | 5.1.1(v) Account deletion | Settings → Delete Account deletes the account and its data |
 | 5.1.1 Purpose strings | Camera and Photos texts say they're for bill or receipt photos |
@@ -256,10 +260,9 @@ doesn't ask.
 
 ### If App Review writes back
 
-- **3.1.1 or 3.1.3 about the membership notice** (Apple may see "check your Nestiy
-  membership at nestiy.com" as pointing to a purchase outside the app): send me the message. The
-  usual fix is to remove the nestiy.com sentence from the notice, so it only says which limit was
-  reached. That's one line in `lib/modules/membership/membership_notice.dart`.
+- **3.1.1 / 3.1.3 (payments)**: reply that My Wallet is a free companion app to nestiy.com
+  (3.1.3(f)): it contains no purchases and no calls to action to buy, and the limit notice only
+  says which limit was reached. Send me their message if they point to something specific.
 - Anything else: paste their message to me and I'll draft the reply and any fix.
 
 ---

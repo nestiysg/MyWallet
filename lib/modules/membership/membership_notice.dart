@@ -7,10 +7,10 @@ import '../../shared/widgets/nestiy.dart';
 import '../../theme/app_theme.dart';
 
 /// Shown only when nestiy.com refuses a save because the account reached one
-/// of its limits (`code: plan_limit`). Nestiy says which limit and asks the
-/// person to check their Nestiy membership on nestiy.com. The app never sells
-/// anything or names plans or prices, and the server's own message (which
-/// does) is not shown.
+/// of its limits (`code: plan_limit`). Nestiy says which limit was reached,
+/// nothing more: the app never sells anything, names plans or prices, or
+/// points anywhere to buy (App Review 3.1.1 / 3.1.3). The server's own message
+/// (which does) is not shown.
 Future<void> showMembershipNotice(ApiException e) {
   final (title, message) = membershipNoticeText(e.data?['limit']);
   return Get.bottomSheet(
@@ -37,12 +37,6 @@ Future<void> showMembershipNotice(ApiException e) {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: AppTheme.greyColor, height: 1.4),
             ),
-            const SizedBox(height: 12),
-            Text(
-              kMembershipLine,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textColor, height: 1.4),
-            ),
             const SizedBox(height: 20),
             CustomButton(label: 'OK', onPressed: () => Get.back()),
           ],
@@ -52,9 +46,6 @@ Future<void> showMembershipNotice(ApiException e) {
     isScrollControlled: true,
   );
 }
-
-/// The line that points to nestiy.com (plain text, no link or button).
-const kMembershipLine = 'Please check your Nestiy membership at nestiy.com.';
 
 /// The notice's title and message for a limit nestiy.com reports.
 (String, String) membershipNoticeText(Object? limit) => switch (limit) {

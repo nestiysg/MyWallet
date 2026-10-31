@@ -1,6 +1,6 @@
 // When the account reaches a limit, nestiy.com refuses the save and the app
-// shows the membership notice: which limit, and "check your Nestiy membership
-// at nestiy.com". It never sells anything or names plans or prices.
+// shows a notice saying which limit was reached. It never sells anything,
+// names plans or prices, or points anywhere to buy.
 //
 // Picture: flutter test test/membership_notice_test.dart --update-goldens --dart-define=STATUS_SHOTS=<folder>
 
@@ -135,7 +135,7 @@ Future<void> _addItem(WidgetTester tester) async {
 void main() {
   setUpAll(_fonts);
 
-  const unwanted = ['pro', 'free', 'plan', 'buy', 'purchase', 'price', 'subscri', 'upgrade', 'premium', 'unlimited'];
+  const unwanted = ['pro', 'free', 'plan', 'buy', 'purchase', 'price', 'subscri', 'upgrade', 'premium', 'unlimited', 'member'];
 
   for (final (limit, title) in [
     ('wallet_per_day', 'That’s all for today'),
@@ -148,7 +148,7 @@ void main() {
       await _addItem(tester);
       expect(_saved, 1);
       expect(find.text(title), findsOneWidget);
-      expect(find.text('Please check your Nestiy membership at nestiy.com.'), findsOneWidget);
+      expect(find.textContaining('nestiy.com'), findsNothing);
       expect(find.textContaining('Free plan'), findsNothing); // the server's own wording is not shown
       final words = tester.widgetList<Text>(find.byType(Text)).map((t) => (t.data ?? '').toLowerCase()).join(' ');
       for (final w in unwanted) {

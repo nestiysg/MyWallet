@@ -3,8 +3,8 @@
     flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STORE_SHOTS=../store/raw
     python3 store/frame.py
 
-Writes store/appstore/{iphone,iphone-large,ipad}/NN-name.png at the sizes App Store Connect asks for
-(iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868; iPad 13": 2064 x 2752).
+Writes store/appstore/{iphone,iphone-large}/NN-name.png at the sizes App Store Connect asks for
+(iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868). The app is iPhone-only.
 Nestiy is the official 3D render (store/nestiy, 600 px copies of brand/nestiy/3d in the website repo).
 """
 
@@ -34,7 +34,6 @@ DEVICES = {
     # canvas, screen width, top padding, corner radius, headline size, subline size, Nestiy size, status bar scale
     "iphone": dict(size=(1206, 2622), screen_w=960, pad=100, radius=88, h1=86, h2=42, nestiy=250, status=3),
     "iphone-large": dict(size=(1320, 2868), screen_w=1050, pad=110, radius=96, h1=94, h2=46, nestiy=270, status=3),
-    "ipad": dict(size=(2064, 2752), screen_w=1620, pad=110, radius=60, h1=120, h2=58, nestiy=330, status=2),
 }
 
 INK = (17, 46, 34)
@@ -62,7 +61,7 @@ def gradient(size, dark=False):
 
 
 def status_bar(screen, scale, dark):
-    """The iPhone/iPad status bar (time, signal, wifi, battery)."""
+    """The iPhone status bar (time, signal, wifi, battery)."""
     d = ImageDraw.Draw(screen)
     col = (255, 255, 255) if dark else (20, 20, 20)
     s = scale

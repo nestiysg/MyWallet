@@ -2,7 +2,6 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../routes/app_routes.dart';
-import '../../../shared/widgets/custom_snackbar.dart';
 import '../../auth/services/auth_service.dart';
 
 class SettingsController extends GetxController {
@@ -62,17 +61,13 @@ class SettingsController extends GetxController {
           return;
         }
       }
-
-      customSnackBar(
-        text: 'Unable to open email app. Contact us at hello@nestiy.com',
-        type: SnackBarType.error,
-      );
-    } catch (e) {
-      customSnackBar(
-        text: 'Unable to open email app. Contact us at hello@nestiy.com',
-        type: SnackBarType.error,
-      );
+    } catch (_) {
+      // no mail app: the website's contact form below
     }
+    await Get.toNamed(
+      Routes.WEB_PAGE,
+      arguments: {'title': 'Contact Support', 'url': 'https://www.nestiy.com/#contact'},
+    );
   }
 
   Future<void> openAbout() async {

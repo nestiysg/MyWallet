@@ -1,40 +1,54 @@
-# My Wallet by Nestiy: App Store submission
+# My Wallet by Nestiy: App Store submission guide
 
-Everything to set up, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
-order. Bundle ID `com.nestiy.mywallet`, version 1.0.0. Use the newest TestFlight build (12 or later: the first without in-app purchases).
+Everything to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
+order. Bundle ID `com.nestiy.mywallet`, version 1.0.0, **iPhone only**. Use TestFlight build
+**12 or later** (the first without in-app purchases and without iPad).
 
-Files you upload (all in this repo, folder `store/`):
+## The story for App Review
 
-| What | File(s) |
-| --- | --- |
-| App screenshots, iPhone 6.9" | `store/appstore/iphone-large/01-home.png` … `08-dark.png` (1320 × 2868) |
-| App screenshots, iPhone 6.3" (optional) | `store/appstore/iphone/01-home.png` … `08-dark.png` (1206 × 2622) |
-| App screenshots, iPad 13" | `store/appstore/ipad/01-home.png` … `08-dark.png` (2064 × 2752) |
-| App icon (only if a form asks) | `store/appstore/app-icon-1024.png` |
+My Wallet is the **free mobile companion of nestiy.com**. It shows and edits the same budgets and
+transactions as the website, with the same Nestiy account. It has **no in-app purchases**. It never
+shows prices, plans, memberships or anything to buy, and it never points anywhere to buy. When an
+account reaches one of its limits, the app only says which limit was reached.
 
-**The story for App Review:** My Wallet is the mobile companion of nestiy.com. It shows and edits
-the same budgets and transactions as the website, with the same Nestiy account. It has **no in-app
-purchases** and never shows prices, plans, memberships or anything to buy, and it never points
-anywhere to buy. When an account reaches one of its limits, the app only says which limit was
-reached. (Apple guideline 3.1.3(f), "free stand-alone apps": a free app that goes with a paid web
-service needs no in-app purchase as long as there's no purchasing in the app and no call to action
-to buy outside it.)
+This fits Apple guideline **3.1.3(f), "Free stand-alone apps"**: a free app that goes with a paid
+web service needs no in-app purchase, as long as there's no purchasing inside the app and no call
+to action to buy outside it. Keep it that way in every update: no prices, plans, memberships, Pro,
+"upgrade" or links to buy in the app, its screenshots or its App Store text.
+
+## Files you upload (folder `store/`)
+
+| What | File(s) | Size |
+| --- | --- | --- |
+| Screenshots, iPhone 6.9" (required) | `store/appstore/iphone-large/01-home.png` … `08-dark.png` | 1320 × 2868 |
+| Screenshots, iPhone 6.3" (optional) | `store/appstore/iphone/01-home.png` … `08-dark.png` | 1206 × 2622 |
+| App icon (only if a form asks; normally it comes from the build) | `store/appstore/app-icon-1024.png` | 1024 × 1024 |
+
+No iPad screenshots: the app is iPhone-only. No review screenshots: there are no in-app purchases.
 
 ---
 
 ## Step 0. Before you start (checklist)
 
-- [ ] **Website v78 or later is live on nestiy.com** (it has the account limits My Wallet uses).
-- [ ] **Live `api/config.php`:** `com.nestiy.mywallet` is in `apple_client_ids` (Sign in with
-      Apple). Change only that line.
-- [ ] **No subscriptions on this app:** if you already created "Nestiy Pro" subscriptions for My
-      Wallet in App Store Connect (Monetization → Subscriptions), don't add them to the version
-      and don't submit them. They can stay unsubmitted or be removed.
-- [ ] **Demo account for App Review:** make a normal (not admin) nestiy.com account that you
-      keep, e.g. `appreview@nestiy.com`, with a strong password. Add 4–6 groups and a few
-      transactions (Groceries, Dining out, Transport, Bills, Salary). Sign in to it once on
-      TestFlight to check.
-- [ ] **Sign-ins work on TestFlight:** email, Sign in with Apple and Sign in with Google.
+- [ ] **Website v81 is live on nestiy.com** (asked of the website team; it builds on v80).
+      Check https://www.nestiy.com/terms.html: section 5.1 names only My Grocery, not My Wallet.
+      Check https://www.nestiy.com/privacy-policy.html: section 16 is "My Wallet (iPhone app)" and
+      says the app has no payments.
+- [ ] **Live `api/config.php`:** `com.nestiy.mywallet` is in `apple_client_ids` (needed for Sign in
+      with Apple). Change only that line.
+- [ ] **On TestFlight build 12, sign in all three ways:** Sign in with Apple, Google and email.
+      Sign in with Apple failing is the most common rejection.
+- [ ] **Demo account for App Review:** a normal nestiy.com account you keep, e.g.
+      `appreview@nestiy.com`, with a strong password. Add 4–6 groups and a few transactions
+      (Groceries, Dining out, Transport, Bills, Salary). Sign in to it once on build 12 to check.
+- [ ] **Links in the app open** (Settings): About Us, Privacy Policy, Contact Support (opens Mail,
+      or the nestiy.com contact form when the phone has no Mail account).
+- [ ] **https://www.nestiy.com/#contact** shows the contact form and email (it's the Support URL).
+- [ ] **No subscriptions or in-app purchases for My Wallet:** if you created "Nestiy Pro"
+      subscriptions for My Wallet in App Store Connect (Monetization → Subscriptions), leave them
+      unsubmitted (or remove them) and don't add them to the version.
+- [ ] **Agreements:** App Store Connect → Business → Agreements. Nothing should be "Pending" or
+      waiting for your signature (this can also hold up review of your other apps).
 
 ---
 
@@ -47,7 +61,9 @@ to buy outside it.)
 | Primary category | Finance |
 | Secondary category | Productivity |
 | Content rights | "No, it does not contain, show, or access third-party content" |
-| Age rating | 4+ (answers in step 4) |
+| Age rating | 4+ (step 4) |
+
+No App Store Server Notifications needed (nothing is sold in the app).
 
 ---
 
@@ -55,7 +71,8 @@ to buy outside it.)
 
 - Price: **Free** (USD 0). No in-app purchases.
 - Availability: all countries and regions (or only those you want).
-- iPhone and iPad apps on Apple silicon Macs: "Make available" is fine.
+- "iPhone and iPad Apps on Apple Silicon Macs": choose **Do not make available** (simplest; the
+  app is built for iPhone).
 
 ---
 
@@ -64,7 +81,7 @@ to buy outside it.)
 - **Privacy Policy URL:** `https://www.nestiy.com/privacy-policy.html` (section 16 is My Wallet)
 - **Do you or your third-party partners collect data from this app?** Yes
 
-Choose these data types. For **every** one, the answers are the same:
+Choose these data types. For **every** one the answers are the same:
 *Used for:* **App Functionality** only. *Linked to the user's identity:* **Yes**. *Used for tracking:* **No**.
 
 | Category | Data type | Why |
@@ -76,8 +93,8 @@ Choose these data types. For **every** one, the answers are the same:
 | User Content | Other User Content | Notes on transactions |
 | Identifiers | User ID | The Nestiy account ID |
 
-Do **not** choose: Location, Contacts, Browsing/Search History, Health, Usage Data,
-Diagnostics, Device ID, Advertising Data, Purchases, Payment Info, or Emails or Text Messages.
+Do **not** choose: Location, Contacts, Browsing/Search History, Health, Usage Data, Diagnostics,
+Device ID, Advertising Data, Purchases, Payment Info, or Emails or Text Messages.
 - Purchases, Payment Info: the app sells nothing and handles no payments.
 - Emails: the bank email alerts read the user's email **on the device only**. Nothing from the
   inbox is sent to Nestiy except a transaction the user chooses to add (already under Financial
@@ -95,7 +112,7 @@ Answer **None** / **No** to everything:
 | Question | Answer |
 | --- | --- |
 | Parental controls, age assurance | No |
-| Unrestricted web access | No (in-app pages are only nestiy.com's About, Privacy Policy and Support) |
+| Unrestricted web access | No (in-app pages are only nestiy.com's About, Privacy Policy and contact form) |
 | User-generated content shared with others | No (each user's data is private) |
 | Messaging or chat | No |
 | Advertising | No |
@@ -111,15 +128,14 @@ Result: **4+**.
 
 ### 5a. Screenshots
 
-Upload in order, **01 to 08** (drag them in; App Store Connect keeps the file order).
+Upload **01 to 08** in order (drag them in; App Store Connect keeps the file order).
 
 | Tab in App Store Connect | Folder | Size | |
 | --- | --- | --- | --- |
 | iPhone 6.9" (or "iPhone with Dynamic Island, large") | `store/appstore/iphone-large/` | 1320 × 2868 | required |
 | iPhone 6.3" | `store/appstore/iphone/` | 1206 × 2622 | optional (App Store Connect scales the 6.9" ones) |
-| iPad 13" | `store/appstore/ipad/` | 2064 × 2752 | required, because the app runs on iPad |
 
-| # | Caption |
+| # | Caption on the image |
 | --- | --- |
 | 01 | See where your money goes |
 | 02 | Budgets that warn you early |
@@ -157,6 +173,7 @@ SEE WHERE YOUR MONEY GOES
 ADD A SPEND IN SECONDS
 • Tap the + on Expenses or Income, choose a group from its icon and pick a quick note like Dining, Drinks, Groceries or Transport
 • Repeat bills and salary automatically every week, month or year
+• Pick the date on a calendar that shows your country's public holidays
 • Attach a photo of the bill or receipt
 
 BANK ALERTS, ADDED FOR YOU (OPTIONAL)
@@ -189,14 +206,17 @@ budget,expense,spending,money,tracker,finance,cashflow,income,bills,savings,plan
 
 | Field | Value |
 | --- | --- |
-| Support URL | `https://www.nestiy.com` |
+| Support URL | `https://www.nestiy.com/#contact` |
 | Marketing URL (optional) | `https://www.nestiy.com` |
 | Copyright | `2026 Nestiy` |
 
 ### 5f. Build
 
-Build → **+** → choose the newest TestFlight build (12 or later). If it asks about encryption,
-it won't: `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into iOS).
+Build → **+** → choose build **12 or later**. It won't ask about encryption:
+`ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into iOS).
+
+There is no "In-App Purchases and Subscriptions" section to fill in. If App Store Connect shows
+one, leave it empty.
 
 ### 5g. General App Information
 
@@ -220,9 +240,9 @@ it won't: `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HT
 ```
 My Wallet is the free mobile companion of nestiy.com, our budgets and spending website: it shows and edits the same budgets and transactions as the website, with the same Nestiy account (also shared with our My Grocery app). The demo account above has sample groups and transactions.
 
-Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in screen. To delete an account: Settings → Delete Account.
+Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in screen. New users can also create a free account in the app. To delete an account: Settings → Delete Account.
 
-Account limits: the app contains no in-app purchases and no prices, plans, memberships or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (5 new transactions a day, 1 recurring expense and 1 recurring income, and 10 transactions from bank emails a month), which the website sets for each account. When one is reached, the app only shows a notice saying which limit was reached.
+Account limits: the app contains no in-app purchases and no prices, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (5 new transactions a day, 1 recurring expense and 1 recurring income, and 10 transactions from bank emails a month), which the website sets for each account. When one is reached, the app only shows a notice saying which limit was reached.
 
 Bank email alerts (Settings → Bank email alerts) are optional and off by default. If the user turns them on, the app connects to the user's own email account over IMAP directly from the device, using an app password the user creates with their email provider (e.g. Gmail). It reads only emails from bank addresses the user lists, never changes or deletes emails, and shows each transaction in "Automatic transactions" on Home for the user to check and add. The email password is stored only in the device keychain and is never sent to our servers; email content is not sent to our servers either. Testing this needs a real mailbox with bank alerts, so the screenshots show it with sample data.
 
@@ -231,8 +251,7 @@ Notifications (over-budget alerts and new bank transactions) are created on the 
 
 ### 5i. Version Release
 
-"Manually release this version" lets you pick the day; "Automatically release" publishes as
-soon as it's approved.
+Choose **"Manually release this version"**, so you pick the launch day after approval.
 
 Then **Add for Review** (top right) → **Submit to App Review**.
 
@@ -240,8 +259,7 @@ Then **Add for Review** (top right) → **Submit to App Review**.
 
 ## Step 6. Export compliance
 
-Nothing to answer: `ITSAppUsesNonExemptEncryption` is `NO` in the app, so App Store Connect
-doesn't ask.
+Nothing to answer: `ITSAppUsesNonExemptEncryption` is `NO` in the app.
 
 ---
 
@@ -249,21 +267,40 @@ doesn't ask.
 
 | Guideline | How My Wallet meets it |
 | --- | --- |
-| 2.1 App completeness | Demo account with sample data |
+| 2.1 App completeness | Demo account with sample data; all links open; no placeholder content |
 | 2.3.3 Screenshots | Real app screens of the current version |
 | 3.1.1 / 3.1.3(f) Payments | A free companion app to nestiy.com: nothing is sold in the app, and no prices, plans, memberships, purchase buttons, links or calls to action to buy. The limit notice only says which limit was reached |
+| 4.2 Minimum functionality | Native budgets, graph, calendar, notifications, bank email alerts |
 | 4.8 Login services | Sign in with Apple next to Google and email |
 | 5.1.1(v) Account deletion | Settings → Delete Account deletes the account and its data |
-| 5.1.1 Purpose strings | Camera and Photos texts say they're for bill or receipt photos |
-| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, section 16 My Wallet |
-| 4.2 Minimum functionality | Native budgets, graph, notifications, bank email alerts |
+| 5.1.1 Purpose strings | Camera and Photos texts say they're for bill or receipt photos; notifications are asked for only when the first alert is due |
+| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, section 16 My Wallet (iPhone app) |
+
+---
+
+## Step 8. After you submit
 
 ### If App Review writes back
 
+Answer in App Store Connect → the app → **App Review** (the message thread). Review is paused until
+you reply.
+- **2.1 "We were unable to sign in"**: check the demo account works and Sign in with Apple is set
+  (`apple_client_ids`). Reply "Resolved" with the account details again.
 - **3.1.1 / 3.1.3 (payments)**: reply that My Wallet is a free companion app to nestiy.com
   (3.1.3(f)): it contains no purchases and no calls to action to buy, and the limit notice only
-  says which limit was reached. Send me their message if they point to something specific.
+  says which limit was reached.
+- **5.1.1 about the bank email alerts**: reply with the bank-email paragraph from the notes (the
+  password stays in the keychain; nothing from the inbox leaves the phone unless the user adds it).
 - Anything else: paste their message to me and I'll draft the reply and any fix.
+
+### If review is slow (more than 2–3 days in "Waiting for Review")
+
+1. Look for an unanswered message from Apple on each app's **App Review** page, and in your email
+   (the Apple Account that owns the developer account).
+2. Check **Business → Agreements** for anything pending.
+3. If nothing is waiting on you, ask for an expedited review:
+   https://developer.apple.com/contact/app-store/?topic=expedite (one app at a time; use it
+   sparingly).
 
 ---
 

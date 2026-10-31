@@ -29,7 +29,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   Memberships are bought only on nestiy.com. The app is the mobile companion of nestiy.com.
 - App Store: `store/APP_STORE_LISTING.md` has every App Store Connect answer. Screenshots are the
   real screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), framed with
-  captions and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large,ipad}/`.
+  captions and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large}/`. The app is iPhone-only
+  (`TARGETED_DEVICE_FAMILY = 1`; owner's choice for App Review, Oct 2026).
 - The app identifies itself to nestiy.com as `X-Nestiy-Client: nestiy-app` (an existing app client),
   so nestiy.com needs no code change. Apple sign-in needs `com.nestiy.mywallet` added to
   `apple_client_ids` in the website's `api/config.php`.

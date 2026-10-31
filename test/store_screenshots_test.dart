@@ -26,7 +26,6 @@ import 'package:my_wallet/modules/finance/controllers/finance_controller.dart';
 import 'package:my_wallet/modules/finance/models/finance_group_model.dart';
 import 'package:my_wallet/modules/finance_items/controllers/add_finance_item_controller.dart';
 import 'package:my_wallet/modules/home/controllers/nav_controller.dart';
-import 'package:my_wallet/modules/pro/services/pro_service.dart';
 import 'package:my_wallet/routes/app_pages.dart';
 import 'package:my_wallet/routes/app_routes.dart';
 import 'package:my_wallet/shared/services/budget_alert_service.dart';
@@ -162,41 +161,8 @@ Future<http.Response> _server(http.Request req) async {
     body = {'ok': true, 'items': []};
   } else if (action == 'rules') {
     body = {'ok': true, 'rules': _rules};
-  } else if (action == 'plan') {
-    body = {
-      'ok': true,
-      'plan': {
-        'id': 'free', 'name': 'Free', 'paid': false, 'unlimited': false,
-        'limits': {'walletRecurring': 1, 'walletPerDay': 5, 'walletAutoPerMonth': 10},
-        'usage': {'wallet': {'today': 3, 'autoThisMonth': 4, 'recurring': {'expenses': 1, 'income': 1}}},
-      },
-    };
-  } else if (action == 'plans') {
-    const pro = {'walletRecurring': null, 'walletPerDay': null, 'walletAutoPerMonth': null, 'active': true};
-    body = {
-      'ok': true,
-      'free': {'walletRecurring': 1, 'walletPerDay': 5, 'walletAutoPerMonth': 10},
-      'plans': [{'id': 'pro-monthly', ...pro}, {'id': 'pro-yearly', ...pro}],
-    };
   }
   return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
-}
-
-/// The App Store's subscriptions, as a person in Singapore sees them.
-class _SampleStore implements ProStore {
-  @override
-  Future<List<StoreProduct>> products(Set<String> ids) async => const [
-    StoreProduct('com.nestiy.mywallet.pro.monthly', 'Nestiy Pro Monthly', r'S$9.98'),
-    StoreProduct('com.nestiy.mywallet.pro.yearly', 'Nestiy Pro Yearly', r'S$99.98'),
-  ];
-  @override
-  Stream<List<StorePurchase>> get purchases => const Stream.empty();
-  @override
-  Future<bool> buy(String productId, {required String accountToken}) async => false;
-  @override
-  Future<void> restore() async {}
-  @override
-  Future<void> finish(StorePurchase p) async {}
 }
 
 final _user = {'id': 1, 'email': 'ann@example.com', 'name': 'Ann Lee', 'role': 'user', 'country': 'SG'};
@@ -240,8 +206,6 @@ void main() {
         final api = Get.put(ApiClient(httpClient: MockClient(_server)), permanent: true)..token = 't';
         final auth = Get.put(AuthService(api), permanent: true);
         auth.user.value = AppUser.fromJson(_user);
-        debugInAppPurchaseAvailable = true;
-        Get.put(ProService(store: _SampleStore()).init(), permanent: true);
         Get.put(DataChangeService(), permanent: true);
         Get.put(BudgetAlertService(), permanent: true);
         final bank = Get.put(BankMailService(), permanent: true);
@@ -353,19 +317,6 @@ void main() {
       testWidgets('08 dark', (tester) async {
         await start(tester, dark: true);
         await shot(tester, '08-dark');
-      });
-
-      testWidgets('09 nestiy pro', (tester) async {
-        await start(tester);
-        Get.toNamed(Routes.PRO);
-        await settle(tester);
-        await shot(tester, '09-pro');
-        // For App Review (each subscription needs a screenshot of where it's sold): scrolled
-        // to the Subscribe button and the renewal terms; not framed (store/review/).
-        final list = tester.state<ScrollableState>(find.byType(Scrollable).last);
-        list.position.jumpTo(list.position.maxScrollExtent);
-        await settle(tester);
-        await shot(tester, 'review-pro');
       });
     });
   }

@@ -20,12 +20,12 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   transaction in Automatic Transactions (Home) for review. The email app password stays in the
   phone's keychain; found transactions stay on the phone until added to a group. Cleared on
   sign-out. Notifications only when the app opens (no server push).
-- Nestiy Pro (website v78): the plan is account-wide, so Pro from any Nestiy product is Pro here.
-  Free limits (1 recurring expense + 1 recurring income, 5 transactions a day, 10 bank-email
-  transactions a month) are set in nestiy.com Admin → Plans & pricing and enforced by finance.php
-  (402 `plan_limit` → `showPlanLimit`). Auto-renewing App Store subscriptions
-  `com.nestiy.mywallet.pro.monthly` / `.yearly` (`lib/modules/pro/`): each purchase, renewal and
-  restore goes to billing.php `apple_verify`; Apple's server notifications renew and refund.
+- Membership (owner's decision, Oct 2026): **no in-app purchases and no talk of Pro, free plans,
+  prices or buying anywhere in the app.** Account limits (1 recurring expense + 1 recurring income,
+  5 transactions a day, 10 bank-email transactions a month; nestiy.com Admin → Plans & pricing) are
+  enforced by finance.php (402 `plan_limit`). Only then does the app show the membership notice
+  (`lib/modules/membership/membership_notice.dart`): which limit, and "Please check your Nestiy
+  membership at nestiy.com" as plain text (no link). Memberships are bought only on nestiy.com.
 - App Store: `store/APP_STORE_LISTING.md` has every App Store Connect answer. Screenshots are the
   real screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), framed with
   captions and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large,ipad}/`.

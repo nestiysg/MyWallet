@@ -25,7 +25,6 @@ import '../modules/settings/bindings/settings_binding.dart';
 import '../modules/settings/pages/settings_page.dart';
 import '../modules/web_page/bindings/web_page_binding.dart';
 import '../modules/web_page/pages/web_page.dart';
-import '../modules/pro/pages/pro_page.dart';
 import 'app_routes.dart';
 import 'middleware/auth_middleware.dart';
 
@@ -112,10 +111,6 @@ abstract class AppPages {
         GetPage(
           name: Paths.BANK_MAIL_SETTINGS,
           page: () => const BankMailSettingsPage(),
-        ),
-        GetPage(
-          name: Paths.PRO,
-          page: () => const ProPage(),
         ),
       ],
     ),

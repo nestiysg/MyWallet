@@ -14,7 +14,6 @@ import 'package:my_wallet/modules/auth/services/auth_service.dart';
 import 'package:my_wallet/modules/bank_mail/services/bank_mail_service.dart';
 import 'package:my_wallet/modules/dashboard/controllers/cashflow_chart_controller.dart';
 import 'package:my_wallet/modules/finance/controllers/finance_controller.dart';
-import 'package:my_wallet/modules/pro/services/pro_service.dart';
 import 'package:my_wallet/routes/app_pages.dart';
 import 'package:my_wallet/routes/app_routes.dart';
 import 'package:my_wallet/shared/services/budget_alert_service.dart';
@@ -114,7 +113,6 @@ Future<void> _start(WidgetTester tester) async {
   Get.put(TipsService().init(), permanent: true);
   final api = Get.put(ApiClient(httpClient: MockClient(_server)), permanent: true)..token = 't';
   Get.put(AuthService(api), permanent: true).user.value = AppUser.fromJson(_user);
-  Get.put(ProService(store: null).init(), permanent: true);
   Get.put(DataChangeService(), permanent: true);
   Get.put(BudgetAlertService(), permanent: true);
   Get.put(BankMailService(), permanent: true);

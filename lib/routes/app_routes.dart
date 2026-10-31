@@ -19,7 +19,6 @@ abstract class Paths {
   static const String RECURRING_RULES = '/recurring-rules';
   static const String AUTO_TRANSACTIONS = '/auto-transactions';
   static const String BANK_MAIL_SETTINGS = '/bank-mail-settings';
-  static const String PRO = '/pro';
 }
 
 // Full navigable routes — use these everywhere with Get.toNamed()
@@ -37,7 +36,6 @@ abstract class Routes {
   static const String RECURRING_RULES = Paths.HOME + Paths.RECURRING_RULES;
   static const String AUTO_TRANSACTIONS = Paths.HOME + Paths.AUTO_TRANSACTIONS;
   static const String BANK_MAIL_SETTINGS = Paths.HOME + Paths.BANK_MAIL_SETTINGS;
-  static const String PRO = Paths.HOME + Paths.PRO;
   static String financeItems(String groupId, String groupName) {
     final encodedName = Uri.encodeComponent(groupName);
     return '${Paths.HOME}/finance-items/$groupId/$encodedName';

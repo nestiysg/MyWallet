@@ -9,7 +9,6 @@ import 'shared/services/budget_alert_service.dart';
 import 'shared/services/holiday_service.dart';
 import 'shared/services/status_service.dart';
 import 'modules/bank_mail/services/bank_mail_service.dart';
-import 'modules/pro/services/pro_service.dart';
 
 Future<void> initDependencies() async {
   // Initialize Storage Service
@@ -28,9 +27,6 @@ Future<void> initDependencies() async {
   final api = Get.put<ApiClient>(ApiClient(), permanent: true);
   final auth = Get.put<AuthService>(AuthService(api), permanent: true);
   await auth.restore();
-
-  // Free or Nestiy Pro (the same plan in every Nestiy product), and App Store subscriptions
-  Get.put<ProService>(ProService().init(), permanent: true);
 
   // Public holidays for the date picker (loaded when the picker opens)
   Get.put<HolidayService>(HolidayService(), permanent: true);

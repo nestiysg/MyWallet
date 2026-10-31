@@ -14,8 +14,7 @@ import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/widgets/nestiy_date_picker.dart';
 import '../../finance/models/finance_group_model.dart';
-import '../../pro/services/pro_service.dart';
-import '../../pro/widgets/plan_limit_sheet.dart';
+import '../../membership/membership_notice.dart';
 import '../models/finance_item_model.dart';
 
 class AddFinanceItemController extends GetxController {
@@ -355,7 +354,6 @@ class AddFinanceItemController extends GetxController {
         photoId: photoId,
         fromBankEmail: fromBankEmail && existing == null,
       );
-      if (Get.isRegistered<ProService>()) Get.find<ProService>().refreshPlan();
 
       Get.back(result: true);
       customSnackBar(
@@ -366,8 +364,8 @@ class AddFinanceItemController extends GetxController {
 
       Get.find<DataChangeService>().notifyDataChanged();
     } on ApiException catch (e) {
-      if (e.isPlanLimit) {
-        showPlanLimit(e);
+      if (e.isLimitReached) {
+        showMembershipNotice(e);
       } else {
         customSnackBar(text: e.message, type: SnackBarType.error);
       }

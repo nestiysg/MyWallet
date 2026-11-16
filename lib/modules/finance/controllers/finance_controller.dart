@@ -2,8 +2,10 @@ import 'package:get/get.dart';
 
 import '../../../api/api_client.dart';
 import '../../../api/finance_api.dart';
+import '../../../api/shared_api.dart';
 import '../../../shared/services/budget_alert_service.dart';
 import '../../../shared/services/data_change_service.dart';
+import '../../../shared/services/storage_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../home/controllers/nav_controller.dart';
 import '../../finance_items/models/finance_recurring_rule_model.dart';
@@ -42,13 +44,14 @@ class FinanceController extends GetxController {
   // ── Dashboard summary (derived from groupSummaries — no extra
   // queries; recomputed automatically whenever groupSummaries changes,
   // e.g. on period switch or realtime writes) ──────────────────
+  // A shared group counts with this user's portion only.
   double get totalIncome => groupSummaries
       .where((s) => s.group.type == FinanceGroupType.income)
-      .fold(0.0, (total, s) => total + s.spent);
+      .fold(0.0, (total, s) => total + s.personalSpent);
 
   double get totalExpense => groupSummaries
       .where((s) => s.group.type == FinanceGroupType.expenses)
-      .fold(0.0, (total, s) => total + s.spent);
+      .fold(0.0, (total, s) => total + s.personalSpent);
 
   double get cashflow => totalIncome - totalExpense;
 
@@ -81,13 +84,18 @@ class FinanceController extends GetxController {
   // nothing to come.
   double projectedSpent(FinanceGroupSummary s) => s.spent + s.upcoming;
 
+  // In your own totals a shared group is your portion (its upcoming
+  // transactions are the whole group's, so they're left out).
+  double _projectedPersonal(FinanceGroupSummary s) =>
+      s.group.shared ? s.personalSpent : projectedSpent(s);
+
   double get projectedTotalIncome => groupSummaries
       .where((s) => s.group.type == FinanceGroupType.income)
-      .fold(0.0, (total, s) => total + projectedSpent(s));
+      .fold(0.0, (total, s) => total + _projectedPersonal(s));
 
   double get projectedTotalExpense => groupSummaries
       .where((s) => s.group.type == FinanceGroupType.expenses)
-      .fold(0.0, (total, s) => total + projectedSpent(s));
+      .fold(0.0, (total, s) => total + _projectedPersonal(s));
 
   double get projectedCashflow => projectedTotalIncome - projectedTotalExpense;
 
@@ -381,6 +389,7 @@ class FinanceController extends GetxController {
               firstTransaction: _firstDates[group.id],
             ),
             upcoming: upcomingOf(group.id),
+            myShare: group.shared ? summary.myShare[group.id] ?? 0 : null,
             isVirtual:
                 group.resetFrequency != BudgetResetFrequency.none &&
                 !group.budgetFitsIn(p),
@@ -487,9 +496,75 @@ class FinanceController extends GetxController {
     ]);
   }
 
-  /// The Expenses or Income tab's groups, in the user's order.
-  List<FinanceGroupSummary> summariesOf(FinanceGroupType type) =>
-      groupSummaries.where((s) => s.group.type == type).toList();
+  /// The Expenses or Income tab's groups, in the user's order; closed ones
+  /// only when [showClosed] is on.
+  List<FinanceGroupSummary> summariesOf(FinanceGroupType type) => groupSummaries
+      .where((s) => s.group.type == type && (showClosed.value || !s.group.closed))
+      .toList();
+
+  /// How many of this tab's groups are closed.
+  int closedCountOf(FinanceGroupType type) =>
+      groupSummaries.where((s) => s.group.type == type && s.group.closed).length;
+
+  /// Closed groups shown (grey) on the Expenses and Income tabs; remembered.
+  late final showClosed = (Get.isRegistered<StorageService>()
+          ? Get.find<StorageService>().getBool(_showClosedKey) ?? false
+          : false)
+      .obs;
+  static const _showClosedKey = 'finance_show_closed_groups';
+
+  void toggleShowClosed() {
+    showClosed.value = !showClosed.value;
+    if (Get.isRegistered<StorageService>()) Get.find<StorageService>().setBool(_showClosedKey, showClosed.value);
+  }
+
+  /// Closes a group (grey, hidden unless "Show closed" is on) or opens it again.
+  Future<void> setGroupClosed(FinanceGroupModel group, bool closed) async {
+    try {
+      final updated = await _api.closeGroup(group.id, closed);
+      _replaceGroup(updated);
+      customSnackBar(text: closed ? '"${group.name}" is closed.' : '"${group.name}" is open again.');
+    } catch (e) {
+      customSnackBar(
+        text: e is ApiException ? e.message : 'Couldn\'t change the group. Please try again.',
+        type: SnackBarType.error,
+      );
+    }
+  }
+
+  /// Puts a changed group (closed, members, email) into the lists without reloading.
+  void updateGroup(FinanceGroupModel updated) => _replaceGroup(updated);
+
+  void _replaceGroup(FinanceGroupModel updated) {
+    FinanceGroupSummary swap(FinanceGroupSummary s) => s.group.id != updated.id
+        ? s
+        : FinanceGroupSummary(
+            group: updated,
+            spent: s.spent,
+            scaledLimit: s.scaledLimit,
+            isVirtual: s.isVirtual,
+            upcoming: s.upcoming,
+            myShare: s.myShare,
+            allTimeSpent: s.isAllTime ? s.budgetSpent : null,
+          );
+    groupSummaries.assignAll(groupSummaries.map(swap).toList());
+    for (final data in _cache.values) {
+      data.summaries.setAll(0, data.summaries.map(swap).toList());
+    }
+    _groups = _groups?.map((g) => g.id == updated.id ? updated : g).toList();
+  }
+
+  /// Reorders within the cards the tab shows ([visible]), which may hide
+  /// closed groups, by moving the card among all of the user's groups.
+  Future<void> reorderVisible(List<FinanceGroupSummary> visible, int oldIndex, int newIndex) {
+    if (oldIndex >= visible.length) return Future.value();
+    if (newIndex > oldIndex) newIndex -= 1;
+    newIndex = newIndex.clamp(0, visible.length - 1);
+    final from = groupSummaries.indexWhere((s) => s.group.id == visible[oldIndex].group.id);
+    final to = groupSummaries.indexWhere((s) => s.group.id == visible[newIndex].group.id);
+    if (from < 0 || to < 0) return Future.value();
+    return reorderGroups(from, to > from ? to + 1 : to);
+  }
 
   /// Moves a group card on the Expenses or Income tab, where the indexes
   /// count only that tab's groups. The other tab's groups keep their places.
@@ -577,9 +652,10 @@ class FinanceController extends GetxController {
     try {
       final updated = await _api.updateRule(
         rule.id,
-        amount: amount,
+        amount: amount.abs(),
         note: note,
         frequency: frequency,
+        reversed: rule.amount < 0,
       );
 
       final index = recurringRules.indexWhere((r) => r.id == rule.id);
@@ -596,6 +672,20 @@ class FinanceController extends GetxController {
         text: 'Failed to update recurring rule.',
         type: SnackBarType.error,
       );
+    }
+  }
+
+  /// Leaves someone else's shared group (only once settled up). True when left.
+  Future<bool> leaveGroup(FinanceGroupModel group) async {
+    try {
+      await SharedApi().leave(group.id);
+      groupSummaries.removeWhere((s) => s.group.id == group.id);
+      customSnackBar(text: 'You left "${group.name}".');
+      Get.find<DataChangeService>().notifyDataChanged();
+      return true;
+    } on ApiException catch (e) {
+      customSnackBar(text: e.message, type: SnackBarType.error);
+      return false;
     }
   }
 

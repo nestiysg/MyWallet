@@ -51,7 +51,7 @@ class _EditRecurringRuleSheetState extends State<EditRecurringRuleSheet> {
   void initState() {
     super.initState();
     _amountController = TextEditingController(
-      text: widget.rule.amount.toStringAsFixed(2),
+      text: widget.rule.amount.abs().toStringAsFixed(2),
     );
     _noteController = TextEditingController(text: widget.rule.note ?? '');
     _frequency = widget.rule.frequency;

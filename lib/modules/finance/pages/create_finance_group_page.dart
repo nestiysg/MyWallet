@@ -9,6 +9,7 @@ import '../widgets/finance_group_budget_card.dart';
 import '../widgets/finance_group_name_field.dart';
 import '../widgets/finance_group_save_button.dart';
 import '../widgets/finance_group_type_field.dart';
+import '../../shared_groups/widgets/shared_group_switch.dart';
 
 class CreateFinanceGroupPage extends GetView<CreateFinanceGroupController> {
   const CreateFinanceGroupPage({super.key});
@@ -56,6 +57,9 @@ class CreateFinanceGroupPage extends GetView<CreateFinanceGroupController> {
                       const SizedBox(height: 24),
 
                       const FinanceGroupBudgetCard(),
+                      const SizedBox(height: 24),
+
+                      const SharedGroupSwitch(),
                     ],
                   ),
                 ),

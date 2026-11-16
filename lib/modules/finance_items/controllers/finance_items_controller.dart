@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../api/api_client.dart';
 import '../../../api/finance_api.dart';
+import '../../../api/shared_api.dart';
 import '../../../routes/app_routes.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
@@ -11,6 +13,10 @@ import '../../finance/models/finance_group_summary.dart';
 import '../models/finance_item_model.dart';
 import '../models/upcoming_entry.dart';
 import '../models/upcoming_occurrence.dart';
+import '../../auth/services/auth_service.dart';
+import '../../shared_groups/models/shared_models.dart';
+import '../../shared_groups/widgets/members_sheet.dart';
+import '../../shared_groups/widgets/settle_up_sheet.dart';
 
 enum _SearchField { note, code }
 
@@ -32,6 +38,19 @@ class FinanceItemsController extends GetxController {
   final searchQuery = ''.obs;
 
   final group = Rxn<FinanceGroupModel>();
+
+  /// A shared group's people, balances and how to settle up.
+  final shared = Rxn<SharedGroupDetails>();
+  final _sharedApi = SharedApi();
+
+  int get myId => Get.isRegistered<AuthService>() ? Get.find<AuthService>().user.value?.id ?? 0 : 0;
+
+  /// A person's name in this shared group ("You" for this user).
+  String nameOf(int? id) {
+    if (id == null) return 'Someone';
+    if (id == myId) return 'You';
+    return shared.value?.nameOf(id) ?? group.value?.member(id)?.name ?? 'Someone';
+  }
   final periodSpent = 0.0.obs;
   final periodCount = 0.obs;
   // Real, future-dated financeItems for this group — distinct from
@@ -160,6 +179,7 @@ class FinanceItemsController extends GetxController {
 
       final match = groups.where((g) => g.id == groupId);
       if (match.isNotEmpty) group.value = match.first;
+      if (group.value?.shared ?? false) await fetchShared();
       periodSpent.value = page.total;
       periodCount.value = page.count;
     } catch (_) {
@@ -351,6 +371,54 @@ class FinanceItemsController extends GetxController {
       Get.find<DataChangeService>().notifyDataChanged();
     } catch (_) {
       customSnackBar(text: 'Failed to delete item.', type: SnackBarType.error);
+    }
+  }
+
+  // ── Shared groups ─────────────────────────────────────────────
+  Future<void> fetchShared() async {
+    try {
+      final details = await _sharedApi.group(groupId);
+      shared.value = details;
+      group.value = details.group;
+    } catch (_) {
+      // Keep what's shown.
+    }
+  }
+
+  void _applyShared(SharedGroupDetails details) {
+    shared.value = details;
+    group.value = details.group;
+    if (Get.isRegistered<FinanceController>()) Get.find<FinanceController>().updateGroup(details.group);
+  }
+
+  /// Members, the invitation, emails, leaving or removing people.
+  Future<void> openMembers() async {
+    final details = shared.value;
+    if (details == null) return;
+    final result = await MembersSheet.show(details, onChanged: _applyShared, onEditGroup: onEditGroupTap);
+    if (result == MembersSheetResult.left) {
+      Get.find<DataChangeService>().notifyDataChanged();
+      Get.back();
+    }
+  }
+
+  /// Who pays whom to settle up, and recording a payment.
+  Future<void> openSettleUp() async {
+    final details = shared.value;
+    if (details == null) return;
+    final paid = await SettleUpSheet.show(details, nameOf: nameOf, onSettle: (from, to, amount) async {
+      try {
+        _applyShared(await _sharedApi.settle(groupId, fromUserId: from, toUserId: to, amount: amount));
+        return true;
+      } on ApiException catch (e) {
+        customSnackBar(text: e.message, type: SnackBarType.error);
+        return false;
+      }
+    });
+    if (paid == true) {
+      customSnackBar(text: 'Payment recorded.');
+      fetchItems(refresh: true);
+      Get.find<DataChangeService>().notifyDataChanged();
     }
   }
 }

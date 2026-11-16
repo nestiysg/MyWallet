@@ -11,6 +11,7 @@ import '../widgets/finance_item_group_field.dart';
 import '../widgets/finance_item_info_field.dart';
 import '../widgets/finance_item_recurring_section.dart';
 import '../widgets/finance_item_save_button.dart';
+import '../widgets/finance_item_split_section.dart';
 import '../widgets/finance_item_type_toggle.dart';
 import '../widgets/finance_item_value_field.dart';
 import '../../../shared/widgets/nestiy.dart';
@@ -60,10 +61,24 @@ class AddFinanceItemPage extends GetView<AddFinanceItemController> {
                       const SizedBox(height: 24),
                       const FinanceItemDateField(),
                       const SizedBox(height: 24),
-                      const FinanceItemRecurringSection(),
-                      const SizedBox(height: 24),
-                      const FinanceItemBillField(),
-                      const SizedBox(height: 16),
+                      // A shared group: who paid and how it's split
+                      // (no recurring transactions or bill photos there).
+                      Obx(
+                        () => controller.isShared
+                            ? const Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [FinanceItemSplitSection(), SizedBox(height: 16)],
+                              )
+                            : const Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  FinanceItemRecurringSection(),
+                                  SizedBox(height: 24),
+                                  FinanceItemBillField(),
+                                  SizedBox(height: 16),
+                                ],
+                              ),
+                      ),
                     ],
                   ),
                 ),

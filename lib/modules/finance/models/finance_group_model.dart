@@ -131,6 +131,20 @@ class FinanceGroupModel {
   // editing a group keeps its place.
   final int? sortOrder;
   final bool isActive;
+
+  /// Closed by this user: shown grey, and hidden unless "Show closed" is on.
+  final bool closed;
+
+  /// Shared with other Nestiy accounts (finance_shared.php on nestiy.com).
+  final bool shared;
+  final int ownerId;
+  final bool isOwner;
+
+  /// Everyone in a shared group, the owner first.
+  final List<GroupMember> members;
+
+  /// This user gets an email when someone adds to the shared group.
+  final bool emailNotify;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -145,9 +159,44 @@ class FinanceGroupModel {
     this.iconId,
     this.sortOrder,
     this.isActive = true,
+    this.closed = false,
+    this.shared = false,
+    this.ownerId = 0,
+    this.isOwner = true,
+    this.members = const [],
+    this.emailNotify = true,
     required this.createdAt,
     required this.updatedAt,
   });
+
+  /// The member called [id] in a shared group, if they're still in it.
+  GroupMember? member(int id) {
+    for (final m in members) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+
+  FinanceGroupModel copyWith({bool? closed, bool? emailNotify, List<GroupMember>? members}) => FinanceGroupModel(
+    id: id,
+    groupCode: groupCode,
+    name: name,
+    type: type,
+    currency: currency,
+    limitAmount: limitAmount,
+    resetFrequency: resetFrequency,
+    iconId: iconId,
+    sortOrder: sortOrder,
+    isActive: isActive,
+    closed: closed ?? this.closed,
+    shared: shared,
+    ownerId: ownerId,
+    isOwner: isOwner,
+    members: members ?? this.members,
+    emailNotify: emailNotify ?? this.emailNotify,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
 
   /// From the nestiy.com API (finance.php).
   factory FinanceGroupModel.fromJson(Map<String, dynamic> j) => FinanceGroupModel(
@@ -160,6 +209,15 @@ class FinanceGroupModel {
     resetFrequency: BudgetResetFrequency.fromName(j['resetFrequency'] as String?),
     iconId: j['iconId'] as String?,
     sortOrder: (j['sortOrder'] as num?)?.toInt(),
+    closed: j['closed'] == true,
+    shared: j['shared'] == true,
+    ownerId: (j['ownerId'] as num?)?.toInt() ?? 0,
+    isOwner: j['isOwner'] != false,
+    members: [
+      for (final m in (j['members'] as List? ?? const []))
+        if (m is Map) GroupMember.fromJson(m.cast<String, dynamic>()),
+    ],
+    emailNotify: j['emailNotify'] != false,
     createdAt: DateTime.fromMillisecondsSinceEpoch((j['createdAt'] as num?)?.toInt() ?? 0),
     updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
   );
@@ -271,4 +329,19 @@ class FinanceGroupModel {
         return DateTime.now();
     }
   }
+}
+
+/// A person in a shared group.
+class GroupMember {
+  const GroupMember({required this.id, required this.name, this.isOwner = false});
+
+  final int id;
+  final String name;
+  final bool isOwner;
+
+  factory GroupMember.fromJson(Map<String, dynamic> j) => GroupMember(
+    id: (j['id'] as num?)?.toInt() ?? 0,
+    name: (j['name'] as String?) ?? '',
+    isOwner: j['isOwner'] == true,
+  );
 }

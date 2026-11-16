@@ -23,6 +23,8 @@ class FinanceGroupSummary {
   // Still to come in the viewed period: recurring transactions due and
   // ones added ahead. Counted against the budget like what's spent.
   final double upcoming;
+  // A shared group: this user's portion of [spent] (the whole group's).
+  final double? myShare;
 
   FinanceGroupSummary({
     required this.group,
@@ -30,6 +32,7 @@ class FinanceGroupSummary {
     required this.scaledLimit,
     this.isVirtual = false,
     this.upcoming = 0,
+    this.myShare,
     double? allTimeSpent,
   }) : budgetSpent = allTimeSpent ?? spent,
        budgetLimit = allTimeSpent == null ? scaledLimit : group.limitAmount,
@@ -39,6 +42,9 @@ class FinanceGroupSummary {
   static const warningShare = 0.9;
 
   bool get isExpense => group.type == FinanceGroupType.expenses;
+
+  /// What counts in this user's own totals: their portion in a shared group.
+  double get personalSpent => myShare ?? spent;
 
   bool get hasLimit => scaledLimit > 0;
 
@@ -54,13 +60,14 @@ class FinanceGroupSummary {
   /// Over a real budget: the only case that raises an over-budget alarm.
   /// Not for a virtual budget, and never for income, where going over
   /// the target is good.
-  bool get isOverBudget => isExpense && !isVirtual && isOver;
+  bool get isOverBudget => isExpense && !isVirtual && !group.closed && isOver;
 
   /// A warning sign without an alarm: a virtual budget gone over, or 90%
   /// of a real budget used.
   bool get needsWarning =>
       isExpense &&
       hasBudget &&
+      !group.closed &&
       !isOverBudget &&
       totalSpent >= budgetLimit * warningShare;
 

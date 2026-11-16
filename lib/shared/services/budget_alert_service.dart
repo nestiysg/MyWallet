@@ -100,7 +100,7 @@ class BudgetAlertService extends GetxService with WidgetsBindingObserver {
     try {
       final groups = (await _api.groups())
           .where((g) =>
-              g.type == FinanceGroupType.expenses && g.isActive && g.limitAmount > 0)
+              g.type == FinanceGroupType.expenses && g.isActive && !g.closed && g.limitAmount > 0)
           .toList();
       if (groups.isEmpty) return;
 

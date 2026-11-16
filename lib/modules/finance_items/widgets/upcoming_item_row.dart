@@ -6,6 +6,7 @@ import '../../../theme/app_theme.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../controllers/finance_items_controller.dart';
 import '../models/upcoming_occurrence.dart';
+import '../models/money_direction.dart';
 
 String _money(double amount, String currency) =>
     '$currency ${NumberFormat('#,##0.00').format(amount)}';
@@ -30,13 +31,12 @@ class UpcomingItemRow extends GetView<FinanceItemsController> {
 
   @override
   Widget build(BuildContext context) {
-    final isExpense =
-        controller.group.value?.type == FinanceGroupType.expenses;
+    final moneyIn = isMoneyIn(controller.group.value?.type ?? FinanceGroupType.expenses, occurrence.amount);
     // Softer than the day's total above the row, which stands out instead.
-    final amountColor = (isExpense ? AppTheme.accentColor : AppTheme.incomeColor)
+    final amountColor = (moneyIn ? AppTheme.incomeColor : AppTheme.accentColor)
         .withValues(alpha: 0.7);
     final amountText =
-        '${isExpense ? '-' : '+'} ${_money(occurrence.amount, occurrence.currency)}';
+        '${moneyIn ? '+' : '-'} ${_money(occurrence.amount.abs(), occurrence.currency)}';
     final title = (occurrence.note ?? '').trim().isNotEmpty
         ? occurrence.note!.trim()
         : 'Recurring';

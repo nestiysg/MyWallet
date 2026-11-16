@@ -8,6 +8,20 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - Flutter + GetX. Tabs: Home (Nestiy greeting, cashflow graph and totals), Expenses and Income
   (that type's finance groups and transactions), Settings. No Firebase: there is no push and no
   old-account hand-off in this app. Over-budget notifications are local (BudgetAlertService).
+- Transactions have a direction (website v92): an expense is "− Spent" by default and can be
+  "+ Cash in"; income is "+ Received" or "− Deducted". The reverse is sent as `direction: reverse`
+  and stored as a negative amount (`money_direction.dart`).
+- Groups can be closed (lock button on the card): shown grey, no budget alarms, hidden from new
+  transactions; the "closed" chip above the groups shows/hides them (`finance_show_closed_groups`).
+- Shared groups (website v92, `lib/modules/shared_groups/`, finance.php `shared_*`): the owner
+  invites people with a 7-day code shared through the phone's share sheet (link
+  nestiy.com/wallet-join.html → `mywallet://shared/join?code=`; or the Join button on the
+  Expenses/Income tab). Each transaction says who paid and how it's split (equally, by %, exact
+  amounts); the group page shows everyone's paid/share/balance and who pays whom (Settle up records
+  a payment). No recurring transactions or bill photos in shared groups. Members are told about new
+  transactions by email (nestiy.com) and by a local notification when the app opens or comes back
+  (SharedGroupsService, `shared_activity`); real push would need Firebase. Totals on Home and the
+  tabs count only the user's own share.
 - Budgets: an over-budget alarm (red, Attention card, notification) only for a real budget gone
   over; a period shorter than the budget (a monthly budget viewed by week) is a "virtual" share
   that only shows a warning sign, as does 90% of a budget used.

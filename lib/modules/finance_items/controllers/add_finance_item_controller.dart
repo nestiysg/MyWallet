@@ -14,7 +14,9 @@ import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/widgets/nestiy_date_picker.dart';
 import '../../finance/models/finance_group_model.dart';
+import '../../auth/services/auth_service.dart';
 import '../../membership/membership_notice.dart';
+import '../../shared_groups/models/shared_models.dart';
 import '../models/finance_item_model.dart';
 
 class AddFinanceItemController extends GetxController {
@@ -60,13 +62,161 @@ class AddFinanceItemController extends GetxController {
 
   final type = FinanceGroupType.expenses.obs;
 
+  /// The transaction goes the other way from its group: cash in (+) for
+  /// expenses, a deduction (-) for income. Saved as a negative amount.
+  final reversed = false.obs;
+
+  /// Money coming in (+) rather than going out (-).
+  bool get moneyIn => (type.value == FinanceGroupType.income) != reversed.value;
+  void setMoneyIn(bool value) => reversed.value = value != (type.value == FinanceGroupType.income);
+
   // ── Group picker (a grid of the type's groups) ────────────────
   final groups = <FinanceGroupModel>[].obs;
   final selectedGroup = Rxn<FinanceGroupModel>();
   final isGroupError = false.obs;
 
-  List<FinanceGroupModel> get filteredGroups =>
-      groups.where((g) => g.type == type.value).toList();
+  // ── Shared groups: who paid, and how it's split ──────────────
+  bool get isShared => selectedGroup.value?.shared ?? false;
+
+  /// The signed-in user's Nestiy account ID.
+  int get myId => Get.isRegistered<AuthService>() ? Get.find<AuthService>().user.value?.id ?? 0 : 0;
+
+  final paidBy = Rxn<int>();
+  final splitMode = SplitMode.equal.obs;
+
+  /// Who shares it, for an equal split.
+  final splitIncluded = <int>{}.obs;
+
+  /// Percentages or exact amounts, per person.
+  final splitValues = <int, TextEditingController>{};
+
+  /// The amount typed so far (the split's figures follow it).
+  final amountValue = 0.0.obs;
+
+  /// Bumped when a percentage or exact amount changes, to redraw the totals.
+  final splitTick = 0.obs;
+
+  List<GroupMember> get sharedMembers => selectedGroup.value?.members ?? const [];
+
+  TextEditingController splitValueOf(int userId) => splitValues.putIfAbsent(userId, () {
+    final c = TextEditingController();
+    c.addListener(() => splitTick.value++);
+    return c;
+  });
+
+  double _valueOf(int userId) => double.tryParse(splitValues[userId]?.text.trim() ?? '') ?? 0;
+
+  /// Each person's portion as the split stands now (for showing; the
+  /// server works out the final cents the same way).
+  Map<int, double> get splitPreview {
+    splitTick.value; // redraw when values change
+    final amount = amountValue.value;
+    final out = <int, double>{};
+    switch (splitMode.value) {
+      case SplitMode.equal:
+        final ids = sharedMembers.map((m) => m.id).where(splitIncluded.contains).toList();
+        if (ids.isEmpty) return out;
+        final cents = (amount * 100).round();
+        for (var i = 0; i < ids.length; i++) {
+          out[ids[i]] = (cents ~/ ids.length + (i < cents % ids.length ? 1 : 0)) / 100;
+        }
+      case SplitMode.percent:
+        for (final m in sharedMembers) {
+          out[m.id] = amount * _valueOf(m.id) / 100;
+        }
+      case SplitMode.exact:
+        for (final m in sharedMembers) {
+          out[m.id] = _valueOf(m.id);
+        }
+    }
+    return out;
+  }
+
+  /// What's still to split: 100% minus the percentages, or the amount minus
+  /// the exact amounts. Zero when it adds up.
+  double get splitRemaining {
+    splitTick.value;
+    return switch (splitMode.value) {
+      SplitMode.equal => 0,
+      SplitMode.percent => 100 - sharedMembers.fold(0.0, (t, m) => t + _valueOf(m.id)),
+      SplitMode.exact => amountValue.value - sharedMembers.fold(0.0, (t, m) => t + _valueOf(m.id)),
+    };
+  }
+
+  void selectSplitMode(SplitMode mode) {
+    if (splitMode.value == mode) return;
+    splitMode.value = mode;
+    // Start from an even split, so changing one person is easy.
+    final n = sharedMembers.length;
+    if (n == 0) return;
+    for (final m in sharedMembers) {
+      final c = splitValueOf(m.id);
+      c.text = switch (mode) {
+        SplitMode.percent => _trim(100 / n),
+        SplitMode.exact => _trim(amountValue.value / n),
+        SplitMode.equal => c.text,
+      };
+    }
+  }
+
+  static String _trim(double v) => v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
+
+  void toggleSplitMember(int userId) {
+    if (!splitIncluded.remove(userId)) splitIncluded.add(userId);
+  }
+
+  // A new shared group: paid by you, split equally among everyone.
+  void _resetSplit() {
+    paidBy.value = sharedMembers.any((m) => m.id == myId) ? myId : (sharedMembers.isEmpty ? null : sharedMembers.first.id);
+    splitMode.value = SplitMode.equal;
+    splitIncluded
+      ..clear()
+      ..addAll(sharedMembers.map((m) => m.id));
+    for (final c in splitValues.values) {
+      c.text = '';
+    }
+  }
+
+  // Editing: how it was split.
+  void _loadSplit(FinanceItemModel item) {
+    paidBy.value = item.paidBy;
+    splitMode.value = SplitMode.fromName(item.splitMode);
+    splitIncluded
+      ..clear()
+      ..addAll(item.splits.map((s) => s.userId));
+    for (final s in item.splits) {
+      splitValueOf(s.userId).text = _trim(s.value ?? s.amount.abs());
+    }
+  }
+
+  /// The split to send, or null with a message when it doesn't add up.
+  (Map<String, dynamic>?, String?) _splitPayload() {
+    switch (splitMode.value) {
+      case SplitMode.equal:
+        final ids = sharedMembers.map((m) => m.id).where(splitIncluded.contains).toList();
+        if (ids.isEmpty) return (null, 'Choose who shares this.');
+        return ({'mode': 'equal', 'members': [for (final id in ids) {'userId': id}]}, null);
+      case SplitMode.percent:
+        if (splitRemaining.abs() > 0.01) return (null, 'The percentages must add up to 100%.');
+      case SplitMode.exact:
+        if (splitRemaining.abs() > 0.005) return (null, 'The amounts must add up to the total.');
+    }
+    return (
+      {
+        'mode': splitMode.value.name,
+        'members': [
+          for (final m in sharedMembers)
+            if (_valueOf(m.id) > 0) {'userId': m.id, 'value': _valueOf(m.id)},
+        ],
+      },
+      null,
+    );
+  }
+
+  // Closed groups are left out, unless the transaction is already in one.
+  List<FinanceGroupModel> get filteredGroups => groups
+      .where((g) => g.type == type.value && (!g.closed || g.id == _editingItem?.groupId))
+      .toList();
 
   // ── Date ─────────────────────────────────────────────────────
   final date = DateTime.now().obs;
@@ -92,7 +242,8 @@ class AddFinanceItemController extends GetxController {
       _editingItem = args;
       itemCode = args.itemCode;
       type.value = args.type;
-      amountController.text = args.amount.toStringAsFixed(2);
+      reversed.value = args.amount < 0;
+      amountController.text = args.amount.abs().toStringAsFixed(2);
       noteController.text = args.note ?? '';
       date.value = args.date;
       isRecurring.value = args.isRecurring;
@@ -125,7 +276,17 @@ class AddFinanceItemController extends GetxController {
   }
 
   @override
+  void onReady() {
+    super.onReady();
+    amountController.addListener(() => amountValue.value = double.tryParse(amountController.text.trim()) ?? 0);
+    amountValue.value = double.tryParse(amountController.text.trim()) ?? 0;
+  }
+
+  @override
   void onClose() {
+    for (final c in splitValues.values) {
+      c.dispose();
+    }
     amountController.dispose();
     noteController.dispose();
     super.onClose();
@@ -156,13 +317,13 @@ class AddFinanceItemController extends GetxController {
       groups.assignAll(fetched);
 
       if (isEditMode) {
-        selectedGroup.value = groups.firstWhereOrNull(
+        onGroupChanged(groups.firstWhereOrNull(
           (g) => g.id == _editingItem!.groupId,
-        );
+        ));
       } else if ((_prefillGroupId ?? '').isNotEmpty) {
-        selectedGroup.value = groups.firstWhereOrNull(
+        onGroupChanged(groups.firstWhereOrNull(
           (g) => g.id == _prefillGroupId,
-        );
+        ));
       }
     } catch (e) {
       debugPrint('Error fetching finance groups: $e');
@@ -190,12 +351,23 @@ class AddFinanceItemController extends GetxController {
   void selectType(FinanceGroupType value) {
     if (type.value == value) return;
     type.value = value;
+    reversed.value = false;
     selectedGroup.value = null;
   }
 
   void onGroupChanged(FinanceGroupModel? group) {
+    final changed = group?.id != selectedGroup.value?.id;
     selectedGroup.value = group;
     if (group != null) isGroupError.value = false;
+    if (changed && (group?.shared ?? false)) {
+      // Shared groups have no recurring transactions or bill photos.
+      isRecurring.value = false;
+      if (_editingItem?.groupId == group!.id) {
+        _loadSplit(_editingItem!);
+      } else {
+        _resetSplit();
+      }
+    }
   }
 
   String? validateAmount(String? value) {
@@ -342,6 +514,15 @@ class AddFinanceItemController extends GetxController {
           newPhotoId ?? (_markedRemoteBillForDeletion ? '' : null);
 
       final existing = _editingItem;
+      Map<String, dynamic>? split;
+      if (group.shared) {
+        final (payload, problem) = _splitPayload();
+        if (problem != null) {
+          customSnackBar(text: problem, type: SnackBarType.error);
+          return;
+        }
+        split = payload;
+      }
       await _api.saveItem(
         id: existing?.id,
         itemCode: existing?.itemCode ?? itemCode,
@@ -353,6 +534,9 @@ class AddFinanceItemController extends GetxController {
         recurringFrequency: isRecurring.value ? recurringFrequency.value : null,
         photoId: photoId,
         fromBankEmail: fromBankEmail && existing == null,
+        reversed: reversed.value,
+        paidBy: group.shared ? paidBy.value : null,
+        split: split,
       );
 
       Get.back(result: true);

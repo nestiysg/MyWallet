@@ -9,9 +9,12 @@ import 'api_client.dart';
 /// Totals for a period: what each group spent (or earned), what's still to come,
 /// and the active recurring rules.
 class FinanceSummary {
-  const FinanceSummary({required this.spent, required this.upcoming, required this.rules});
+  const FinanceSummary({required this.spent, required this.upcoming, required this.rules, this.myShare = const {}});
   final Map<String, double> spent;
   final Map<String, double> upcoming;
+
+  /// This user's portions in shared groups (website v92); spent is the whole group's.
+  final Map<String, double> myShare;
   final List<FinanceRecurringRuleModel> rules;
 }
 
@@ -61,6 +64,7 @@ class FinanceApi {
     required double limitAmount,
     required BudgetResetFrequency resetFrequency,
     String? iconId,
+    bool? shared,
   }) async {
     final r = await _api.post('finance', 'group_save', {
       if (id != null) 'id': id,
@@ -71,7 +75,14 @@ class FinanceApi {
       'limitAmount': limitAmount,
       'resetFrequency': resetFrequency.name,
       'iconId': iconId,
+      'shared': ?shared,
     });
+    return FinanceGroupModel.fromJson((r['group'] as Map).cast<String, dynamic>());
+  }
+
+  /// Closes a group (shown grey, hidden unless asked for) or opens it again (website v92).
+  Future<FinanceGroupModel> closeGroup(String id, bool closed) async {
+    final r = await _api.post('finance', 'group_close', {'id': id, 'closed': closed});
     return FinanceGroupModel.fromJson((r['group'] as Map).cast<String, dynamic>());
   }
 
@@ -90,6 +101,7 @@ class FinanceApi {
     return FinanceSummary(
       spent: _totals(r['spent']),
       upcoming: _totals(r['upcoming']),
+      myShare: _totals(r['myShare']),
       rules: ((r['rules'] as List?) ?? const []).map((e) => FinanceRecurringRuleModel.fromJson((e as Map).cast<String, dynamic>())).toList(),
     );
   }
@@ -166,6 +178,9 @@ class FinanceApi {
     BudgetResetFrequency? recurringFrequency,
     String? photoId,
     bool fromBankEmail = false,
+    bool reversed = false,
+    int? paidBy,
+    Map<String, dynamic>? split,
   }) async {
     final r = await _api.post('finance', 'item_save', {
       if (id != null) 'id': id,
@@ -180,6 +195,11 @@ class FinanceApi {
       if (photoId != null) 'photoId': photoId.isEmpty ? null : photoId,
       // counted as an automatic transaction (the account's monthly limit)
       if (fromBankEmail) 'source': 'bank_email',
+      // the other way from the group: cash into expenses, a deduction from income
+      if (reversed) 'direction': 'reverse',
+      // shared groups: who paid, and {mode, members: [{userId, value?}]}
+      'paidBy': ?paidBy,
+      'split': ?split,
     });
     return FinanceItemModel.fromJson((r['item'] as Map).cast<String, dynamic>());
   }
@@ -194,13 +214,21 @@ class FinanceApi {
   }
 
   /// A new frequency starts counting from today; an amount or note change keeps the next date.
-  Future<FinanceRecurringRuleModel> updateRule(String id, {required double amount, String? note, required BudgetResetFrequency frequency}) async {
+  /// [amount] is positive; [reversed] keeps a rule that goes the other way from its group.
+  Future<FinanceRecurringRuleModel> updateRule(
+    String id, {
+    required double amount,
+    String? note,
+    required BudgetResetFrequency frequency,
+    bool reversed = false,
+  }) async {
     final r = await _api.post('finance', 'rule_update', {
       'id': id,
       'amount': amount,
       'note': note,
       'frequency': frequency.name,
       'timeZone': ?(await timeZone()),
+      if (reversed) 'direction': 'reverse',
     });
     return FinanceRecurringRuleModel.fromJson((r['rule'] as Map).cast<String, dynamic>());
   }

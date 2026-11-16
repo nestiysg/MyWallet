@@ -17,6 +17,7 @@ import '../widgets/finance_items_empty_state.dart';
 import '../widgets/finance_items_list_header.dart';
 import '../widgets/recurring_delete_dialog.dart';
 import '../widgets/upcoming_item_row.dart';
+import '../../shared_groups/widgets/shared_balance_card.dart';
 import '../../../shared/widgets/nestiy.dart';
 
 class FinanceItemsListPage extends GetView<FinanceItemsController> {
@@ -73,6 +74,20 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
     return true;
   }
 
+  // In a shared group: who paid (or the payment) and this user's share.
+  String? _sharedDetail(FinanceItemModel item) {
+    if (!(controller.group.value?.shared ?? false)) return null;
+    final money = NumberFormat('#,##0.00');
+    if (item.isSettlement) {
+      final to = item.splits.isEmpty ? null : item.splits.first.userId;
+      return '${controller.nameOf(item.paidBy)} paid ${controller.nameOf(to)}';
+    }
+    final income = controller.group.value?.type == FinanceGroupType.income;
+    final share = item.myShare ?? 0;
+    return '${income ? 'Received by' : 'Paid by'} ${controller.nameOf(item.paidBy)}'
+        '${share == 0 ? ' · not in your share' : ' · your share ${item.currency} ${money.format(share.abs())}'}';
+  }
+
   Widget _deletableRow(BuildContext context, FinanceItemModel item) {
     return Dismissible(
       key: Key(item.id),
@@ -87,6 +102,7 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
       child: FinanceItemRow(
         item: item,
         onTap: () => controller.onItemTap(item),
+        detail: _sharedDetail(item),
       ),
     );
   }
@@ -99,8 +115,18 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
         backgroundColor: AppTheme.backgroundColor,
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(kToolbarHeight),
-          child: Obx(
-            () => CustomAppBar(
+          child: Obx(() {
+            // A shared group: its people (the owner edits it from there).
+            if (controller.group.value?.shared ?? false) {
+              return CustomAppBar(
+                leadingIcon: Icons.arrow_back,
+                title: controller.group.value?.name ?? controller.groupName,
+                leadingOnTap: () => Get.back(),
+                actionIcon: Icons.group_rounded,
+                actionOnTap: controller.openMembers,
+              );
+            }
+            return CustomAppBar(
               leadingIcon: Icons.arrow_back,
               title: controller.group.value?.name ?? controller.groupName,
               leadingOnTap: () => Get.back(),
@@ -115,8 +141,8 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                       controller.group.value?.name ?? controller.groupName,
                 },
               ),
-            ),
-          ),
+            );
+          }),
         ),
         floatingActionButton: AddFab(
           onPressed: controller.onAddItemTap,
@@ -128,14 +154,35 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
               controller: controller.searchController,
               onSubmitted: (_) => controller.onSearchTap(),
             ),
-            const NestiyTip(
-              id: 'finance_items',
-              margin: EdgeInsets.fromLTRB(16, 0, 16, 8),
-              message:
-                  'Each day starts with its total. Tap a transaction to edit it, or swipe '
-                  'left to delete. The repeat icon at the top lists your recurring ones.',
+            // The tip, budget and a shared group's balances scroll on their
+            // own when they're taller than half the screen (many members).
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const NestiyTip(
+                      id: 'finance_items',
+                      margin: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      message:
+                          'Each day starts with its total. Tap a transaction to edit it, or swipe '
+                          'left to delete. The repeat icon at the top lists your recurring ones.',
+                    ),
+                    const FinanceBudgetBanner(),
+                    Obx(() {
+                      final details = controller.shared.value;
+                      if (details == null || !(controller.group.value?.shared ?? false)) return const SizedBox.shrink();
+                      return SharedBalanceCard(
+                        details: details,
+                        myId: controller.myId,
+                        onSettleUp: controller.openSettleUp,
+                        onMembers: controller.openMembers,
+                      );
+                    }),
+                  ],
+                ),
+              ),
             ),
-            const FinanceBudgetBanner(),
             const FinanceItemsListHeader(),
             Expanded(
               child: Obx(() {
@@ -259,7 +306,8 @@ List<Object> _withDayTotals(List<FinanceItemModel> items) {
       );
       rows.add(day);
     }
-    day.total += item.amount;
+    // payments between members aren't spending
+    if (!item.isSettlement) day.total += item.amount;
     rows.add(item);
   }
   return rows;

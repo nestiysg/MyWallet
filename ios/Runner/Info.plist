@@ -88,6 +88,20 @@
 				<string>com.googleusercontent.apps.599386397163-cr3gjp9bdgbc6cdirjn2rld93vcn43pp</string>
 			</array>
 		</dict>
+		<dict>
+			<!-- Invitations to shared groups: nestiy.com/wallet-join.html opens mywallet://shared/join?code=... -->
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>com.nestiy.mywallet</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mywallet</string>
+			</array>
+		</dict>
 	</array>
+	<!-- The app reads its own links (app_links), not Flutter's default router. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 </dict>
 </plist>

@@ -9,6 +9,7 @@ import 'shared/services/budget_alert_service.dart';
 import 'shared/services/holiday_service.dart';
 import 'shared/services/status_service.dart';
 import 'modules/bank_mail/services/bank_mail_service.dart';
+import 'modules/shared_groups/services/shared_groups_service.dart';
 
 Future<void> initDependencies() async {
   // Initialize Storage Service
@@ -47,4 +48,12 @@ Future<void> initDependencies() async {
     permanent: true,
   );
   if (auth.user.value != null) bankMail.check();
+
+  // Shared groups: invitation links, and what the other members added
+  // (a notification when the app opens).
+  final sharedGroups = await Get.putAsync<SharedGroupsService>(
+    () => SharedGroupsService().init(),
+    permanent: true,
+  );
+  if (auth.user.value != null) sharedGroups.checkActivity();
 }

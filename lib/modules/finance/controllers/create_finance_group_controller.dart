@@ -30,6 +30,12 @@ class CreateFinanceGroupController extends GetxController {
   final resetFrequency = BudgetResetFrequency.monthly.obs;
   final Rx<FinanceCategory?> selectedCategory = Rx<FinanceCategory?>(null);
 
+  /// Shared with other people, who add transactions and split them.
+  final shared = false.obs;
+
+  /// Only the owner changes a shared group; members see it as it is.
+  bool get canEdit => _editingGroup?.isOwner ?? true;
+
   bool get isEditMode => _editingGroup != null;
   String get pageTitle => isEditMode ? 'Edit Group' : 'Create Group';
   String get submitButtonLabel => isEditMode ? 'Save Changes' : 'Save Group';
@@ -51,6 +57,7 @@ class CreateFinanceGroupController extends GetxController {
       limitController.text = args.limitAmount.toStringAsFixed(2);
       resetFrequency.value = args.resetFrequency;
       selectedCategory.value = FinanceCategory.fromId(args.iconId);
+      shared.value = args.shared;
     } else {
       // New from the Expenses or Income tab: start as that type.
       if (args is FinanceGroupType) type.value = args;
@@ -160,6 +167,7 @@ class CreateFinanceGroupController extends GetxController {
         limitAmount: double.tryParse(limitController.text.trim()) ?? 0,
         resetFrequency: resetFrequency.value,
         iconId: selectedCategory.value?.id,
+        shared: existing == null || existing.shared != shared.value ? shared.value : null,
       );
 
       Get.back(result: true);

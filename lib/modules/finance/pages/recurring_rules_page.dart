@@ -9,6 +9,7 @@ import '../controllers/finance_controller.dart';
 import '../models/finance_group_model.dart';
 import '../widgets/edit_recurring_rule_sheet.dart';
 import '../../../shared/widgets/nestiy.dart';
+import '../../finance_items/models/money_direction.dart';
 
 String _money(double amount, String currency) =>
     '$currency ${NumberFormat('#,##0.00').format(amount)}';
@@ -145,10 +146,8 @@ class _RecurringRuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpense = rule.type == FinanceGroupType.expenses;
-    final amountColor = isExpense
-        ? AppTheme.accentColor
-        : AppTheme.incomeColor;
+    final moneyIn = isMoneyIn(rule.type, rule.amount);
+    final amountColor = moneyIn ? AppTheme.incomeColor : AppTheme.accentColor;
     final title = (rule.note ?? '').trim().isNotEmpty
         ? rule.note!.trim()
         : rule.groupName;
@@ -193,7 +192,7 @@ class _RecurringRuleRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      '${isExpense ? '-' : '+'} ${_money(rule.amount, rule.currency)}',
+                      '${moneyIn ? '+' : '-'} ${_money(rule.amount.abs(), rule.currency)}',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

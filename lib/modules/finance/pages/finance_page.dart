@@ -11,6 +11,7 @@ import '../widgets/finance_groups_section.dart';
 import '../widgets/finance_period_nav_strip.dart';
 import '../widgets/finance_period_selector.dart';
 import '../../../shared/widgets/nestiy.dart';
+import '../../shared_groups/widgets/join_group_sheet.dart';
 
 /// The Expenses or Income tab: the period, then that type's groups.
 class FinancePage extends GetView<FinanceController> {
@@ -66,7 +67,15 @@ class FinancePage extends GetView<FinanceController> {
                         ),
                       ),
                       _HeaderIconButton(
+                        key: const ValueKey('join-shared-group'),
+                        icon: Icons.group_add_outlined,
+                        tooltip: 'Join a shared group',
+                        onTap: () => JoinGroupSheet.show(),
+                      ),
+                      const SizedBox(width: 8),
+                      _HeaderIconButton(
                         icon: Icons.create_new_folder_outlined,
+                        tooltip: _isExpenses ? 'New group' : 'New income group',
                         onTap: () => Get.toNamed(
                           Routes.CREATE_FINANCE_GROUP,
                           arguments: type,
@@ -101,6 +110,7 @@ class FinancePage extends GetView<FinanceController> {
                 // Groups Section (shimmer / empty / list)
                 Obx(() {
                   final summaries = controller.summariesOf(type);
+                  final closedCount = controller.closedCountOf(type);
                   final showShimmer =
                       controller.isLoading.value &&
                       controller.groupSummaries.isEmpty;
@@ -109,15 +119,19 @@ class FinancePage extends GetView<FinanceController> {
                     return const FinanceGroupsSectionShimmer();
                   }
 
-                  if (summaries.isEmpty) {
+                  if (summaries.isEmpty && closedCount == 0) {
                     return _FinanceEmptyState(isExpenses: _isExpenses);
                   }
 
                   return FinanceGroupsSection(
                     summaries: summaries,
                     onDeleteGroup: controller.deleteGroup,
+                    onLeaveGroup: controller.leaveGroup,
                     onReorder: (from, to) =>
-                        controller.reorderGroupsOfType(type, from, to),
+                        controller.reorderVisible(summaries, from, to),
+                    closedCount: closedCount,
+                    showClosed: controller.showClosed.value,
+                    onToggleShowClosed: controller.toggleShowClosed,
                   );
                 }),
 
@@ -153,14 +167,15 @@ class _FinanceEmptyState extends StatelessWidget {
 }
 
 class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({required this.icon, required this.onTap});
+  const _HeaderIconButton({super.key, required this.icon, required this.onTap, this.tooltip});
 
   final IconData icon;
   final VoidCallback onTap;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final button = InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -175,5 +190,6 @@ class _HeaderIconButton extends StatelessWidget {
         ),
       ),
     );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
   }
 }

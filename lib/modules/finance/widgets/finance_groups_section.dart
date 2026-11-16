@@ -26,24 +26,40 @@ class FinanceGroupsSection extends StatelessWidget {
     super.key,
     required this.summaries,
     required this.onDeleteGroup,
+    this.onLeaveGroup,
     required this.onReorder,
+    this.closedCount = 0,
+    this.showClosed = false,
+    this.onToggleShowClosed,
   });
 
   final List<FinanceGroupSummary> summaries;
   final Future<void> Function(FinanceGroupModel group) onDeleteGroup;
+
+  /// Someone else's shared group: swiping leaves it instead of deleting.
+  final Future<bool> Function(FinanceGroupModel group)? onLeaveGroup;
   final void Function(int oldIndex, int newIndex) onReorder;
+
+  /// How many of this tab's groups are closed (the "Show closed" switch
+  /// appears when there are any), whether they're shown, and the switch.
+  final int closedCount;
+  final bool showClosed;
+  final VoidCallback? onToggleShowClosed;
 
   Future<bool> _confirmDeleteGroup(
     BuildContext context,
     FinanceGroupModel group,
   ) async {
+    if (group.shared && !group.isOwner) return _confirmLeaveGroup(context, group);
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: true,
       builder: (context) => AlertDialog(
         title: const Text('Delete Group'),
         content: Text(
-          'Are you sure you want to delete "${group.name}"? All transactions in this group will also be permanently deleted. This cannot be undone.',
+          group.shared
+              ? 'Are you sure you want to delete "${group.name}"? It will be deleted for everyone in it, with all its transactions. This cannot be undone.'
+              : 'Are you sure you want to delete "${group.name}"? All transactions in this group will also be permanently deleted. This cannot be undone.',
         ),
         actions: [
           TextButton(
@@ -66,6 +82,26 @@ class FinanceGroupsSection extends StatelessWidget {
     return false;
   }
 
+  Future<bool> _confirmLeaveGroup(BuildContext context, FinanceGroupModel group) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Leave Group'),
+        content: Text('Leave "${group.name}"? It will no longer be in your groups. Settle up before you leave.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Leave'),
+          ),
+        ],
+      ),
+    );
+    if (result != true || onLeaveGroup == null) return false;
+    return onLeaveGroup!(group);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -85,7 +121,13 @@ class FinanceGroupsSection extends StatelessWidget {
                   ),
                 ),
               ),
-              if (summaries.length > 1)
+              if (closedCount > 0)
+                _ShowClosedToggle(
+                  count: closedCount,
+                  shown: showClosed,
+                  onTap: onToggleShowClosed,
+                )
+              else if (summaries.length > 1)
                 Text(
                   'Hold & drag to reorder',
                   style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
@@ -188,12 +230,14 @@ class _GroupCard extends StatelessWidget {
               ? (projectedSpent / summary.scaledLimit).clamp(0, 1).toDouble()
               : 1.0)
         : summary.progress;
+    final closed = summary.group.closed;
     final subtitle = [
-      isIncome ? 'Income' : 'Expenses',
+      if (closed) 'Closed',
+      if (summary.group.shared) '${summary.group.members.length} people' else (isIncome ? 'Income' : 'Expenses'),
       if (summary.group.limitAmount > 0) _budgetLabel(summary.group),
     ].join(' · ');
 
-    return GestureDetector(
+    final card = GestureDetector(
       onTap: () => Get.toNamed(
         Routes.financeItems(summary.group.id, summary.group.name),
       ),
@@ -283,10 +327,20 @@ class _GroupCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
-                Icon(Icons.chevron_right, color: AppTheme.greyTint1, size: 20),
+                const SizedBox(width: 2),
+                _CloseButton(
+                  closed: closed,
+                  onTap: () => controller.setGroupClosed(summary.group, !closed),
+                ),
               ],
             ),
+            if (summary.group.shared && summary.myShare != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Your share ${_money(summary.myShare!, currency)}',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
+              ),
+            ],
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
@@ -304,6 +358,91 @@ class _GroupCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+    // A closed group is greyed out; its buttons still work.
+    return closed
+        ? ColorFiltered(
+            colorFilter: const ColorFilter.matrix(<double>[
+              0.2126, 0.7152, 0.0722, 0, 0,
+              0.2126, 0.7152, 0.0722, 0, 0,
+              0.2126, 0.7152, 0.0722, 0, 0,
+              0, 0, 0, 0.55, 0,
+            ]),
+            child: card,
+          )
+        : card;
+  }
+}
+
+/// Closes a group, or opens a closed one again.
+class _CloseButton extends StatelessWidget {
+  const _CloseButton({required this.closed, required this.onTap});
+
+  final bool closed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: closed ? 'Open group' : 'Close group',
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+      padding: EdgeInsets.zero,
+      onPressed: onTap,
+      icon: Icon(
+        closed ? Icons.lock_rounded : Icons.lock_open_rounded,
+        size: 20,
+        color: closed ? AppTheme.greyColor : AppTheme.greyTint1,
+      ),
+    );
+  }
+}
+
+/// "Closed (2)" switch above the groups: shows or hides closed groups.
+class _ShowClosedToggle extends StatelessWidget {
+  const _ShowClosedToggle({required this.count, required this.shown, this.onTap});
+
+  final int count;
+  final bool shown;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      toggled: shown,
+      child: InkWell(
+        key: const ValueKey('show-closed'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: shown ? AppTheme.primaryColor.withValues(alpha: 0.14) : AppTheme.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: shown ? AppTheme.primaryColor : AppTheme.dividerColor),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                shown ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+                size: 16,
+                color: shown ? AppTheme.primaryColor : AppTheme.greyColor,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${shown ? 'Hide' : 'Show'} closed ($count)',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: shown ? AppTheme.primaryColor : AppTheme.greyColor,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

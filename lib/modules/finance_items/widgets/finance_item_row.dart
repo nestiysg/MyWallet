@@ -5,6 +5,7 @@ import '../../../api/photo_api.dart';
 import '../../../theme/app_theme.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../models/finance_item_model.dart';
+import '../models/money_direction.dart';
 
 String _money(double amount, String currency) =>
     '$currency ${NumberFormat('#,##0.00').format(amount)}';
@@ -12,10 +13,13 @@ String _money(double amount, String currency) =>
 /// A single finance transaction row: icon, name/note, amount, date,
 /// recurring pill, and an Edit tap target.
 class FinanceItemRow extends StatelessWidget {
-  const FinanceItemRow({super.key, required this.item, required this.onTap});
+  const FinanceItemRow({super.key, required this.item, required this.onTap, this.detail});
 
   final FinanceItemModel item;
   final VoidCallback onTap;
+
+  /// A shared group's line under the date: who paid and this user's share.
+  final String? detail;
 
   static final _dateFormat = DateFormat('d MMM yyyy');
 
@@ -28,12 +32,14 @@ class FinanceItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpense = item.type == FinanceGroupType.expenses;
+    final moneyIn = isMoneyIn(item.type, item.amount);
     // Softer than the day's total above the row, which stands out instead.
-    final amountColor = (isExpense ? AppTheme.accentColor : AppTheme.incomeColor)
-        .withValues(alpha: 0.7);
-    final amountText =
-        '${isExpense ? '-' : '+'} ${_money(item.amount, item.currency)}';
+    final amountColor = item.isSettlement
+        ? AppTheme.greyColor
+        : (moneyIn ? AppTheme.incomeColor : AppTheme.accentColor).withValues(alpha: 0.7);
+    final amountText = item.isSettlement
+        ? _money(item.amount.abs(), item.currency)
+        : '${moneyIn ? '+' : '-'} ${_money(item.amount.abs(), item.currency)}';
     final title = (item.note ?? '').trim().isNotEmpty
         ? item.note!.trim()
         : (item.groupName.isNotEmpty ? item.groupName : 'Transaction');
@@ -74,6 +80,15 @@ class FinanceItemRow extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (detail != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    detail!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
+                  ),
+                ],
                 const SizedBox(height: 5),
                 Row(
                   children: [

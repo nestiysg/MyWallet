@@ -5,7 +5,7 @@
 
 Writes store/appstore/{iphone,iphone-large}/NN-name.png at the sizes App Store Connect asks for
 (iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868). The app is iPhone-only.
-Nestiy is the official 3D render (store/nestiy, 600 px copies of brand/nestiy/3d in the website repo).
+Nestiy is Green, the official 3D render (store/nestiy, 600 px copies of brand/green/png).
 """
 
 from pathlib import Path

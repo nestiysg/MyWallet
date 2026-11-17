@@ -1,7 +1,6 @@
 // Quick labels above a transaction's info: add your own, remove, saved
 // with the account (finance.php labels / labels_save, website v94).
 
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

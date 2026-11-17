@@ -82,8 +82,13 @@ not the official logo. The splash screen and in-app logo places still use the of
 **Whenever you create or change graphics** (icons, splash screens, illustrations, empty states,
 onboarding, store artwork), read the brand guide first and use Nestiy as described there.
 
-In the app, Nestiy is in `assets/nestiy/<pose>.webp`: 512 px copies of the official 3D renders
-(`brand/nestiy/3d/` in the website and Smart Office repos). Show it through
+**My Wallet uses Green (owner's choice, Nov 2026):** the glossy 3D white house robot with a green
+roof, black screen face and cyan eyes (`brand/green/`, guide `brand/green/README.md`; same pose names
+as Fairy). Fairy, the original character above, stays in the other products. The sign-in page shows
+only the logo (no character).
+
+In the app, Nestiy is in `assets/nestiy/<pose>.webp`: 512 px copies of the official Green renders
+(`brand/green/png/green-<pose>.png`); the App Store art uses 600 px copies in `store/nestiy/`. Show it through
 `lib/shared/widgets/nestiy.dart`: `NestiyImage`, `NestiyTip` (closable guidance) and
-`NestiyMessage` (empty, loading and error states). Add a pose by copying another official render;
+`NestiyMessage` (empty, loading and error states). Add a pose by copying another official Green render;
 don't redraw the character.

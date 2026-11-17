@@ -1,6 +1,6 @@
 """App Store featuring artwork, no text: store/featuring/header-5244x2950.png and
 search-results-3840x1646.png. Sky-to-mint gradient, glowing graph lines like the home graph, the
-wallet icon artwork, coins, and Nestiy (official 3D render, full size).
+wallet icon artwork, coins, and Nestiy (Green, official 3D render, full size).
 
     python3 store/feature_art.py
 """
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ART = ROOT / 'store' / 'nestiy' / 'nestiy-celebrate-full.png'  # brand/nestiy/3d in the website repo
+ART = ROOT / 'store' / 'nestiy' / 'nestiy-celebrate-full.png'  # Green, brand/green/png/green-celebrate.png
 ICON = ROOT / 'assets' / 'icon' / 'source' / 'app_icon_original.jpg'
 OUT = ROOT / 'store' / 'featuring'
 

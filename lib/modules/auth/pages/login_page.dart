@@ -44,15 +44,8 @@ class LoginPage extends GetView<LoginController> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // ── Logo, with Nestiy waving beside it ───
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SvgPicture.asset('assets/images/logo.svg', height: 64),
-                const SizedBox(width: 8),
-                const NestiyImage(NestiyPose.hello, size: 76, float: true),
-              ],
-            ),
+            // ── Logo ──────────────────────────────────
+            SvgPicture.asset('assets/images/logo.svg', height: 64),
             const SizedBox(height: 24),
 
             // ── Heading ───────────────────────────────

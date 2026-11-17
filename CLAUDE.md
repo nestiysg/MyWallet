@@ -26,6 +26,8 @@ small arm nubs, stubby legs and iridescent butterfly wings on both sides. The br
 official design (`brand/NESTIY_CHARACTER.md`, `brand/nestiy-turnaround.jpg`) live in the website
 repo.
 
+> **Green (November 2026):** Nestiy also has a character called **Green**, a glossy 3D white house robot with a green roof, a black screen face and glowing cyan eyes (`brand/green/`, see its README). Fairy and Green (and White, where added) all stay. Each product team chooses which one to use for future deployments; until this product's team decides, keep using the character it already shows. Never delete any character's files.
+
 **Never replace the official Nestiy logo** (the green house with the leaf, `assets/logo*.png` and
 `assets/images/logo.svg`) with the character. App icons, splash screens, sign-in screens, headers and
 other places for the logo keep it as it is; the character goes alongside it. My Wallet's launcher

@@ -20,6 +20,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 
 ## Character: Nestiy
 
+> **Two characters (November 2026):** Nestiy now has two characters: **Fairy**, the original described here, and **White**, a flat white house with a black screen face and glowing cyan eyes (`brand/white/`, see its README). Each product team chooses which one to use for future deployments; until this product's team decides, keep using the character it already shows. Keep both, and never delete Fairy's files.
+
 All Nestiy products share one character, **Nestiy**: a glowing, egg-shaped peach body wearing a
 matte salmon-coral house-roof hat with a blue chimney pipe, with dot eyes, a smile, rosy cheeks,
 small arm nubs, stubby legs and iridescent butterfly wings on both sides. The brand guide and the

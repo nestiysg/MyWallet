@@ -9,6 +9,7 @@ import 'shared/services/budget_alert_service.dart';
 import 'shared/services/holiday_service.dart';
 import 'shared/services/status_service.dart';
 import 'modules/bank_mail/services/bank_mail_service.dart';
+import 'modules/finance_items/services/quick_labels_service.dart';
 import 'modules/shared_groups/services/shared_groups_service.dart';
 
 Future<void> initDependencies() async {
@@ -34,6 +35,9 @@ Future<void> initDependencies() async {
 
   // Initialize Data Change Service
   Get.put<DataChangeService>(DataChangeService(), permanent: true);
+
+  // The quick labels above a transaction's info (the user's own, saved with the account).
+  Get.put<QuickLabelsService>(QuickLabelsService().init(), permanent: true);
 
   // Over-budget notifications (needs the API and the signed-in account)
   await Get.putAsync<BudgetAlertService>(

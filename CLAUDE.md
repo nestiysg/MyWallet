@@ -11,6 +11,11 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - Transactions have a direction (website v92): an expense is "− Spent" by default and can be
   "+ Cash in"; income is "+ Received" or "− Deducted". The reverse is sent as `direction: reverse`
   and stored as a negative amount (`money_direction.dart`).
+- Quick labels above a transaction's info (Dining, Groceries… / Salary…) are the user's own:
+  "Add" chip makes one (name + icon from `assets/finance_categories`), "Edit labels" removes,
+  reorders or resets them (QuickLabelsService, `quick_labels_sheet.dart`). Saved with the account
+  (finance.php `labels` / `labels_save`, website v94) and cached on the phone; with an older website
+  they stay on the phone and are sent once it has v94.
 - Groups can be closed (lock button on the card): shown grey, no budget alarms, hidden from new
   transactions; the "closed" chip above the groups shows/hides them (`finance_show_closed_groups`).
 - Shared groups (website v92, `lib/modules/shared_groups/`, finance.php `shared_*`): the owner

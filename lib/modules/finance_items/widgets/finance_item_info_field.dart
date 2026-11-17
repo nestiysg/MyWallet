@@ -4,42 +4,10 @@ import 'package:get/get.dart';
 
 import '../../../shared/widgets/custom_textfield.dart';
 import '../../../theme/app_theme.dart';
-import '../../finance/models/finance_group_model.dart';
 import '../controllers/add_finance_item_controller.dart';
+import '../services/quick_labels_service.dart';
 import 'finance_section_header.dart';
-
-/// A common transaction, one tap away: its words and icon
-/// (assets/finance_categories).
-class _QuickPick {
-  const _QuickPick(this.label, this.icon);
-
-  final String label;
-  final String icon;
-}
-
-const _expensePicks = [
-  _QuickPick('Dining', 'fastfood'),
-  _QuickPick('Drinks', 'coffee'),
-  _QuickPick('Groceries', 'groceries'),
-  _QuickPick('Shopping', 'shopping'),
-  _QuickPick('Baby', 'toys'),
-  _QuickPick('Supplies', 'laundry'),
-  _QuickPick('Transport', 'transport'),
-  _QuickPick('Fuel', 'fuel'),
-  _QuickPick('Bills', 'electricity'),
-  _QuickPick('Health', 'medical'),
-  _QuickPick('Fun', 'movie'),
-  _QuickPick('Gift', 'gift'),
-];
-
-const _incomePicks = [
-  _QuickPick('Salary', 'income'),
-  _QuickPick('Bonus', 'wallet'),
-  _QuickPick('Refund', 'creditcard'),
-  _QuickPick('Interest', 'investments'),
-  _QuickPick('Gift', 'gift'),
-  _QuickPick('Sale', 'shopping'),
-];
+import 'quick_labels_sheet.dart';
 
 /// Required free-text note field ("What was this for?"), with quick
 /// picks above it for the most common ones.
@@ -49,10 +17,14 @@ class FinanceItemInfoField extends GetView<AddFinanceItemController> {
   // Tapping a pick writes it in; tapping it again clears it. Anything
   // typed after a pick (e.g. "Dining · team lunch") is kept when
   // switching to another pick.
+  QuickLabelsService get _labels => Get.isRegistered<QuickLabelsService>()
+      ? Get.find<QuickLabelsService>()
+      : Get.put(QuickLabelsService().init(), permanent: true);
+
   void _pick(String label) {
     final text = controller.noteController.text;
     String? current;
-    for (final p in [..._expensePicks, ..._incomePicks]) {
+    for (final p in [..._labels.expenses, ..._labels.income]) {
       if (text == p.label || text.startsWith('${p.label} · ')) current = p.label;
     }
     final String next;
@@ -69,16 +41,49 @@ class FinanceItemInfoField extends GetView<AddFinanceItemController> {
     );
   }
 
+  // What's typed (when it isn't a label already), offered as the new label's name.
+  static String _suggestion(String text, List<QuickLabel> picks) {
+    final t = text.trim();
+    if (t.isEmpty || t.length > QuickLabelsService.maxLength) return '';
+    if (picks.any((p) => t == p.label || t.startsWith('${p.label} · '))) return '';
+    return t;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FinanceSectionHeader(icon: Icons.notes_rounded, label: 'Info'),
+        Row(
+          children: [
+            const Expanded(child: FinanceSectionHeader(icon: Icons.notes_rounded, label: 'Info')),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: InkWell(
+                key: const ValueKey('edit-labels'),
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => QuickLabelsSheet.edit(controller.type.value),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.tune_rounded, size: 16, color: AppTheme.primaryColor),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Edit labels',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.greenText),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
         Obx(() {
-          final picks = controller.type.value == FinanceGroupType.income
-              ? _incomePicks
-              : _expensePicks;
+          final type = controller.type.value;
+          final picks = _labels.of(type).toList();
           return ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller.noteController,
             builder: (context, value, _) => Wrap(
@@ -91,6 +96,12 @@ class FinanceItemInfoField extends GetView<AddFinanceItemController> {
                     selected: value.text == p.label || value.text.startsWith('${p.label} · '),
                     onTap: () => _pick(p.label),
                   ),
+                _AddLabelChip(
+                  onTap: () async {
+                    final added = await QuickLabelsSheet.add(type, suggestion: _suggestion(value.text, picks));
+                    if (added != null) _pick(added.label);
+                  },
+                ),
               ],
             ),
           );
@@ -116,7 +127,7 @@ class _QuickPickChip extends StatelessWidget {
     required this.onTap,
   });
 
-  final _QuickPick pick;
+  final QuickLabel pick;
   final bool selected;
   final VoidCallback onTap;
 
@@ -156,6 +167,43 @@ class _QuickPickChip extends StatelessWidget {
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color: selected ? AppTheme.greenText : AppTheme.textColor,
                   ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddLabelChip extends StatelessWidget {
+  const _AddLabelChip({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Add your own label',
+      child: Material(
+        color: AppTheme.backgroundColor,
+        shape: StadiumBorder(side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.6))),
+        child: InkWell(
+          key: const ValueKey('add-label'),
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add_rounded, size: 18, color: AppTheme.primaryColor),
+                const SizedBox(width: 4),
+                Text(
+                  'Add',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.greenText),
                 ),
               ],
             ),

@@ -55,6 +55,19 @@ jobs:
           flutter-version: 3.47.7
           cache: true
 
+      # Apple requires apps built with the iOS 27 SDK (Xcode 27) from April 2027. Use the newest
+      # released Xcode 27 on the runner when there is one (never a beta: App Store Connect refuses
+      # beta builds); otherwise the runner's default Xcode.
+      - name: Use the newest Xcode 27
+        run: |
+          xc=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -vi -e beta -e rc | sort -V | tail -1 || true)
+          if [ -n "$xc" ]; then
+            sudo xcode-select -s "$xc/Contents/Developer"
+            echo "Using $xc"
+          else
+            echo "::warning::No Xcode 27 on this runner yet; building with the default Xcode."
+          fi
+
       - name: Show tool versions
         run: |
           xcodebuild -version

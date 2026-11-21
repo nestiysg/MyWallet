@@ -31,6 +31,8 @@ repo.
 other places for the logo keep it as it is; the character goes alongside it. My Wallet's launcher
 icon is the official logo until the owner provides app-specific artwork.
 
+> **Eggi (November 2026):** Nestiy also has a character called **Eggi**, an egg-shaped white robot head with a black screen face and glowing cyan eyes (`brand/eggi/`, see its README). It is stored here for later: don't use it in this product until the owner asks for it, and keep showing the character the product already uses. Never delete any character's files.
+
 **Whenever you create or change graphics** (icons, splash screens, illustrations, empty states,
 onboarding, store artwork), read the brand guide first and use Nestiy as described there.
 

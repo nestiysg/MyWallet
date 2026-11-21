@@ -35,6 +35,8 @@ DEVICES = {
     # canvas, screen width, top padding, corner radius, headline size, subline size, Nestiy size, status bar scale
     "iphone": dict(size=(1206, 2622), screen_w=960, pad=100, radius=88, h1=86, h2=42, nestiy=250, status=3),
     "iphone-large": dict(size=(1320, 2868), screen_w=1050, pad=110, radius=96, h1=94, h2=46, nestiy=270, status=3),
+    # Google Play phone screenshots (2:1 at most): an Android status bar, no iPhone look.
+    "android": dict(size=(1080, 2160), screen_w=830, pad=80, radius=56, h1=76, h2=36, nestiy=210, status=2.7, android=True),
 }
 
 INK = (17, 46, 34)
@@ -59,6 +61,22 @@ def gradient(size, dark=False):
         a, b, u = (top, mid, t * 2) if t < 0.5 else (mid, bottom, (t - 0.5) * 2)
         px[0, y] = tuple(int(a[i] + (b[i] - a[i]) * u) for i in range(3))
     return col.resize((w, h))
+
+
+def android_status_bar(screen, scale, dark):
+    """An Android status bar: the time on the left, signal, wifi and battery on the right."""
+    d = ImageDraw.Draw(screen)
+    col = (255, 255, 255) if dark else (20, 20, 20)
+    s = scale
+    w = screen.width
+    y = 7 * s
+    d.text((16 * s, y), "9:41", font=font("SemiBold", 14 * s), fill=col)
+    bx = w - 22 * s
+    d.rounded_rectangle((bx, y + 2 * s, bx + 8 * s, y + 15 * s), radius=1.5 * s, fill=col)  # battery
+    wx = bx - 22 * s
+    d.pieslice((wx - 9 * s, y + 3 * s, wx + 9 * s, y + 21 * s), 225, 315, fill=col)  # wifi
+    sx = bx - 44 * s
+    d.polygon([(sx, y + 15 * s), (sx + 13 * s, y + 15 * s), (sx + 13 * s, y + 2 * s)], fill=col)  # signal
 
 
 def status_bar(screen, scale, dark):
@@ -120,7 +138,7 @@ def frame(device, name):
 
     # the app screen, with a status bar, scaled down with rounded corners and a soft shadow
     screen = Image.open(RAW / device / f"{name}.png").convert("RGB")
-    status_bar(screen, cfg["status"], dark=dark)
+    (android_status_bar if cfg.get("android") else status_bar)(screen, cfg["status"], dark=dark)
     sw = cfg["screen_w"]
     sh = round(screen.height * sw / screen.width)
     screen = rounded(screen.resize((sw, sh), Image.LANCZOS), cfg["radius"])

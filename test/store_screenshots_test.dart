@@ -42,6 +42,7 @@ const _out = String.fromEnvironment('STORE_SHOTS');
 const _devices = [
   ('iphone', Size(402, 874), 3.0, EdgeInsets.only(top: 62, bottom: 34)), // 6.3" → 1206 × 2622
   ('iphone-large', Size(440, 956), 3.0, EdgeInsets.only(top: 62, bottom: 34)), // 6.9" → 1320 × 2868
+  ('android', Size(400, 800), 2.7, EdgeInsets.only(top: 28, bottom: 16)), // Google Play phone → 1080 × 2160
 ];
 
 /* ---------------- a fake nestiy.com with sample data ---------------- */

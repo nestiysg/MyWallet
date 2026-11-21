@@ -81,6 +81,13 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   project, as Smart Office) with the website's client ID from auth.php `config` as server client;
   set in `lib/app/config.dart` and `GIDClientID` + URL scheme in Info.plist. Android stays hidden
   until `GOOGLE_ANDROID_READY`.
+- Google Play (Nov 2026, `store/PLAY_STORE_GUIDE.md`): `.github/workflows/android-play.yml`
+  ("Android Play", run from Actions or a play-* tag, only with the owner's approval each time) builds
+  the AAB signed with the upload key (secrets PLAY_UPLOAD_KEYSTORE_BASE64, PLAY_KEYSTORE_PASSWORD,
+  PLAY_KEY_ALIAS, PLAY_KEY_PASSWORD; `android/key.properties` written at build time, never committed)
+  and uploads it to the Internal testing track with PLAY_SERVICE_ACCOUNT_JSON (without it the AAB is
+  only an artifact; the first upload is by hand). versionCode = 1000 + run number. Play images:
+  `store/appstore/android/` (1080 × 2160, Android status bar), `store/play/` (icon, feature graphic).
 - Uploads to TestFlight only with the owner's approval each time (the workflow runs from the Actions
   tab or a testflight-* tag, never on push). Secrets: same Apple certificate and App Store Connect
   key as My Grocery, plus an App Store profile for `com.nestiy.mywallet`.

@@ -2,7 +2,7 @@
 
 Everything to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
 order. Bundle ID `com.nestiy.mywallet`, **iPhone only**. Version 1.0.0 is approved and live; the
-update is **version 1.0.1**, TestFlight build **21** (or 20; the same app). It needs nestiy.com
+update is **version 1.0.1**, TestFlight build **22**. It needs nestiy.com
 **website v102** live first (it holds the settings, share links, your share and Owe/Owed).
 
 ## Version 1.0.1 (the update): what to change in App Store Connect
@@ -24,7 +24,7 @@ update is **version 1.0.1**, TestFlight build **21** (or 20; the same app). It n
    upload the new Header and Search Results images (Step 5a+).
 4. **App Privacy**: update it as in Step 3 (new: Emails or Text Messages, Other Data), then
    **Publish** it before submitting.
-5. Build: choose build **21**. Review notes: paste the new text in Step 5h.
+5. Build: choose build **22**. Review notes: paste the new text in Step 5h.
 6. Make sure nestiy.com runs website **v102** before you press Submit.
 7. The demo account (Step 0) should have a shared transaction and a shared group, so the reviewer
    sees Owe/Owed and "Your share" with data (add them once v102 is live).
@@ -260,7 +260,7 @@ budget,expense,spending,money,tracker,finance,cashflow,income,bills,savings,plan
 
 ### 5f. Build
 
-Build → **+** → choose build **21** (version 1.0.1). It won't ask about encryption:
+Build → **+** → choose build **22** (version 1.0.1). It won't ask about encryption:
 `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into iOS).
 
 There is no "In-App Purchases and Subscriptions" section to fill in. If App Store Connect shows

@@ -46,8 +46,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   request per day or month) plus the recurring transactions still to come. Income and expenses are
   running totals; cashflow is the period's whole income (upcoming too) less what's spent so far,
   so it only goes below zero when the period spends more than it earns.
-- Every chart uses `lib/shared/widgets/chart_style.dart` (owner's reference, Nov 2026): a dark navy
-  grid panel, smooth monotone curves with a colour gradient along them and a glow, gradient fills,
+- Every chart uses `lib/shared/widgets/chart_style.dart` (owner's reference, Nov 2026): a grid panel
+  (white in the light theme, dark navy in the dark theme), smooth monotone curves with a colour gradient along them and a glow, gradient fills,
   glowing ring markers; income sky blue → green, expenses orange → pink, cashflow violet → magenta
   (`AppTheme.chart*` are the end colours, for dots and swatches). Use it for any new graph.
 - Bank email alerts (Settings → Bank email alerts, `lib/modules/bank_mail/`): the app logs in to

@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../theme/app_theme.dart';
+
 /// One line's colours: its stroke runs from [start] (left) to [end] (right).
 class ChartSeries {
   const ChartSeries(this.start, this.end);
@@ -12,10 +14,10 @@ class ChartSeries {
 }
 
 /// My Wallet's chart look, for every graph in the app (owner's reference,
-/// Nov 2026): a dark navy panel with a fine grid, smooth curves with a
-/// colour gradient along them and a soft glow, gradient fills fading down
-/// under them, and glowing ring markers. Light and dark themes both show
-/// the panel dark, like the reference.
+/// Nov 2026): a panel with a fine grid (white in the light theme, dark navy
+/// in the dark theme), smooth curves with a colour gradient along them and
+/// a soft glow, gradient fills fading down under them, and glowing ring
+/// markers.
 class ChartStyle {
   ChartStyle._(this.size, this.plot);
 
@@ -23,10 +25,11 @@ class ChartStyle {
   static const expenses = ChartSeries(Color(0xFFFFB547), Color(0xFFFF4D8D)); // orange → pink
   static const cashflow = ChartSeries(Color(0xFF7C4DFF), Color(0xFFE040FB)); // violet → magenta
 
-  static const _panelTop = Color(0xFF30344A);
-  static const _panelBottom = Color(0xFF1E2130);
-  static const _grid = Color(0x1FFFFFFF);
-  static const _label = Color(0xFF9AA3B8);
+  static bool get _dark => AppTheme.isDark;
+  static Color get _panelTop => _dark ? const Color(0xFF30344A) : Colors.white;
+  static Color get _panelBottom => _dark ? const Color(0xFF1E2130) : Colors.white;
+  static Color get _grid => _dark ? const Color(0x1FFFFFFF) : const Color(0x14212B45);
+  static Color get _label => _dark ? const Color(0xFF9AA3B8) : const Color(0xFF7A8499);
   static const radius = 16.0;
   static const _pad = EdgeInsets.fromLTRB(12, 14, 12, 24);
 
@@ -40,7 +43,7 @@ class ChartStyle {
     Rect.fromLTRB(_pad.left, _pad.top, size.width - _pad.right, size.height - _pad.bottom),
   );
 
-  static const _labelStyle = TextStyle(fontFamily: 'Manrope', color: _label, fontSize: 10.5, fontWeight: FontWeight.w600);
+  static TextStyle get _labelStyle => TextStyle(fontFamily: 'Manrope', color: _label, fontSize: 10.5, fontWeight: FontWeight.w600);
 
   void paintPanel(Canvas canvas) {
     final r = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(radius));
@@ -48,6 +51,15 @@ class ChartStyle {
       r,
       Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(0, size.height), [_panelTop, _panelBottom]),
     );
+    if (!_dark) {
+      canvas.drawRRect(
+        r.deflate(0.5),
+        Paint()
+          ..color = const Color(0x1A212B45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+    }
     canvas.clipRRect(r);
   }
 
@@ -95,7 +107,7 @@ class ChartStyle {
           ..shader = ui.Gradient.linear(
             Offset(0, top),
             Offset(0, plot.bottom),
-            [colors.end.withValues(alpha: 0.38), colors.start.withValues(alpha: 0.02)],
+            [colors.end.withValues(alpha: _dark ? 0.38 : 0.22), colors.start.withValues(alpha: 0.02)],
           ),
       );
     }
@@ -108,7 +120,7 @@ class ChartStyle {
           ..strokeWidth = width + 5
           ..strokeCap = StrokeCap.round
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
-          ..color = Colors.white.withValues(alpha: 0.5),
+          ..color = Colors.white.withValues(alpha: _dark ? 0.5 : 0.35),
       );
       canvas.drawPath(
         solid,
@@ -150,7 +162,7 @@ class ChartStyle {
       at,
       r,
       Paint()
-        ..color = Colors.white
+        ..color = _dark ? Colors.white : color
         ..style = PaintingStyle.stroke
         ..strokeWidth = small ? 2 : 2.5,
     );
@@ -162,7 +174,7 @@ class ChartStyle {
     Offset(x, plot.top),
     Offset(x, plot.bottom),
     Paint()
-      ..color = Colors.white.withValues(alpha: 0.35)
+      ..color = (_dark ? Colors.white : const Color(0xFF212B45)).withValues(alpha: 0.3)
       ..strokeWidth = 1,
   );
 

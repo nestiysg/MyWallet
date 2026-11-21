@@ -4,6 +4,7 @@ import 'modules/auth/services/auth_service.dart';
 import 'shared/services/storage_service.dart';
 import 'shared/services/theme_service.dart';
 import 'shared/services/tips_service.dart';
+import 'shared/services/cloud_settings_service.dart';
 import 'shared/services/data_change_service.dart';
 import 'shared/services/budget_alert_service.dart';
 import 'shared/services/holiday_service.dart';
@@ -36,6 +37,10 @@ Future<void> initDependencies() async {
   // Initialize Data Change Service
   Get.put<DataChangeService>(DataChangeService(), permanent: true);
 
+  // Settings kept with the account on nestiy.com, so every phone has them
+  // (before BankMailService: it keeps the inbox's password there too).
+  final cloud = Get.put<CloudSettingsService>(CloudSettingsService().init(), permanent: true);
+
   // The quick labels above a transaction's info (the user's own, saved with the account).
   Get.put<QuickLabelsService>(QuickLabelsService().init(), permanent: true);
 
@@ -51,7 +56,10 @@ Future<void> initDependencies() async {
     () => BankMailService().init(),
     permanent: true,
   );
-  if (auth.user.value != null) bankMail.check();
+  if (auth.user.value != null) {
+    // The account's settings first (a new phone gets its bank email alerts), then the inbox.
+    cloud.sync().whenComplete(bankMail.check);
+  }
 
   // Shared groups: invitation links, and what the other members added
   // (a notification when the app opens).

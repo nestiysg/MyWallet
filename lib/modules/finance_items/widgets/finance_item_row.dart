@@ -13,13 +13,16 @@ String _money(double amount, String currency) =>
 /// A single finance transaction row: icon, name/note, amount, date,
 /// recurring pill, and an Edit tap target.
 class FinanceItemRow extends StatelessWidget {
-  const FinanceItemRow({super.key, required this.item, required this.onTap, this.detail});
+  const FinanceItemRow({super.key, required this.item, required this.onTap, this.detail, this.onShare});
 
   final FinanceItemModel item;
   final VoidCallback onTap;
 
   /// A shared group's line under the date: who paid and this user's share.
   final String? detail;
+
+  /// Share this transaction with others (outside shared groups).
+  final VoidCallback? onShare;
 
   static final _dateFormat = DateFormat('d MMM yyyy');
 
@@ -134,6 +137,25 @@ class FinanceItemRow extends StatelessWidget {
                       ),
                     ],
                     const Spacer(),
+                    if (onShare != null) ...[
+                      GestureDetector(
+                        key: ValueKey('share-item-${item.id}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onShare,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.ios_share_rounded, size: 12, color: AppTheme.greenText),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Share',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.greenText),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                    ],
                     GestureDetector(
                       onTap: onTap,
                       child: Row(

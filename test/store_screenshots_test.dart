@@ -317,6 +317,27 @@ void main() {
         await start(tester, dark: true);
         await shot(tester, '08-dark');
       });
+
+      testWidgets('09 share', (tester) async {
+        await start(tester);
+        Get.find<NavController>().changePage(NavController.expensesTab);
+        await settle(tester);
+        Get.toNamed(Routes.ADD_FINANCE_ITEM, arguments: {'type': FinanceGroupType.expenses});
+        await settle(tester);
+        final c = Get.find<AddFinanceItemController>();
+        c.amountController.text = '96.00';
+        c.noteController.text = 'Dining · birthday dinner';
+        c.onGroupChanged(c.groups.firstWhere((g) => g.id == 'dining'));
+        c.share.toggle(true);
+        c.share.people.first.name.text = 'Ben';
+        c.share.addPerson('Cat');
+        await settle(tester);
+        // Down to the Share section.
+        await tester.ensureVisible(find.byKey(const ValueKey('share-add')));
+        await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -260));
+        await settle(tester);
+        await shot(tester, '09-share');
+      });
     });
   }
 }

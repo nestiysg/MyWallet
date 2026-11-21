@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../../shared/services/budget_alert_service.dart';
 import '../../auth/services/auth_service.dart';
+import '../../../shared/services/cloud_settings_service.dart';
 import '../../../shared/services/storage_service.dart';
 import '../models/auto_transaction.dart';
 import '../models/bank_alert_parser.dart';
@@ -49,7 +51,40 @@ class BankMailService extends GetxService with WidgetsBindingObserver {
 
   StorageService get _storage => Get.find<StorageService>();
 
+  CloudSettingsService? get _cloud => Get.isRegistered<CloudSettingsService>() ? Get.find<CloudSettingsService>() : null;
+
   Future<BankMailService> init() async {
+    // The inbox's app password is kept with the account too (encrypted on
+    // nestiy.com), so another phone signed in to it can check the inbox.
+    _cloud?.register(
+      _passwordKey,
+      CloudAdapter(
+        secret: true,
+        read: () async => await _secure.read(key: _passwordKey),
+        write: (v) async {
+          if (v is String && v.isNotEmpty) {
+            await _secure.write(key: _passwordKey, value: v);
+          } else {
+            await _secure.delete(key: _passwordKey);
+          }
+        },
+      ),
+    );
+    await _load();
+    WidgetsBinding.instance.addObserver(this);
+    // Signing out forgets the inbox and the folder, so the next person
+    // on this phone starts clean (the account keeps them on nestiy.com).
+    Get.find<AuthService>().beforeSignOut(clearAll);
+    return this;
+  }
+
+  /// Settings from another phone arrived (CloudSettingsService): read them again.
+  Future<void> reload() async {
+    await _load();
+    if (enabled.value) check();
+  }
+
+  Future<void> _load() async {
     enabled.value = _storage.getBool(_enabledKey) ?? false;
     email.value = _storage.getString(_emailKey) ?? '';
     host.value = _storage.getString(_hostKey) ?? '';
@@ -67,11 +102,6 @@ class BankMailService extends GetxService with WidgetsBindingObserver {
     } catch (_) {
       // A damaged list starts empty.
     }
-    WidgetsBinding.instance.addObserver(this);
-    // Signing out forgets the inbox and the folder, so the next person
-    // on this phone starts clean.
-    Get.find<AuthService>().beforeSignOut(clearAll);
-    return this;
   }
 
   /// Forgets everything: settings, password, found transactions.
@@ -135,6 +165,7 @@ class BankMailService extends GetxService with WidgetsBindingObserver {
     if (password.isNotEmpty) {
       await _secure.write(key: _passwordKey, value: password);
       hasPassword.value = true;
+      _cloud?.changed(_passwordKey);
     }
     // Another mailbox: start again from the last week.
     if (changedAccount) {
@@ -147,6 +178,7 @@ class BankMailService extends GetxService with WidgetsBindingObserver {
   Future<void> disconnect() async {
     await _secure.delete(key: _passwordKey);
     hasPassword.value = false;
+    _cloud?.changed(_passwordKey);
     enabled.value = false;
     await _storage.setBool(_enabledKey, false);
     await _storage.remove(_lastUidKey);

@@ -341,8 +341,13 @@ class FinanceItemsController extends GetxController {
     });
   }
 
-  void onItemTap(FinanceItemModel item) {
-    Get.toNamed(Routes.ADD_FINANCE_ITEM, arguments: item)?.then((result) {
+  void onItemTap(FinanceItemModel item) => _openItem(item);
+
+  /// Opens the transaction with sharing on: who, how it's split, then send the link.
+  void onItemShare(FinanceItemModel item) => _openItem(item, share: true);
+
+  void _openItem(FinanceItemModel item, {bool share = false}) {
+    Get.toNamed(Routes.ADD_FINANCE_ITEM, arguments: share ? {'item': item, 'share': true} : item)?.then((result) {
       if (result == true) {
         fetchItems(refresh: true);
         fetchGroupSummary();

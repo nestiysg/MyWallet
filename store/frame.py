@@ -5,7 +5,7 @@
 
 Writes store/appstore/{iphone,iphone-large}/NN-name.png at the sizes App Store Connect asks for
 (iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868). The app is iPhone-only.
-Nestiy is Green, the official 3D render (store/nestiy, 600 px copies of brand/green/png).
+Nestiy is Eggi, the official image (store/nestiy, 600 px copies of brand/eggi/png).
 """
 
 from pathlib import Path
@@ -28,6 +28,7 @@ SHOTS = {
     "06-income": ("Track every\nincome", "Salary, side jobs and targets", "celebrate"),
     "07-yearly": ("Week, month,\nyear or all", "Look back, or ahead to what's coming", "thinking"),
     "08-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
+    "09-share": ("Split a bill,\nsend a link", "Equally, by % or exact amounts, receipt included", "celebrate"),
 }
 
 DEVICES = {

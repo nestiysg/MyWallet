@@ -103,6 +103,8 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
         item: item,
         onTap: () => controller.onItemTap(item),
         detail: _sharedDetail(item),
+        // Outside shared groups, any transaction can be shared by link.
+        onShare: (controller.group.value?.shared ?? false) || item.isSettlement ? null : () => controller.onItemShare(item),
       ),
     );
   }

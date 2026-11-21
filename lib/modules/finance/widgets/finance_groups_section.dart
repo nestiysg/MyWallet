@@ -185,6 +185,9 @@ class FinanceGroupsSection extends StatelessWidget {
   }
 }
 
+const _tileHeight = 96.0;
+const _tilePadding = 12.0;
+
 class _GroupCard extends StatelessWidget {
   const _GroupCard({required this.summary});
 
@@ -231,19 +234,24 @@ class _GroupCard extends StatelessWidget {
               : 1.0)
         : summary.progress;
     final closed = summary.group.closed;
-    final subtitle = [
-      if (closed) 'Closed',
-      if (summary.group.shared) '${summary.group.members.length} people' else (isIncome ? 'Income' : 'Expenses'),
-      if (summary.group.limitAmount > 0) _budgetLabel(summary.group),
-    ].join(' · ');
+    final barColor = over
+        ? AppTheme.accentColor
+        : warning
+        ? AppTheme.warningAccentStrong
+        : AppTheme.primaryColor;
 
+    // Every tile is the same height: the group's picture fills it top to
+    // bottom (with the same space above and below), and the name stays on
+    // one line.
     final card = GestureDetector(
       onTap: () => Get.toNamed(
         Routes.financeItems(summary.group.id, summary.group.name),
       ),
       child: Container(
+        key: ValueKey('group-tile-${summary.group.id}'),
+        height: _tileHeight,
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(_tilePadding),
         decoration: BoxDecoration(
           color: AppTheme.white,
           borderRadius: BorderRadius.circular(16),
@@ -255,106 +263,109 @@ class _GroupCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.all(9),
-                  child: category != null
-                      ? SvgPicture.asset(category.assetPath)
-                      : Icon(
+            AspectRatio(
+              aspectRatio: 1,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                padding: const EdgeInsets.all(10),
+                child: category != null
+                    ? SvgPicture.asset(category.assetPath, fit: BoxFit.contain)
+                    : FittedBox(
+                        child: Icon(
                           Icons.account_balance_wallet_outlined,
                           color: AppTheme.primaryColor,
-                          size: 20,
-                        ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        summary.group.name,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.textColor,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.greyColor,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      if (summary.group.shared) ...[
+                        Icon(Icons.group_rounded, size: 16, color: AppTheme.primaryColor),
+                        const SizedBox(width: 4),
+                      ],
+                      Expanded(
+                        child: Text(
+                          summary.group.name,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textColor,
+                          ),
                         ),
+                      ),
+                      if (warning) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: AppTheme.warningAccentStrong,
+                          size: 18,
+                        ),
+                      ],
+                      _CloseButton(
+                        closed: closed,
+                        onTap: () => controller.setGroupClosed(summary.group, !closed),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                if (warning) ...[
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: AppTheme.warningAccentStrong,
-                    size: 20,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: badgeBg,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badgeLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: badgeColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (summary.group.shared && summary.myShare != null) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Your share ${_money(summary.myShare!, currency)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                ],
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
+                  ClipRRect(
                     borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    badgeLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: badgeColor,
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 6,
+                      backgroundColor: AppTheme.backgroundColor,
+                      valueColor: AlwaysStoppedAnimation(barColor),
                     ),
                   ),
-                ),
-                const SizedBox(width: 2),
-                _CloseButton(
-                  closed: closed,
-                  onTap: () => controller.setGroupClosed(summary.group, !closed),
-                ),
-              ],
-            ),
-            if (summary.group.shared && summary.myShare != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Your share ${_money(summary.myShare!, currency)}',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
-              ),
-            ],
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                backgroundColor: AppTheme.backgroundColor,
-                valueColor: AlwaysStoppedAnimation(
-                  over
-                      ? AppTheme.accentColor
-                      : warning
-                      ? AppTheme.warningAccentStrong
-                      : AppTheme.primaryColor,
-                ),
+                ],
               ),
             ),
           ],
@@ -388,7 +399,7 @@ class _CloseButton extends StatelessWidget {
     return IconButton(
       tooltip: closed ? 'Open group' : 'Close group',
       visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 28),
       padding: EdgeInsets.zero,
       onPressed: onTap,
       icon: Icon(
@@ -447,18 +458,6 @@ class _ShowClosedToggle extends StatelessWidget {
       ),
     );
   }
-}
-
-// e.g. "Monthly budget", "Budget never resets" ("target" for income).
-String _budgetLabel(FinanceGroupModel group) {
-  final word = group.type == FinanceGroupType.income ? 'target' : 'budget';
-  return switch (group.resetFrequency) {
-    BudgetResetFrequency.daily => 'Daily $word',
-    BudgetResetFrequency.weekly => 'Weekly $word',
-    BudgetResetFrequency.monthly => 'Monthly $word',
-    BudgetResetFrequency.yearly => 'Yearly $word',
-    BudgetResetFrequency.none => '${word[0].toUpperCase()}${word.substring(1)} never resets',
-  };
 }
 
 /// Loading placeholder for [FinanceGroupsSection].

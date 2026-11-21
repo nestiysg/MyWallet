@@ -10,6 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import '../../../api/photo_api.dart';
 import '../../../api/api_client.dart';
 import '../../../api/finance_api.dart';
+import '../../../api/item_share_api.dart';
+import '../../expense_share/expense_share_form.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/widgets/nestiy_date_picker.dart';
@@ -43,7 +45,12 @@ class AddFinanceItemController extends GetxController {
 
   /// Opened from Automatic Transactions (a bank email).
   bool fromBankEmail = false;
-  String get submitButtonLabel => isEditMode ? 'Update Item' : 'Save Item';
+  String get submitButtonLabel => sharing ? (isEditMode ? 'Update & share' : 'Save & share') : (isEditMode ? 'Update Item' : 'Save Item');
+
+  /// Sharing this transaction by link (outside shared groups), with its own split.
+  final share = ExpenseShareForm();
+  bool get sharing => share.on.value && !isShared;
+  bool _openShare = false;
 
   // ── Image upload tuning (matches My Grocery's item photos) ────────────
   static const int _maxImageBytes = 5 * 1024 * 1024; // 5 MB
@@ -237,7 +244,12 @@ class AddFinanceItemController extends GetxController {
   void onInit() {
     super.onInit();
 
-    final args = Get.arguments;
+    var args = Get.arguments;
+    // From a transaction's Share button: open the item with sharing on.
+    if (args is Map && args['item'] is FinanceItemModel) {
+      _openShare = args['share'] == true;
+      args = args['item'];
+    }
     if (args is FinanceItemModel) {
       _editingItem = args;
       itemCode = args.itemCode;
@@ -280,6 +292,20 @@ class AddFinanceItemController extends GetxController {
     super.onReady();
     amountController.addListener(() => amountValue.value = double.tryParse(amountController.text.trim()) ?? 0);
     amountValue.value = double.tryParse(amountController.text.trim()) ?? 0;
+    if (_openShare) share.toggle(true);
+    _loadShare();
+  }
+
+  /// The link an edited transaction already has (website v99; nothing before).
+  Future<void> _loadShare() async {
+    final item = _editingItem;
+    if (item == null || !Get.isRegistered<ApiClient>()) return;
+    try {
+      final existing = await ItemShareApi().get(item.id);
+      if (existing != null && !isClosed) share.prefill(existing);
+    } catch (_) {
+      // Not shared, or an older website.
+    }
   }
 
   @override
@@ -289,6 +315,7 @@ class AddFinanceItemController extends GetxController {
     }
     amountController.dispose();
     noteController.dispose();
+    share.dispose();
     super.onClose();
   }
 
@@ -509,6 +536,15 @@ class AddFinanceItemController extends GetxController {
       final note = noteController.text.trim();
       final amount = double.tryParse(amountController.text.trim()) ?? 0;
 
+      final shareNow = sharing;
+      if (shareNow) {
+        final (_, problem) = share.payload(amount);
+        if (problem != null) {
+          customSnackBar(text: problem, type: SnackBarType.error);
+          return;
+        }
+      }
+
       final newPhotoId = await _uploadPendingImage();
       final photoId =
           newPhotoId ?? (_markedRemoteBillForDeletion ? '' : null);
@@ -523,7 +559,7 @@ class AddFinanceItemController extends GetxController {
         }
         split = payload;
       }
-      await _api.saveItem(
+      final saved = await _api.saveItem(
         id: existing?.id,
         itemCode: existing?.itemCode ?? itemCode,
         groupId: group.id,
@@ -538,6 +574,18 @@ class AddFinanceItemController extends GetxController {
         paidBy: group.shared ? paidBy.value : null,
         split: split,
       );
+
+      // Then the link, sent with the phone's share sheet (receipt attached).
+      if (shareNow) {
+        await share.shareSaved(
+          itemId: saved.id,
+          amount: amount,
+          localReceipt: pendingLocalImage.value,
+          receiptUrl: saved.billUrl,
+        );
+      } else if (!group.shared && share.existing != null) {
+        await share.stop(saved.id);
+      }
 
       Get.back(result: true);
       customSnackBar(

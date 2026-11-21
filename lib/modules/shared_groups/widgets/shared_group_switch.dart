@@ -39,9 +39,9 @@ class SharedGroupSwitch extends GetView<CreateFinanceGroupController> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Invite people to add what they paid and split it equally, by percentage or by '
-                    'amount. Everyone sees who owes whom. Recurring transactions and bill photos '
-                    'aren’t available in shared groups.',
+                    'Add members to this group. Each expense added to it chooses how it’s split '
+                    '(equally, by percentage or exact amounts), and everyone sees who owes whom. '
+                    'Recurring transactions and bill photos aren’t available in shared groups.',
                     style: TextStyle(fontSize: 12.5, color: AppTheme.greyColor, height: 1.4),
                   ),
                 ],

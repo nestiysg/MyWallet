@@ -4,6 +4,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 class StorageService extends GetxService {
   late SharedPreferences _sharedPreferences;
 
+  /// Told about every change (CloudSettingsService keeps some settings with the account).
+  static void Function(String key)? onChanged;
+
+  Future<bool> _done(String key, Future<bool> f) async {
+    final ok = await f;
+    onChanged?.call(key);
+    return ok;
+  }
+
   Future<StorageService> init() async {
     _sharedPreferences = await SharedPreferences.getInstance();
     return this;
@@ -11,7 +20,7 @@ class StorageService extends GetxService {
 
   // String methods
   Future<bool> setString(String key, String value) async {
-    return await _sharedPreferences.setString(key, value);
+    return _done(key, _sharedPreferences.setString(key, value));
   }
 
   String? getString(String key) {
@@ -20,7 +29,7 @@ class StorageService extends GetxService {
 
   // int methods
   Future<bool> setInt(String key, int value) async {
-    return await _sharedPreferences.setInt(key, value);
+    return _done(key, _sharedPreferences.setInt(key, value));
   }
 
   int? getInt(String key) {
@@ -29,7 +38,7 @@ class StorageService extends GetxService {
 
   // bool methods
   Future<bool> setBool(String key, bool value) async {
-    return await _sharedPreferences.setBool(key, value);
+    return _done(key, _sharedPreferences.setBool(key, value));
   }
 
   bool? getBool(String key) {
@@ -38,7 +47,7 @@ class StorageService extends GetxService {
 
   // double methods
   Future<bool> setDouble(String key, double value) async {
-    return await _sharedPreferences.setDouble(key, value);
+    return _done(key, _sharedPreferences.setDouble(key, value));
   }
 
   double? getDouble(String key) {
@@ -47,7 +56,7 @@ class StorageService extends GetxService {
 
   // List methods
   Future<bool> setStringList(String key, List<String> value) async {
-    return await _sharedPreferences.setStringList(key, value);
+    return _done(key, _sharedPreferences.setStringList(key, value));
   }
 
   List<String>? getStringList(String key) {
@@ -56,7 +65,7 @@ class StorageService extends GetxService {
 
   // Remove and clear
   Future<bool> remove(String key) async {
-    return await _sharedPreferences.remove(key);
+    return _done(key, _sharedPreferences.remove(key));
   }
 
   Future<bool> clear() async {

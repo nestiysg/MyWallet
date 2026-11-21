@@ -13,11 +13,25 @@ class ThemeService extends GetxService with WidgetsBindingObserver {
   StorageService get _storage => Get.find<StorageService>();
 
   ThemeService init() {
-    final saved = _storage.getString(_key);
-    mode.value = ThemeMode.values.firstWhere((m) => m.name == saved, orElse: () => ThemeMode.system);
+    _load();
     AppTheme.isDark = _resolveDark();
     WidgetsBinding.instance.addObserver(this);
     return this;
+  }
+
+  void _load() {
+    final saved = _storage.getString(_key);
+    mode.value = ThemeMode.values.firstWhere((m) => m.name == saved, orElse: () => ThemeMode.system);
+  }
+
+  /// Settings from another phone arrived (CloudSettingsService).
+  void reload() {
+    final before = mode.value;
+    _load();
+    if (mode.value != before) {
+      Get.changeThemeMode(mode.value);
+      _apply();
+    }
   }
 
   bool _resolveDark() => switch (mode.value) {

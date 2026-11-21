@@ -25,9 +25,10 @@ class FinanceItemSaveButton extends GetView<AddFinanceItemController> {
       ),
       child: Obx(
         () => CustomButton(
+          key: controller.share.buttonKey,
           label: controller.submitButtonLabel,
-          prefixIcon: const Icon(
-            Icons.save_rounded,
+          prefixIcon: Icon(
+            controller.sharing ? Icons.ios_share_rounded : Icons.save_rounded,
             color: Colors.white,
             size: 20,
           ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../expense_share/widgets/expense_share_section.dart';
+
 import '../../../shared/constants/app_constants.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../theme/app_theme.dart';
@@ -75,6 +77,8 @@ class AddFinanceItemPage extends GetView<AddFinanceItemController> {
                                   FinanceItemRecurringSection(),
                                   SizedBox(height: 24),
                                   FinanceItemBillField(),
+                                  SizedBox(height: 24),
+                                  ExpenseShareSection(),
                                   SizedBox(height: 16),
                                 ],
                               ),

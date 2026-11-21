@@ -16,6 +16,11 @@ class TipsService extends GetxService {
     return this;
   }
 
+  /// Settings from another phone arrived (CloudSettingsService).
+  void reload() => dismissed
+    ..clear()
+    ..addAll(_storage.getStringList(_dismissedKey) ?? const []);
+
   bool isVisible(String id) => !dismissed.contains(id);
 
   Future<void> dismiss(String id) async {

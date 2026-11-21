@@ -513,6 +513,11 @@ class FinanceController extends GetxController {
       .obs;
   static const _showClosedKey = 'finance_show_closed_groups';
 
+  /// Settings from another phone arrived (CloudSettingsService).
+  void reloadSettings() {
+    if (Get.isRegistered<StorageService>()) showClosed.value = Get.find<StorageService>().getBool(_showClosedKey) ?? false;
+  }
+
   void toggleShowClosed() {
     showClosed.value = !showClosed.value;
     if (Get.isRegistered<StorageService>()) Get.find<StorageService>().setBool(_showClosedKey, showClosed.value);

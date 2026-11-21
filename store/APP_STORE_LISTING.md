@@ -1,8 +1,29 @@
 # My Wallet by Nestiy: App Store submission guide
 
 Everything to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
-order. Bundle ID `com.nestiy.mywallet`, version 1.0.0, **iPhone only**. Use TestFlight build
-**12 or later** (the first without in-app purchases and without iPad).
+order. Bundle ID `com.nestiy.mywallet`, **iPhone only**. Version 1.0.0 is approved and live; the
+update is **version 1.0.1**, TestFlight build **18 or later** (Eggi, sharing a transaction by link,
+settings kept with the account). It needs nestiy.com **website v99** live first.
+
+## Version 1.0.1 (the update): what to change in App Store Connect
+
+1. App Store tab → **+** next to "iOS App" → version `1.0.1`.
+2. **What's New in This Version** (paste):
+
+```
+• Share any expense: split it equally, by percentage or exact amounts, and send a link by WhatsApp, SMS or any app. Your receipt goes with it.
+• Shared groups: each expense now chooses how it's split.
+• Your settings, bank email alerts and found transactions now follow you to every phone you sign in on.
+• Your own quick labels, money in or out on any group, and close groups you no longer use.
+• A fresh look: meet Eggi, and tidier group tiles.
+```
+
+3. Screenshots: delete the old ones and upload the new **01 to 09** (Step 5a). Featuring artwork:
+   upload the new Header and Search Results images (Step 5a+).
+4. **App Privacy**: update it as in Step 3 (new: Emails or Text Messages, Other Data), then
+   **Publish** it before submitting.
+5. Build: choose build 18 or later. Review notes: paste the new text in Step 5h.
+6. Make sure nestiy.com runs website v99 (it holds the new settings and share links).
 
 ## The story for App Review
 
@@ -20,8 +41,8 @@ to action to buy outside it. Keep it that way in every update: no prices, plans,
 
 | What | File(s) | Size |
 | --- | --- | --- |
-| Screenshots, iPhone 6.9" (required) | `store/appstore/iphone-large/01-home.png` … `08-dark.png` | 1320 × 2868 |
-| Screenshots, iPhone 6.3" (optional) | `store/appstore/iphone/01-home.png` … `08-dark.png` | 1206 × 2622 |
+| Screenshots, iPhone 6.9" (required) | `store/appstore/iphone-large/01-home.png` … `09-share.png` | 1320 × 2868 |
+| Screenshots, iPhone 6.3" (optional) | `store/appstore/iphone/01-home.png` … `09-share.png` | 1206 × 2622 |
 | Featuring artwork, Header | `store/featuring/header-5244x2950.png` | 5244 × 2950 |
 | Featuring artwork, Search Results | `store/featuring/search-results-3840x1646.png` | 3840 × 1646 |
 | App icon (only if a form asks; normally it comes from the build) | `store/appstore/app-icon-1024.png` | 1024 × 1024 |
@@ -92,16 +113,18 @@ Choose these data types. For **every** one the answers are the same:
 | Contact Info | Email Address | The account's sign-in email (also from Apple or Google sign-in) |
 | Financial Info | Other Financial Info | Budgets, income targets and the transactions the user adds |
 | User Content | Photos or Videos | Bill or receipt photos the user attaches |
-| User Content | Other User Content | Notes on transactions |
+| User Content | Other User Content | Notes on transactions; names of people a transaction is shared with; the app's settings |
+| User Content | Emails or Text Messages | Bank alert emails' amount, date, sender and a short extract, for transactions found but not yet added (bank email alerts, optional) |
+| Other Data | Other Data Types | The bank email alerts' inbox address and app password (stored encrypted), so every phone the user signs in on can check it |
 | Identifiers | User ID | The Nestiy account ID |
 
 Do **not** choose: Location, Contacts, Browsing/Search History, Health, Usage Data, Diagnostics,
-Device ID, Advertising Data, Purchases, Payment Info, or Emails or Text Messages.
+Device ID, Advertising Data, Purchases or Payment Info.
 - Purchases, Payment Info: the app sells nothing and handles no payments.
-- Emails: the bank email alerts read the user's email **on the device only**. Nothing from the
-  inbox is sent to Nestiy except a transaction the user chooses to add (already under Financial
-  Info), and the email password stays in the device's keychain. Apple's "collect" means sending
-  data off the device, so the inbox is not collected.
+- Contacts: the names a transaction is shared with are typed in by the user; the app doesn't read
+  the phone's contacts.
+- Emails: the bank email alerts read the user's email on the device. Only the transactions found
+  (amount, date, sender, a short extract) are kept with the account, so they're declared above.
 
 **Tracking:** No (no ads, no tracking SDKs, no data brokers). Then **Publish**.
 
@@ -130,7 +153,7 @@ Result: **4+**.
 
 ### 5a. Screenshots
 
-Upload **01 to 08** in order (drag them in; App Store Connect keeps the file order).
+Upload **01 to 09** in order (drag them in; App Store Connect keeps the file order).
 
 | Tab in App Store Connect | Folder | Size | |
 | --- | --- | --- | --- |
@@ -147,6 +170,7 @@ Upload **01 to 08** in order (drag them in; App Store Connect keeps the file ord
 | 06 | Track every income |
 | 07 | Week, month, year or all |
 | 08 | Light and dark themes |
+| 09 | Split a bill, send a link |
 
 No App Preview video needed.
 
@@ -224,7 +248,7 @@ budget,expense,spending,money,tracker,finance,cashflow,income,bills,savings,plan
 
 ### 5f. Build
 
-Build → **+** → choose build **12 or later**. It won't ask about encryption:
+Build → **+** → choose build **18 or later** (version 1.0.1). It won't ask about encryption:
 `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into iOS).
 
 There is no "In-App Purchases and Subscriptions" section to fill in. If App Store Connect shows
@@ -233,7 +257,7 @@ one, leave it empty.
 ### 5g. General App Information
 
 - App icon: from the build.
-- Version: `1.0.0`
+- Version: `1.0.1`
 - Copyright: `2026 Nestiy`
 - Routing app coverage file: none.
 
@@ -256,7 +280,9 @@ Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in sc
 
 Account limits: the app contains no in-app purchases and no prices, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (5 new transactions a day, 1 recurring expense and 1 recurring income, and 10 transactions from bank emails a month), which the website sets for each account. When one is reached, the app only shows a notice saying which limit was reached.
 
-Bank email alerts (Settings → Bank email alerts) are optional and off by default. If the user turns them on, the app connects to the user's own email account over IMAP directly from the device, using an app password the user creates with their email provider (e.g. Gmail). It reads only emails from bank addresses the user lists, never changes or deletes emails, and shows each transaction in "Automatic transactions" on Home for the user to check and add. The email password is stored only in the device keychain and is never sent to our servers; email content is not sent to our servers either. Testing this needs a real mailbox with bank alerts, so the screenshots show it with sample data.
+Bank email alerts (Settings → Bank email alerts) are optional and off by default. If the user turns them on, the app connects to the user's own email account over IMAP directly from the device, using an app password the user creates with their email provider (e.g. Gmail). It reads only emails from bank addresses the user lists, never changes or deletes emails, and shows each transaction in "Automatic transactions" on Home for the user to check and add. So that every device the user signs in on works the same, the settings, the transactions found but not yet added, and the email app password are kept with the user's Nestiy account; the password is stored encrypted and used only by the user's own devices. Nothing else from the inbox is sent to our servers. Testing this needs a real mailbox with bank alerts, so the screenshots show it with sample data.
+
+Sharing (optional): on any transaction, "Share with others" lets the user split it equally, by percentage or by exact amounts between people they name, then sends a private link with the phone's share sheet (Messages, WhatsApp, email…). The link opens a page on nestiy.com showing that transaction, each person's share and its receipt photo, with no sign-in. The user can turn sharing off at any time, which ends the link. Shared groups work the same way inside the app: the group holds its members, and each expense chooses how it's split.
 
 Notifications (over-budget alerts and new bank transactions) are created on the device; there is no push server. There are no ads and no tracking.
 ```

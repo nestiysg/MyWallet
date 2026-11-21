@@ -6,8 +6,8 @@ import '../services/status_service.dart';
 import '../services/tips_service.dart';
 import 'custom_snackbar.dart' show SnackBarType;
 
-/// Poses of Nestiy as Green, the character My Wallet uses (official 3D
-/// renders, brand/green: a white house robot with a green roof).
+/// Poses of Nestiy as Eggi, the character My Wallet uses (official images,
+/// brand/eggi: an egg-shaped white robot head with a screen face).
 enum NestiyPose {
   front,
   hello,

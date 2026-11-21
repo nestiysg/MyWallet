@@ -34,6 +34,9 @@ class BudgetAlertService extends GetxService with WidgetsBindingObserver {
 
   StorageService get _storage => Get.find<StorageService>();
 
+  /// Settings from another phone arrived (CloudSettingsService).
+  void reload() => enabled.value = _storage.getBool(_enabledKey) ?? true;
+
   Future<BudgetAlertService> init() async {
     enabled.value = _storage.getBool(_enabledKey) ?? true;
     try {

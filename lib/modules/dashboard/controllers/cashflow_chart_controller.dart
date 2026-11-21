@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../api/api_client.dart';
 import '../../../api/finance_api.dart';
 import '../../../shared/services/data_change_service.dart';
+import '../../../shared/services/cloud_settings_service.dart';
 import '../../../shared/services/storage_service.dart';
 import '../../finance/controllers/finance_controller.dart';
 import '../../finance/models/finance_group_model.dart';
@@ -57,6 +58,10 @@ class CashflowChartController extends GetxController {
   void onInit() {
     super.onInit();
     hidden.value = _storage.getBool(_hiddenKey) ?? false;
+    // Settings from another phone (CloudSettingsService).
+    if (Get.isRegistered<CloudSettingsService>()) {
+      _workers.add(ever(Get.find<CloudSettingsService>().applied, (_) => hidden.value = _storage.getBool(_hiddenKey) ?? false));
+    }
     // FinanceController updates its groups once a period has loaded
     // (from its cache at once, then fresh), which is when to redraw.
     _workers.add(ever(_finance.groupSummaries, (_) => refreshChart()));

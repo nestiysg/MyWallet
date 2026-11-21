@@ -16,10 +16,22 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   reorders or resets them (QuickLabelsService, `quick_labels_sheet.dart`). Saved with the account
   (finance.php `labels` / `labels_save`, website v94) and cached on the phone; with an older website
   they stay on the phone and are sent once it has v94.
+- Share one transaction (outside shared groups): "Share with others" on the add/edit page (or the
+  Share button on a transaction row) picks the people and how this transaction alone is split
+  (equally, by %, exact amounts). Saving makes a link (finance.php `item_share`, website v99,
+  nestiy.com/wallet-share.html, no account needed) sent with the phone's share sheet, with the bill
+  photo as the receipt (`lib/modules/expense_share/`). Names used are offered next time.
+- Settings are kept with the account (CloudSettingsService, finance.php `settings`, website v99):
+  every key in `CloudSettingsService.synced` (bank email alerts incl. found transactions, theme,
+  tips, switches, share names) plus the inbox's app password (encrypted on nestiy.com). Each
+  setting's newest change wins; sign-out clears the phone, never the account. Add a setting to
+  `synced` when it should follow the user to another phone.
+- Group tiles (Expenses/Income tabs) are all the same height: the group's picture fills the tile
+  with equal space above and below, the name is one line, no type/budget line.
 - Groups can be closed (lock button on the card): shown grey, no budget alarms, hidden from new
   transactions; the "closed" chip above the groups shows/hides them (`finance_show_closed_groups`).
-- Shared groups (website v92, `lib/modules/shared_groups/`, finance.php `shared_*`): the owner
-  invites people with a 7-day code shared through the phone's share sheet (link
+- Shared groups (website v92, `lib/modules/shared_groups/`, finance.php `shared_*`): the group only
+  holds its members (no split method of its own); the owner invites people with a 7-day code shared through the phone's share sheet (link
   nestiy.com/wallet-join.html → `mywallet://shared/join?code=`; or the Join button on the
   Expenses/Income tab). Each transaction says who paid and how it's split (equally, by %, exact
   amounts); the group page shows everyone's paid/share/balance and who pays whom (Settle up records
@@ -36,9 +48,10 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - Bank email alerts (Settings → Bank email alerts, `lib/modules/bank_mail/`): the app logs in to
   the user's own inbox over IMAP (enough_mail) from the phone when it opens or comes back to the
   front, reads only emails from the bank addresses/domains the user listed, and parks each
-  transaction in Automatic Transactions (Home) for review. The email app password stays in the
-  phone's keychain; found transactions stay on the phone until added to a group. Cleared on
-  sign-out. Notifications only when the app opens (no server push).
+  transaction in Automatic Transactions (Home) for review. The settings, the found transactions and
+  the email app password (phone keychain + encrypted on nestiy.com) are kept with the account, so
+  another phone gets them; sign-out clears only the phone. Notifications only when the app opens
+  (no server push).
 - Membership (owner's decision, Oct 2026): **no in-app purchases and no talk of Pro, free plans,
   prices or buying anywhere in the app.** Account limits (1 recurring expense + 1 recurring income,
   5 transactions a day, 10 bank-email transactions a month; nestiy.com Admin → Plans & pricing) are
@@ -82,13 +95,14 @@ not the official logo. The splash screen and in-app logo places still use the of
 **Whenever you create or change graphics** (icons, splash screens, illustrations, empty states,
 onboarding, store artwork), read the brand guide first and use Nestiy as described there.
 
-**My Wallet uses Green (owner's choice, Nov 2026):** the glossy 3D white house robot with a green
-roof, black screen face and cyan eyes (`brand/green/`, guide `brand/green/README.md`; same pose names
-as Fairy). Fairy, the original character above, stays in the other products. The sign-in page shows
-only the logo (no character).
+**My Wallet uses Eggi (owner's choice, 21 Nov 2026; Green before):** the egg-shaped white robot
+head with a black screen face and glowing cyan eyes, drawn as a cartoon sticker (`brand/eggi/` on
+the `claude/eggi-character` branch, guide `brand/eggi/README.md`; same pose names as Fairy and
+Green). Fairy and Green stay in the other products. The sign-in page shows only the logo (no
+character). nestiy.com's My Wallet pages (wallet-join, wallet-share) follow the website's character.
 
-In the app, Nestiy is in `assets/nestiy/<pose>.webp`: 512 px copies of the official Green renders
-(`brand/green/png/green-<pose>.png`); the App Store art uses 600 px copies in `store/nestiy/`. Show it through
+In the app, Nestiy is in `assets/nestiy/<pose>.webp`: 512 px copies of the official Eggi images
+(`brand/eggi/png/eggi-<pose>.png`); the App Store art uses 600 px copies in `store/nestiy/`. Show it through
 `lib/shared/widgets/nestiy.dart`: `NestiyImage`, `NestiyTip` (closable guidance) and
-`NestiyMessage` (empty, loading and error states). Add a pose by copying another official Green render;
+`NestiyMessage` (empty, loading and error states). Add a pose by copying another official Eggi image;
 don't redraw the character.

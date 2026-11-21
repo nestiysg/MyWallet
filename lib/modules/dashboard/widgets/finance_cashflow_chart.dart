@@ -99,20 +99,16 @@ class _FinanceCashflowChartState extends State<FinanceCashflowChart> {
   }
 }
 
-/// Income and expenses from the start of the period through bucket [upTo],
-/// and the cashflow then: all of the period's income (what's still to come
-/// too) less what's been spent so far, so it only goes below zero when the
-/// period spends more than it earns.
+/// Income, expenses and cashflow (income less expenses) from the start of
+/// the period through bucket [upTo].
 (double, double, double) _runningTotals(List<CashflowBucket> buckets, int upTo) {
   var income = 0.0, expenses = 0.0;
   for (var i = 0; i <= upTo; i++) {
     income += buckets[i].income;
     expenses += buckets[i].expenses;
   }
-  return (income, expenses, _periodIncome(buckets) - expenses);
+  return (income, expenses, income - expenses);
 }
-
-double _periodIncome(List<CashflowBucket> buckets) => buckets.fold(0.0, (t, b) => t + b.income);
 
 class _Legend extends StatelessWidget {
   const _Legend();
@@ -208,7 +204,7 @@ class _Readout extends StatelessWidget {
                 Text('Out ${amount(totals.$2)}', style: style),
                 const SizedBox(width: 10),
                 dot(ChartStyle.cashflow.end),
-                Text('Left ${amount(totals.$3)}', style: style),
+                Text('Net ${amount(totals.$3)}', style: style),
               ],
             ),
           ),
@@ -245,16 +241,15 @@ class _ChartPainter extends CustomPainter {
     style.paintPanel(canvas);
     final plot = style.plot;
 
-    // Running income and expenses; cashflow is the period's income less what's spent so far.
+    // Running income, expenses and cashflow (income less expenses so far).
     final runIncome = <double>[], runExpense = <double>[], runCash = <double>[];
-    final income = _periodIncome(buckets);
     var ti = 0.0, te = 0.0;
     for (final b in buckets) {
       ti += b.income;
       te += b.expenses;
       runIncome.add(ti);
       runExpense.add(te);
-      runCash.add(income - te);
+      runCash.add(ti - te);
     }
     final all = [0.0, ...runIncome, ...runExpense, ...runCash];
     var lo = all.reduce(math.min), hi = all.reduce(math.max);

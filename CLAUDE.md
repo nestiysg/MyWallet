@@ -49,9 +49,9 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   over; a period shorter than the budget (a monthly budget viewed by week) is a "virtual" share
   that only shows a warning sign, as does 90% of a budget used.
 - The home graph uses finance.php action "daily" (website v76; an older website: one summary
-  request per day or month) plus the recurring transactions still to come. Income and expenses are
-  running totals; cashflow is the period's whole income (upcoming too) less what's spent so far,
-  so it only goes below zero when the period spends more than it earns.
+  request per day or month) plus the recurring transactions still to come (dashed). Income,
+  expenses and cashflow are running totals; cashflow is income so far less expenses so far (owner,
+  Nov 2026: future income is not counted ahead, so it can dip below zero before payday).
 - Every chart uses `lib/shared/widgets/chart_style.dart` (owner's reference, Nov 2026): a grid panel
   (white in the light theme, dark navy in the dark theme), smooth monotone curves with a colour gradient along them and a glow, gradient fills,
   glowing ring markers; income sky blue → green, expenses orange → pink, cashflow violet → magenta

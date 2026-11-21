@@ -88,9 +88,9 @@ class AppTheme {
   // Cashflow graph (home): income, expenses and the running cashflow.
   // Teal / red / indigo rather than green / red, so they stay apart for
   // colour-blind eyes (checked in both themes against the card colour).
-  static Color get chartIncome => _pick(0xFF0D9488, 0xFF0FA394);
-  static Color get chartExpense => _pick(0xFFDC2626, 0xFFEF4444);
-  static Color get chartCashflow => _pick(0xFF4F46E5, 0xFF7378F0);
+  static Color get chartIncome => _pick(0xFF10B981, 0xFF34D399); // ChartStyle.income's end
+  static Color get chartExpense => _pick(0xFFF43F78, 0xFFFF4D8D); // ChartStyle.expenses' end
+  static Color get chartCashflow => _pick(0xFFB02BD6, 0xFFE040FB); // ChartStyle.cashflow's end
 
   static Color get successSurface => _pick(0xFFF0FDF4, 0xFF15261B);
   static Color get successChip => _pick(0xFFDCFCE7, 0xFF1C3324);

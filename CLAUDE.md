@@ -42,9 +42,14 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - Budgets: an over-budget alarm (red, Attention card, notification) only for a real budget gone
   over; a period shorter than the budget (a monthly budget viewed by week) is a "virtual" share
   that only shows a warning sign, as does 90% of a budget used.
-- The home graph (glowing running-total lines: income, expenses, cashflow) uses finance.php
-  action "daily" (website v76); with an older website it falls
-  back to one summary request per day or month.
+- The home graph uses finance.php action "daily" (website v76; an older website: one summary
+  request per day or month) plus the recurring transactions still to come. Income and expenses are
+  running totals; cashflow is the period's whole income (upcoming too) less what's spent so far,
+  so it only goes below zero when the period spends more than it earns.
+- Every chart uses `lib/shared/widgets/chart_style.dart` (owner's reference, Nov 2026): a dark navy
+  grid panel, smooth monotone curves with a colour gradient along them and a glow, gradient fills,
+  glowing ring markers; income sky blue → green, expenses orange → pink, cashflow violet → magenta
+  (`AppTheme.chart*` are the end colours, for dots and swatches). Use it for any new graph.
 - Bank email alerts (Settings → Bank email alerts, `lib/modules/bank_mail/`): the app logs in to
   the user's own inbox over IMAP (enough_mail) from the phone when it opens or comes back to the
   front, reads only emails from the bank addresses/domains the user listed, and parks each

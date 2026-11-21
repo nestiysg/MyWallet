@@ -12,6 +12,7 @@ import '../widgets/finance_period_nav_strip.dart';
 import '../widgets/finance_period_selector.dart';
 import '../../../shared/widgets/nestiy.dart';
 import '../../shared_groups/widgets/join_group_sheet.dart';
+import '../../owed/owed_sheet.dart';
 
 /// The Expenses or Income tab: the period, then that type's groups.
 class FinancePage extends GetView<FinanceController> {
@@ -66,6 +67,9 @@ class FinancePage extends GetView<FinanceController> {
                           ),
                         ),
                       ),
+                      // Expenses: what you owe others; Income: what others owe you.
+                      _OwedButton(owe: _isExpenses),
+                      const SizedBox(width: 8),
                       _HeaderIconButton(
                         key: const ValueKey('join-shared-group'),
                         icon: Icons.group_add_outlined,
@@ -191,5 +195,38 @@ class _HeaderIconButton extends StatelessWidget {
       ),
     );
     return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+  }
+}
+
+/// "Owe" on the Expenses tab, "Owed" on the Income tab.
+class _OwedButton extends StatelessWidget {
+  const _OwedButton({required this.owe});
+
+  final bool owe;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = owe ? AppTheme.accentColor : AppTheme.incomeColor;
+    return InkWell(
+      key: ValueKey(owe ? 'owe-button' : 'owed-button'),
+      onTap: () => OwedSheet.show(owe: owe),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(owe ? Icons.call_made_rounded : Icons.call_received_rounded, color: color, size: 18),
+            const SizedBox(width: 4),
+            Text(owe ? 'Owe' : 'Owed', style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+          ],
+        ),
+      ),
+    );
   }
 }

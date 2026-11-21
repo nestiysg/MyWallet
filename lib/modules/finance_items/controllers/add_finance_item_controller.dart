@@ -521,6 +521,9 @@ class AddFinanceItemController extends GetxController {
   // it starts, updates or stops the rule, fills in any repeats owed
   // since a backdated date, and removes a replaced bill photo.
   Future<void> saveItem() async {
+    // Close the keyboard first: the share sheet and the page closing must not
+    // leave it open (or hand the focus back to the list's search box).
+    FocusManager.instance.primaryFocus?.unfocus();
     if (selectedGroup.value == null) {
       isGroupError.value = true;
     }

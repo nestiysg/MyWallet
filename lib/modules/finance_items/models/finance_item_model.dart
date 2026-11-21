@@ -32,6 +32,13 @@ class FinanceItemModel {
 
   /// A payment between two members (settling up), not spending.
   final bool isSettlement;
+
+  /// Shared by link (outside shared groups): this user's portion and what's owed.
+  final LinkShare? linkShare;
+
+  /// What counts in this user's totals: their portion when shared by link
+  /// (same sign as [amount]), else the whole amount.
+  double get myAmount => linkShare == null ? amount : (amount < 0 ? -linkShare!.myAmount : linkShare!.myAmount);
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -59,6 +66,7 @@ class FinanceItemModel {
     this.splits = const [],
     this.myShare,
     this.isSettlement = false,
+    this.linkShare,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -91,9 +99,32 @@ class FinanceItemModel {
     ],
     myShare: (j['myShare'] as num?)?.toDouble(),
     isSettlement: j['isSettlement'] == true,
+    linkShare: LinkShare.fromJson(j['linkShare']),
     createdAt: DateTime.fromMillisecondsSinceEpoch((j['createdAt'] as num?)?.toInt() ?? 0),
     updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
   );
+}
+
+/// A transaction (outside shared groups) shared by link: how it's split,
+/// this user's portion (what counts in their totals) and what the others
+/// still owe them (website v102).
+class LinkShare {
+  const LinkShare({required this.mode, required this.myAmount, required this.people, required this.othersOwe});
+
+  final String mode;
+  final double myAmount;
+  final int people;
+  final double othersOwe;
+
+  static LinkShare? fromJson(Object? j) {
+    if (j is! Map) return null;
+    return LinkShare(
+      mode: (j['mode'] as String?) ?? 'equal',
+      myAmount: (j['myAmount'] as num?)?.toDouble() ?? 0,
+      people: (j['people'] as num?)?.toInt() ?? 0,
+      othersOwe: (j['othersOwe'] as num?)?.toDouble() ?? 0,
+    );
+  }
 }
 
 /// One person's portion of a shared transaction. [value] is what was

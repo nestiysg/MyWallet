@@ -326,6 +326,7 @@ class FinanceItemsController extends GetxController {
   }
 
   void onAddItemTap() {
+    FocusManager.instance.primaryFocus?.unfocus();
     Get.toNamed(
       Routes.ADD_FINANCE_ITEM,
       arguments: {
@@ -333,6 +334,7 @@ class FinanceItemsController extends GetxController {
         if (group.value != null) 'type': group.value!.type,
       },
     )?.then((result) {
+      FocusManager.instance.primaryFocus?.unfocus();
       if (result == true) {
         fetchItems(refresh: true);
         fetchGroupSummary();
@@ -347,7 +349,10 @@ class FinanceItemsController extends GetxController {
   void onItemShare(FinanceItemModel item) => _openItem(item, share: true);
 
   void _openItem(FinanceItemModel item, {bool share = false}) {
+    FocusManager.instance.primaryFocus?.unfocus();
     Get.toNamed(Routes.ADD_FINANCE_ITEM, arguments: share ? {'item': item, 'share': true} : item)?.then((result) {
+      // Coming back never reopens the keyboard on the search box.
+      FocusManager.instance.primaryFocus?.unfocus();
       if (result == true) {
         fetchItems(refresh: true);
         fetchGroupSummary();

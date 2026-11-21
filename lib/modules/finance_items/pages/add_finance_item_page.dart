@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../expense_share/widgets/expense_share_section.dart';
+import '../../expense_share/widgets/my_share_box.dart';
 
 import '../../../shared/constants/app_constants.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
@@ -58,6 +59,7 @@ class AddFinanceItemPage extends GetView<AddFinanceItemController> {
                       const FinanceItemGroupField(),
                       const SizedBox(height: 24),
                       const FinanceItemValueField(),
+                      const MyShareBox(),
                       const SizedBox(height: 24),
                       const FinanceItemInfoField(),
                       const SizedBox(height: 24),

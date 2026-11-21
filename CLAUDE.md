@@ -20,7 +20,13 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   Share button on a transaction row) picks the people and how this transaction alone is split
   (equally, by %, exact amounts). Saving makes a link (finance.php `item_share`, website v99,
   nestiy.com/wallet-share.html, no account needed) sent with the phone's share sheet, with the bill
-  photo as the receipt (`lib/modules/expense_share/`). Names used are offered next time.
+  photo as the receipt (`lib/modules/expense_share/`). Names used are offered next time. Only the
+  user's own share counts in their totals, graph and day totals (website v102 `my_amount`,
+  `linkShare` on items); the add/edit page shows "Your share" under the amount (MyShareBox).
+- Owe / Owed (Expenses / Income tab header, `lib/modules/owed/`, finance.php `owed`, website v102):
+  what the user owes (shared groups' settle-up) and is owed (shared groups + link shares not yet
+  marked paid, `item_share_paid`), each person, amount and total. The keyboard is closed before
+  saving/sharing and when returning to a list (iOS kept it open on the search box).
 - Settings are kept with the account (CloudSettingsService, finance.php `settings`, website v99):
   every key in `CloudSettingsService.synced` (bank email alerts incl. found transactions, theme,
   tips, switches, share names) plus the inbox's app password (encrypted on nestiy.com). Each

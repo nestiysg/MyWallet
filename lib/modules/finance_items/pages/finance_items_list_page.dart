@@ -76,8 +76,13 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
 
   // In a shared group: who paid (or the payment) and this user's share.
   String? _sharedDetail(FinanceItemModel item) {
-    if (!(controller.group.value?.shared ?? false)) return null;
     final money = NumberFormat('#,##0.00');
+    final link = item.linkShare;
+    if (link != null) {
+      return 'Shared · your share ${item.currency} ${money.format(link.myAmount)}'
+          '${link.othersOwe > 0 ? ' · owed ${item.currency} ${money.format(link.othersOwe)}' : ''}';
+    }
+    if (!(controller.group.value?.shared ?? false)) return null;
     if (item.isSettlement) {
       final to = item.splits.isEmpty ? null : item.splits.first.userId;
       return '${controller.nameOf(item.paidBy)} paid ${controller.nameOf(to)}';
@@ -309,7 +314,8 @@ List<Object> _withDayTotals(List<FinanceItemModel> items) {
       rows.add(day);
     }
     // payments between members aren't spending
-    if (!item.isSettlement) day.total += item.amount;
+    // Your own portion of a transaction shared by link.
+    if (!item.isSettlement) day.total += item.myAmount;
     rows.add(item);
   }
   return rows;

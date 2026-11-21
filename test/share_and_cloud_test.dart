@@ -17,6 +17,7 @@ import 'package:my_wallet/modules/bank_mail/services/bank_mail_service.dart';
 import 'package:my_wallet/modules/finance_items/controllers/add_finance_item_controller.dart';
 import 'package:my_wallet/modules/finance_items/models/finance_item_model.dart';
 import 'package:my_wallet/modules/finance_items/services/quick_labels_service.dart';
+import 'package:my_wallet/modules/owed/owed_sheet.dart';
 import 'package:my_wallet/modules/shared_groups/models/shared_models.dart';
 import 'package:my_wallet/routes/app_pages.dart';
 import 'package:my_wallet/routes/app_routes.dart';
@@ -77,7 +78,19 @@ Future<http.Response> _handler(http.Request req) async {
     case 'item_share_get':
       return json({'ok': true, 'share': _existingShare, 'message': 'm'});
     case 'item_share_delete':
+    case 'item_share_paid':
       return json({'ok': true});
+    case 'owed':
+      return json({
+        'ok': true,
+        'owe': [
+          {'name': 'Ben', 'amount': 25, 'currency': 'SGD', 'source': 'group', 'groupId': 'g2', 'groupName': 'Trip'},
+        ],
+        'owed': [
+          {'name': 'Cat', 'amount': 40, 'currency': 'SGD', 'source': 'link', 'itemId': 'i9', 'note': 'Dinner', 'date': _now.millisecondsSinceEpoch, 'groupId': 'g1', 'groupName': 'Food'},
+          {'name': 'Dan', 'amount': 10.5, 'currency': 'SGD', 'source': 'group', 'groupId': 'g2', 'groupName': 'Trip'},
+        ],
+      });
     case 'settings':
       return json({'ok': true, 'settings': _settings, 'now': _now.millisecondsSinceEpoch});
     case 'settings_save':
@@ -133,6 +146,37 @@ Future<void> _tap(WidgetTester tester, String key) async {
 }
 
 void main() {
+  test("a transaction shared by link counts only this user's share", () {
+    FinanceItemModel item(Object? share, double amount) => FinanceItemModel.fromJson({
+      'id': 'i', 'type': 'expenses', 'amount': amount, 'date': 0, 'isRecurring': false, 'linkShare': share,
+    });
+    expect(item(null, 90).myAmount, 90);
+    expect(item({'mode': 'equal', 'myAmount': 30, 'people': 3, 'othersOwe': 60}, 90).myAmount, 30);
+    expect(item({'mode': 'equal', 'myAmount': 30, 'people': 3, 'othersOwe': 60}, -90).myAmount, -30);
+  });
+
+  testWidgets('Owe and Owed: each person, the amount and the total', (tester) async {
+    await _boot(tester);
+    OwedSheet.show(owe: false);
+    await settle(tester);
+    expect(find.text('Owed to you'), findsOneWidget);
+    expect(find.text('Cat'), findsOneWidget);
+    expect(find.text('Dan'), findsOneWidget);
+    expect(find.text('SGD 50.50'), findsOneWidget); // the total
+    await _tap(tester, 'owed-paid-0'); // Cat paid (shared by link)
+    expect(_posts['item_share_paid']!.single, {'itemId': 'i9', 'name': 'Cat', 'paid': true});
+    expect(find.byKey(const ValueKey('owed-paid-1')), findsNothing); // a group's balance is settled in the group
+    Get.back();
+    await settle(tester);
+
+    OwedSheet.show(owe: true);
+    await settle(tester);
+    expect(find.text('You owe'), findsOneWidget);
+    expect(find.text('Ben'), findsOneWidget);
+    expect(find.text('SGD 25.00'), findsNWidgets(2)); // the line and the total
+    await done(tester);
+  });
+
   setUp(() {
     _settings = {};
     _existingShare = null;
@@ -157,6 +201,9 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('share-name-1')), 'Cat');
     await settle(tester);
     expect(find.text('SGD 30.00'), findsNWidgets(3)); // equally: 90 / 3
+    // Your own share, under the amount: what counts in your expenses.
+    expect(find.text('Your share  SGD 30.00'), findsOneWidget);
+    expect(find.textContaining('Others owe you SGD 60.00'), findsOneWidget);
 
     // Exact amounts that don't add up are refused before anything is saved.
     await _tap(tester, 'share-exact');

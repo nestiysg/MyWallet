@@ -60,6 +60,7 @@ jobs:
       # beta builds); otherwise the runner's default Xcode.
       - name: Use the newest Xcode 27
         run: |
+          echo "Xcode versions on this runner:"; ls -d /Applications/Xcode*.app || true
           xc=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -vi -e beta -e rc | sort -V | tail -1 || true)
           if [ -n "$xc" ]; then
             sudo xcode-select -s "$xc/Contents/Developer"

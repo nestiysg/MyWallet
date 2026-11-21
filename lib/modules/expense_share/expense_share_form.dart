@@ -74,7 +74,9 @@ class ExpenseShareForm {
 
   void addPerson([String name = '']) {
     if (people.length >= maxPeople - 1) return;
-    final row = ShareRow(name)..value.addListener(_changed);
+    final row = ShareRow(name)
+      ..value.addListener(_changed)
+      ..name.addListener(_changed);
     people.add(row);
   }
 
@@ -91,7 +93,8 @@ class ExpenseShareForm {
 
   static double _num(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', '')) ?? 0;
 
-  int get headCount => people.length + (includeMe.value ? 1 : 0);
+  /// People splitting equally: the named ones (a blank row isn't anyone yet), and you.
+  int get headCount => people.where((p) => p.name.text.trim().isNotEmpty).length + (includeMe.value ? 1 : 0);
 
   /// What's still to give out: percentage points (by %) or money (exact).
   double remaining(double amount) {

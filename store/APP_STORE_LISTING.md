@@ -2,8 +2,8 @@
 
 Everything to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
 order. Bundle ID `com.nestiy.mywallet`, **iPhone only**. Version 1.0.0 is approved and live; the
-update is **version 1.0.1**, TestFlight build **18 or later** (Eggi, sharing a transaction by link,
-settings kept with the account). It needs nestiy.com **website v99** live first.
+update is **version 1.0.1**, TestFlight build **21** (or 20; the same app). It needs nestiy.com
+**website v102** live first (it holds the settings, share links, your share and Owe/Owed).
 
 ## Version 1.0.1 (the update): what to change in App Store Connect
 
@@ -12,18 +12,23 @@ settings kept with the account). It needs nestiy.com **website v99** live first.
 
 ```
 • Share any expense: split it equally, by percentage or exact amounts, and send a link by WhatsApp, SMS or any app. Your receipt goes with it.
-• Shared groups: each expense now chooses how it's split.
+• Only your own share counts in your spending and cash flow.
+• New Owe and Owed lists: see who you owe and who owes you, with totals.
+• Shared groups: add members, and each expense chooses how it's split.
 • Your settings, bank email alerts and found transactions now follow you to every phone you sign in on.
 • Your own quick labels, money in or out on any group, and close groups you no longer use.
-• A fresh look: meet Eggi, and tidier group tiles.
+• A fresh look: meet Eggi, colourful new charts and tidier group tiles.
 ```
 
 3. Screenshots: delete the old ones and upload the new **01 to 09** (Step 5a). Featuring artwork:
    upload the new Header and Search Results images (Step 5a+).
 4. **App Privacy**: update it as in Step 3 (new: Emails or Text Messages, Other Data), then
    **Publish** it before submitting.
-5. Build: choose build 18 or later. Review notes: paste the new text in Step 5h.
-6. Make sure nestiy.com runs website v99 (it holds the new settings and share links).
+5. Build: choose build **21**. Review notes: paste the new text in Step 5h.
+6. Make sure nestiy.com runs website **v102** before you press Submit.
+7. The demo account (Step 0) should have a shared transaction and a shared group, so the reviewer
+   sees Owe/Owed and "Your share" with data (add them once v102 is live).
+8. Apple's "ITMS-90725 SDK version" email is only a reminder for April 2027; it doesn't affect review.
 
 ## The story for App Review
 
@@ -187,7 +192,7 @@ Apple's crops keep them. To make them again: `python3 store/feature_art.py`.
 ### 5b. Promotional text (170 max)
 
 ```
-See where your money goes. Budgets that warn you early, a clear cashflow graph, and bank alert emails turned into transactions, ready for you to check.
+See where your money goes. Budgets that warn you early, colourful cash flow charts, bills split with friends by link, and who owes whom, all in one place.
 ```
 
 ### 5c. Description (4000 max)
@@ -202,7 +207,7 @@ BUDGETS THAT WARN YOU EARLY
 • Look at a week, a month, a year or everything, and step back or ahead in time
 
 SEE WHERE YOUR MONEY GOES
-• A clear graph of your income, spending and cashflow for the period you choose
+• Colourful charts of your income, spending and cash flow for the period you choose, counting what's still to come
 • Every day's spending totalled, with what's still to come shown ahead
 • Hide all amounts with one tap when others are around
 
@@ -211,11 +216,18 @@ ADD A SPEND IN SECONDS
 • Repeat bills and salary automatically every week, month or year
 • Pick the date on a calendar that shows your country's public holidays
 • Attach a photo of the bill or receipt
+• Your own quick labels: add, remove and reorder them
+
+SPLIT BILLS WITH FRIENDS
+• Share any expense: split it equally, by percentage or by exact amounts, and send a link by WhatsApp, Messages or any app. Your receipt goes with it, and friends don't need the app
+• Only your own share counts in your spending and cash flow
+• Owe and Owed: see who you owe and who owes you, with totals, and mark who has paid
+• Shared groups: add members, and everyone sees who paid, each person's share and who pays whom
 
 BANK ALERTS, ADDED FOR YOU (OPTIONAL)
 • Turn on Bank email alerts and My Wallet reads your bank's transaction alert emails on your phone
 • Each transaction waits in Automatic Transactions for you to check and add to a group
-• Your email password stays in your phone's keychain and is never sent to us
+• Your settings follow you to every phone you sign in on; the email app password is stored encrypted and used only by your own devices
 
 INCOME TOO
 • Track salary, side jobs and other income against your targets
@@ -248,7 +260,7 @@ budget,expense,spending,money,tracker,finance,cashflow,income,bills,savings,plan
 
 ### 5f. Build
 
-Build → **+** → choose build **18 or later** (version 1.0.1). It won't ask about encryption:
+Build → **+** → choose build **21** (version 1.0.1). It won't ask about encryption:
 `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into iOS).
 
 There is no "In-App Purchases and Subscriptions" section to fill in. If App Store Connect shows
@@ -328,7 +340,12 @@ you reply.
   (3.1.3(f)): it contains no purchases and no calls to action to buy, and the limit notice only
   says which limit was reached.
 - **5.1.1 about the bank email alerts**: reply with the bank-email paragraph from the notes (the
-  password stays in the keychain; nothing from the inbox leaves the phone unless the user adds it).
+  feature is optional and off by default; the app password is stored encrypted only so the user's
+  own devices can check their inbox; only the found transactions' amount, date, sender and a short
+  extract are kept with the account, as the Privacy Policy section 16 and App Privacy say).
+- **5.1.2 about sharing**: reply with the sharing paragraph from the notes (the user chooses the
+  people and sends the link themselves; the link shows only that one transaction; turning sharing
+  off ends it).
 - Anything else: paste their message to me and I'll draft the reply and any fix.
 
 ### If review is slow (more than 2–3 days in "Waiting for Review")

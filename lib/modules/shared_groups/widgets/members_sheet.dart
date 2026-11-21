@@ -65,10 +65,27 @@ class _MembersSheetState extends State<MembersSheet> {
     }
   }
 
+  final _inviteKey = GlobalKey();
+
   Future<void> _share() => _run(() async {
     final invite = _invite ?? await _api.invite(_details.group.id);
     setState(() => _invite = invite);
-    await SharePlus.instance.share(ShareParams(text: invite.message, subject: 'Join "${_details.group.name}" on My Wallet'));
+    // iOS 26 (and iPad) open the share sheet from a place on screen: the Invite button.
+    final box = _inviteKey.currentContext?.findRenderObject() as RenderBox?;
+    final origin = box != null && box.hasSize && box.size.width > 0
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    try {
+      await SharePlus.instance.share(ShareParams(
+        text: invite.message,
+        subject: 'Join "${_details.group.name}" on My Wallet',
+        sharePositionOrigin: origin,
+      ));
+    } catch (_) {
+      // The share sheet didn't open: the invitation is copied to paste in any chat instead.
+      await Clipboard.setData(ClipboardData(text: invite.message));
+      customSnackBar(text: 'Invitation copied. Paste it in WhatsApp, Telegram or any chat.');
+    }
   });
 
   Future<void> _setEmail(bool on) => _run(() async {
@@ -133,7 +150,7 @@ class _MembersSheetState extends State<MembersSheet> {
               ),
               const SizedBox(height: 14),
               CustomButton(
-                key: const ValueKey('invite-button'),
+                key: _inviteKey,
                 label: 'Invite people',
                 prefixIcon: const Icon(Icons.ios_share_rounded),
                 isLoading: _busy && _invite == null,

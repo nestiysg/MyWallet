@@ -237,7 +237,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('members-button')));
     await settle(tester);
     expect(find.text('Ben'), findsWidgets);
-    expect(find.byKey(const ValueKey('invite-button')), findsOneWidget);
+    expect(find.text('Invite people'), findsOneWidget);
     await done(tester);
   });
 }

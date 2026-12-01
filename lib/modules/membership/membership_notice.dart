@@ -8,9 +8,10 @@ import '../../theme/app_theme.dart';
 
 /// Shown only when nestiy.com refuses a save because the account reached one
 /// of its limits (`code: plan_limit`). Nestiy says which limit was reached,
-/// nothing more: the app never sells anything, names plans or prices, or
-/// points anywhere to buy (App Review 3.1.1 / 3.1.3). The server's own message
-/// (which does) is not shown.
+/// and a plain-text line "Manage your account at nestiy.com" (owner, Dec 2026)
+/// so people know where to look. The app never sells anything, names plans or
+/// prices, or links anywhere to buy (App Review 3.1.1 / 3.1.3): the line is not
+/// tappable and has no buy words. The server's own message (which does) is not shown.
 Future<void> showMembershipNotice(ApiException e) {
   final (title, message) = membershipNoticeText(e.data?['limit']);
   return Get.bottomSheet(
@@ -37,6 +38,12 @@ Future<void> showMembershipNotice(ApiException e) {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: AppTheme.greyColor, height: 1.4),
             ),
+            const SizedBox(height: 10),
+            Text(
+              membershipNoticeAccountLine,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textColor, height: 1.4),
+            ),
             const SizedBox(height: 20),
             CustomButton(label: 'OK', onPressed: () => Get.back()),
           ],
@@ -46,6 +53,9 @@ Future<void> showMembershipNotice(ApiException e) {
     isScrollControlled: true,
   );
 }
+
+/// Plain text, never a link (App Review 3.1.1 / 3.1.3).
+const membershipNoticeAccountLine = 'Manage your account at nestiy.com';
 
 /// The notice's title and message for a limit nestiy.com reports.
 (String, String) membershipNoticeText(Object? limit) => switch (limit) {

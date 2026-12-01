@@ -67,8 +67,9 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   prices or buying anywhere in the app.** Account limits (1 recurring expense + 1 recurring income,
   5 transactions a day, 10 bank-email transactions a month; nestiy.com Admin → Plans & pricing) are
   enforced by finance.php (402 `plan_limit`). Only then does the app show a notice
-  (`lib/modules/membership/membership_notice.dart`) saying which limit was reached, nothing more:
-  no pointer to nestiy.com or membership (owner chose the safer option for App Review 3.1.1/3.1.3).
+  (`lib/modules/membership/membership_notice.dart`) saying which limit was reached, plus the plain-text line
+  "Manage your account at nestiy.com" (owner, Dec 2026, same in all Nestiy apps): not a link, no
+  buy/upgrade/membership/plan words (App Review 3.1.1/3.1.3).
   Memberships are bought only on nestiy.com. The app is the mobile companion of nestiy.com.
 - App Store: `store/APP_STORE_LISTING.md` has every App Store Connect answer. Screenshots are the
   real screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), framed with

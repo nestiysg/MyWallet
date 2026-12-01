@@ -1,6 +1,7 @@
 // When the account reaches a limit, nestiy.com refuses the save and the app
-// shows a notice saying which limit was reached. It never sells anything,
-// names plans or prices, or points anywhere to buy.
+// shows a notice saying which limit was reached and, as plain text, "Manage your
+// account at nestiy.com". It never sells anything, names plans or prices, or links
+// anywhere to buy.
 //
 // Picture: flutter test test/membership_notice_test.dart --update-goldens --dart-define=STATUS_SHOTS=<folder>
 
@@ -148,7 +149,7 @@ void main() {
       await _addItem(tester);
       expect(_saved, 1);
       expect(find.text(title), findsOneWidget);
-      expect(find.textContaining('nestiy.com'), findsNothing);
+      expect(find.text('Manage your account at nestiy.com'), findsOneWidget);
       expect(find.textContaining('Free plan'), findsNothing); // the server's own wording is not shown
       final words = tester.widgetList<Text>(find.byType(Text)).map((t) => (t.data ?? '').toLowerCase()).join(' ');
       for (final w in unwanted) {

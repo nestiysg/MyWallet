@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'app/install_analytics.dart';
 import 'di.dart';
 import 'app_bindings.dart';
 import 'routes/routes.dart';
@@ -9,6 +10,7 @@ import 'shared/services/theme_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await startInstallAnalytics();
 
   // Initialize Dependencies
   await initDependencies();

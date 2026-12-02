@@ -123,7 +123,13 @@ Choose these data types. For **every** one the answers are the same:
 | Other Data | Other Data Types | The bank email alerts' inbox address and app password (stored encrypted), so every phone the user signs in on can check it |
 | Identifiers | User ID | The Nestiy account ID |
 
-Do **not** choose: Location, Contacts, Browsing/Search History, Health, Usage Data, Diagnostics,
+**Plus one more (from version 1.0.3, Firebase Analytics for Google Ads install counting):**
+*Usage Data → Product Interaction*: *Used for:* **Analytics** and **Third-Party Advertising**
+(installs measured for Google Ads). *Linked to the user's identity:* **No**. *Used for tracking:* **No**.
+(Firebase Analytics without the advertising ID, no ad personalisation, no screen tracking: it only
+records the app's first open.)
+
+Do **not** choose: Location, Contacts, Browsing/Search History, Health, other Usage Data, Diagnostics,
 Device ID, Advertising Data, Purchases or Payment Info.
 - Purchases, Payment Info: the app sells nothing and handles no payments.
 - Contacts: the names a transaction is shared with are typed in by the user; the app doesn't read
@@ -131,7 +137,7 @@ Device ID, Advertising Data, Purchases or Payment Info.
 - Emails: the bank email alerts read the user's email on the device. Only the transactions found
   (amount, date, sender, a short extract) are kept with the account, so they're declared above.
 
-**Tracking:** No (no ads, no tracking SDKs, no data brokers). Then **Publish**.
+**Tracking:** No (no ads in the app, no advertising ID, no data brokers; Firebase Analytics only counts installs, not linked to the user). Then **Publish**.
 
 ---
 

@@ -103,5 +103,10 @@
 	<!-- The app reads its own links (app_links), not Flutter's default router. -->
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<!-- Firebase Analytics only counts installs (first_open) for Google Ads: no ad personalisation, no screen tracking. -->
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
+	<key>FirebaseAutomaticScreenReportingEnabled</key>
+	<false/>
 </dict>
 </plist>

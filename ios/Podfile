@@ -1,3 +1,6 @@
+# Firebase Analytics without Apple's advertising ID (no AdSupport, no tracking prompt).
+$FirebaseAnalyticsWithoutAdIdSupport = true
+
 # Uncomment this line to define a global platform for your project
 platform :ios, '16.0'
 

@@ -6,8 +6,13 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 (`api/finance.php`, `api/photos.php`, `api/auth.php`; the website repo is `nestiysg/WebSite`).
 
 - Flutter + GetX. Tabs: Home (Nestiy greeting, cashflow graph and totals), Expenses and Income
-  (that type's finance groups and transactions), Settings. No Firebase: there is no push and no
-  old-account hand-off in this app. Over-budget notifications are local (BudgetAlertService).
+  (that type's finance groups and transactions), Settings. No Firebase except, on iPhone only, Firebase
+  Analytics without the advertising ID (owner, Dec 2026), so Google Ads can count installs from the
+  automatic `first_open` (`lib/app/install_analytics.dart`, `$FirebaseAnalyticsWithoutAdIdSupport`
+  in ios/Podfile, no ad personalisation or screen tracking in Info.plist, deactivated on Android;
+  needs ios/Runner/GoogleService-Info.plist from the owner's Firebase project). No own events, no
+  push, no other Firebase parts, no old-account hand-off. App Privacy: Usage Data → Product
+  Interaction (Analytics, Third-Party Advertising; not linked, not tracking). Over-budget notifications are local (BudgetAlertService).
 - Transactions have a direction (website v92): an expense is "− Spent" by default and can be
   "+ Cash in"; income is "+ Received" or "− Deducted". The reverse is sent as `direction: reverse`
   and stored as a negative amount (`money_direction.dart`).

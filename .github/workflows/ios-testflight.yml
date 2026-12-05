@@ -131,6 +131,9 @@ jobs:
           PL
 
       - name: Build the app
+        env:
+          # Swift Package Manager: Firebase Analytics without Apple's advertising ID (FirebaseAnalyticsCore).
+          FIREBASE_ANALYTICS_WITHOUT_ADID: 'true'
         run: |
           flutter pub get
           # Every upload needs a new build number.

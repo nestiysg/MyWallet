@@ -8,8 +8,10 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - Flutter + GetX. Tabs: Home (Nestiy greeting, cashflow graph and totals), Expenses and Income
   (that type's finance groups and transactions), Settings. No Firebase except, on iPhone only, Firebase
   Analytics without the advertising ID (owner, Dec 2026), so Google Ads can count installs from the
-  automatic `first_open` (`lib/app/install_analytics.dart`, `$FirebaseAnalyticsWithoutAdIdSupport`
-  in ios/Podfile, no ad personalisation or screen tracking in Info.plist, deactivated on Android;
+  automatic `first_open` (`lib/app/install_analytics.dart`; the build uses Swift Package Manager,
+  so `FIREBASE_ANALYTICS_WITHOUT_ADID=true` in ios-testflight.yml picks FirebaseAnalyticsCore, plus
+  `$FirebaseAnalyticsWithoutAdIdSupport` in ios/Podfile for CocoaPods; firebase_core 4.x / analytics 12.x
+  because 5.x's Firebase 13 clashes with google_sign_in_ios's app-check 11, no ad personalisation or screen tracking in Info.plist, deactivated on Android;
   ios/Runner/GoogleService-Info.plist from Firebase project nestiy-6a9d7, in the Runner target). No own events, no
   push, no other Firebase parts, no old-account hand-off. App Privacy: Usage Data → Product
   Interaction (Analytics, Third-Party Advertising; not linked, not tracking). Over-budget notifications are local (BudgetAlertService).

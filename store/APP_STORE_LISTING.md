@@ -1,11 +1,30 @@
 # My Wallet by Nestiy: App Store submission guide
 
 Everything to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
-order. Bundle ID `com.nestiy.mywallet`, **iPhone only**. Version 1.0.0 is approved and live; the
-update is **version 1.0.1**, TestFlight build **22**. It needs nestiy.com
-**website v102** live first (it holds the settings, share links, your share and Owe/Owed).
+order. Bundle ID `com.nestiy.mywallet`, **iPhone only**. Versions 1.0.0 and 1.0.1 are released; the
+update is **version 1.0.2**, TestFlight build **25**.
 
-## Version 1.0.1 (the update): what to change in App Store Connect
+## Version 1.0.2 (the update): what to change in App Store Connect
+
+1. App Store tab → **+** next to "iOS App" → version `1.0.2`.
+2. **What's New in This Version** (paste):
+
+```
+• Carry forward: see what was left over (or overspent) in last month's budget and add it to this month's with one tap, or let it happen automatically every month.
+• When your account reaches a limit, the message now tells you where to manage your account.
+• Small improvements and fixes.
+```
+
+3. Screenshots and artwork: keep the ones from 1.0.1 (nothing to change).
+4. **App Privacy** → Edit, add one data type, then **Publish** before submitting:
+   *Usage Data → Product Interaction*: Used for **Analytics** and **Third-Party Advertising**;
+   Linked to the user's identity **No**; Used for tracking **No**. Everything else stays.
+5. Build: choose build **25**. Review notes: paste the new text in Step 5h (last paragraph changed).
+6. Version Release: "Manually release this version".
+
+## Earlier: version 1.0.1
+
+### Version 1.0.1 (released): what was changed
 
 1. App Store tab → **+** next to "iOS App" → version `1.0.1`.
 2. **What's New in This Version** (paste):
@@ -266,7 +285,7 @@ budget,expense,spending,money,tracker,finance,cashflow,income,bills,savings,plan
 
 ### 5f. Build
 
-Build → **+** → choose build **22** (version 1.0.1). It won't ask about encryption:
+Build → **+** → choose build **25** (version 1.0.2). It won't ask about encryption:
 `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into iOS).
 
 There is no "In-App Purchases and Subscriptions" section to fill in. If App Store Connect shows
@@ -275,7 +294,7 @@ one, leave it empty.
 ### 5g. General App Information
 
 - App icon: from the build.
-- Version: `1.0.1`
+- Version: `1.0.2`
 - Copyright: `2026 Nestiy`
 - Routing app coverage file: none.
 
@@ -302,7 +321,9 @@ Bank email alerts (Settings → Bank email alerts) are optional and off by defau
 
 Sharing (optional): on any transaction, "Share with others" lets the user split it equally, by percentage or by exact amounts between people they name, then sends a private link with the phone's share sheet (Messages, WhatsApp, email…). The link opens a page on nestiy.com showing that transaction, each person's share and its receipt photo, with no sign-in. The user can turn sharing off at any time, which ends the link. Shared groups work the same way inside the app: the group holds its members, and each expense chooses how it's split.
 
-Notifications (over-budget alerts and new bank transactions) are created on the device; there is no push server. There are no ads and no tracking.
+Carry forward (optional): in a budget group, the user can add last month's leftover (or overspend) to this month's budget, by hand or automatically. It changes only the budget figure; no transaction is created.
+
+Notifications (over-budget alerts and new bank transactions) are created on the device; there is no push server. There are no ads in the app and no tracking: the app does not use Apple's advertising identifier and shows no tracking prompt. It includes Firebase Analytics (without the advertising identifier, ad personalisation off) only to count app installs for our Google Ads measurement; this is not linked to the user's identity and is declared in App Privacy and in our Privacy Policy.
 ```
 
 ### 5i. Version Release

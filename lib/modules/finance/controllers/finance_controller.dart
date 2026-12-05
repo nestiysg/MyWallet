@@ -10,6 +10,7 @@ import '../../../shared/widgets/custom_snackbar.dart';
 import '../../home/controllers/nav_controller.dart';
 import '../../finance_items/models/finance_recurring_rule_model.dart';
 import '../../finance_items/models/upcoming_occurrence.dart';
+import '../../finance_items/services/carry_forward_service.dart';
 import '../models/finance_group_model.dart';
 import '../models/finance_group_summary.dart';
 import '../models/finance_period.dart';
@@ -312,7 +313,11 @@ class FinanceController extends GetxController {
     final showSpinner = cached == null;
     try {
       if (showSpinner) isLoading.value = true;
-      if (reload || _groups == null) _groups = await _api.groups();
+      if (reload || _groups == null) {
+        _groups = await _api.groups();
+        // Groups that carry forward automatically: add last cycle's balance first.
+        await CarryForwardService.maybe?.runAuto(_groups!, notify: false);
+      }
       final data = await _load(p, offset, _groups!);
       _cache[key] = data;
       if (_currentKey == key) _apply(data);
@@ -384,10 +389,12 @@ class FinanceController extends GetxController {
             group: group,
             spent: summary.spent[group.id] ?? 0,
             scaledLimit: group.scaledLimitAmount(
-              period: p,
-              periodStart: start,
-              firstTransaction: _firstDates[group.id],
-            ),
+                  period: p,
+                  periodStart: start,
+                  firstTransaction: _firstDates[group.id],
+                ) +
+                // Last cycle's balance carried into this one (CarryForwardService).
+                (group.budgetFitsIn(p) ? CarryForwardService.maybe?.extraFor(group, start) ?? 0 : 0),
             upcoming: upcomingOf(group.id),
             myShare: group.shared ? summary.myShare[group.id] ?? 0 : null,
             isVirtual:

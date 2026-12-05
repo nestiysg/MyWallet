@@ -39,6 +39,15 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   `synced` when it should follow the user to another phone.
 - Group tiles (Expenses/Income tabs) are all the same height: the group's picture fills the tile
   with equal space above and below, the name is one line, no type/budget line.
+- Carry forward (owner, Dec 2026, `CarryForwardService`, `carry_forward_card.dart`): at the top of
+  an expense group whose budget resets (not shared, not closed), last cycle's balance (budget +
+  what was carried into it − spent; left over or over), "Add to this month" (Undo) and a switch to
+  carry forward automatically every cycle (done when the app starts and when groups load). It
+  changes the budget only, never adds a transaction (cashflow stays true): amounts per
+  "groupId|cycle start" in `finance_carry_forward`, auto groups in `finance_carry_forward_auto`,
+  both kept with the account. A view gets the carry into the cycle it starts on (carries inside a
+  longer view cancel out); views shorter than the cycle get none. An overspend lowers the budget
+  at most to 0. Budget alarms use the carried budget.
 - Groups can be closed (lock button on the card): shown grey, no budget alarms, hidden from new
   transactions; the "closed" chip above the groups shows/hides them (`finance_show_closed_groups`).
 - Shared groups (website v92, `lib/modules/shared_groups/`, finance.php `shared_*`): the group only
@@ -94,6 +103,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   and uploads it to the Internal testing track with PLAY_SERVICE_ACCOUNT_JSON (without it the AAB is
   only an artifact; the first upload is by hand). versionCode = 1000 + run number. Play images:
   `store/appstore/android/` (1080 × 2160, Android status bar), `store/play/` (icon, feature graphic).
+- `.github/workflows/tests.yml` runs `flutter analyze` and `flutter test` on every push (no build,
+  no upload).
 - Uploads to TestFlight only with the owner's approval each time (the workflow runs from the Actions
   tab or a testflight-* tag, never on push). Secrets: same Apple certificate and App Store Connect
   key as My Grocery, plus an App Store profile for `com.nestiy.mywallet`.

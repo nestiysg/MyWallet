@@ -10,6 +10,7 @@ import '../../finance/models/finance_group_model.dart';
 import '../controllers/finance_items_controller.dart';
 import '../models/finance_item_model.dart';
 import '../models/upcoming_entry.dart';
+import '../widgets/carry_forward_card.dart';
 import '../widgets/finance_budget_banner.dart';
 import '../widgets/finance_item_row.dart';
 import '../widgets/finance_item_search_field.dart';
@@ -175,6 +176,7 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                           'Each day starts with its total. Tap a transaction to edit it, or swipe '
                           'left to delete. The repeat icon at the top lists your recurring ones.',
                     ),
+                    const CarryForwardCard(),
                     const FinanceBudgetBanner(),
                     Obx(() {
                       final details = controller.shared.value;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -11,6 +13,7 @@ import '../../finance/controllers/finance_controller.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../../finance/models/finance_group_summary.dart';
 import '../models/finance_item_model.dart';
+import '../services/carry_forward_service.dart';
 import '../models/upcoming_entry.dart';
 import '../models/upcoming_occurrence.dart';
 import '../../auth/services/auth_service.dart';
@@ -38,6 +41,10 @@ class FinanceItemsController extends GetxController {
   final searchQuery = ''.obs;
 
   final group = Rxn<FinanceGroupModel>();
+
+  /// Last cycle's balance for the carry-forward card (budget groups that reset).
+  final carry = Rxn<CarryForwardState>();
+  final carryBusy = false.obs;
 
   /// A shared group's people, balances and how to settle up.
   final shared = Rxn<SharedGroupDetails>();
@@ -88,7 +95,10 @@ class FinanceItemsController extends GetxController {
   // transaction, for All), or worked out here until that has loaded.
   double scaledLimit(FinanceGroupModel g) =>
       budgetSummary?.scaledLimit ??
-      g.scaledLimitAmount(period: selectedPeriod, periodStart: _selectedRange.$1);
+      g.scaledLimitAmount(period: selectedPeriod, periodStart: _selectedRange.$1) +
+          (g.budgetFitsIn(selectedPeriod)
+              ? CarryForwardService.maybe?.extraFor(g, _selectedRange.$1) ?? 0
+              : 0);
 
   /// This group's card on the Expenses or Income tab, with its real budget and
   /// warning state (see FinanceGroupSummary). Null until it has loaded.
@@ -182,6 +192,7 @@ class FinanceItemsController extends GetxController {
       if (group.value?.shared ?? false) await fetchShared();
       periodSpent.value = page.total;
       periodCount.value = page.count;
+      unawaited(fetchCarry());
     } catch (_) {
       // Keep previous values if the summary fails to load.
     } finally {
@@ -310,6 +321,46 @@ class FinanceItemsController extends GetxController {
       fetchGroupSummary(),
       fetchUpcomingItems(),
     ]);
+  }
+
+  /// Loads last cycle's balance (and adds it first when the group carries forward automatically).
+  Future<void> fetchCarry() async {
+    final g = group.value;
+    final service = CarryForwardService.maybe;
+    if (g == null || service == null || !CarryForwardService.appliesTo(g)) {
+      carry.value = null;
+      return;
+    }
+    try {
+      await service.runAuto([g]);
+      carry.value = await service.state(g);
+    } catch (_) {
+      // Offline: no card this time.
+    }
+  }
+
+  /// "Add to this month": last month's balance goes onto this month's budget.
+  Future<void> addCarry() => _carryAction((s, g) => s.add(g, carry.value!));
+
+  /// Takes it back off.
+  Future<void> undoCarry() => _carryAction((s, g) => s.undo(g, carry.value!));
+
+  /// Carry forward automatically every cycle.
+  Future<void> setCarryAuto(bool on) => _carryAction((s, g) => s.setAuto(g, on));
+
+  Future<void> _carryAction(Future<void> Function(CarryForwardService, FinanceGroupModel) action) async {
+    final g = group.value;
+    final service = CarryForwardService.maybe;
+    if (g == null || service == null || carry.value == null || carryBusy.value) return;
+    carryBusy.value = true;
+    try {
+      await action(service, g);
+      carry.value = await service.state(g);
+    } catch (_) {
+      customSnackBar(text: 'Couldn’t update the budget. Please try again.', type: SnackBarType.error);
+    } finally {
+      carryBusy.value = false;
+    }
   }
 
   void onEditGroupTap() {

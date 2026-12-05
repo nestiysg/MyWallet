@@ -5,6 +5,7 @@ import 'shared/services/storage_service.dart';
 import 'shared/services/theme_service.dart';
 import 'shared/services/tips_service.dart';
 import 'shared/services/cloud_settings_service.dart';
+import 'modules/finance_items/services/carry_forward_service.dart';
 import 'shared/services/data_change_service.dart';
 import 'shared/services/budget_alert_service.dart';
 import 'shared/services/holiday_service.dart';
@@ -44,6 +45,9 @@ Future<void> initDependencies() async {
   // The quick labels above a transaction's info (the user's own, saved with the account).
   Get.put<QuickLabelsService>(QuickLabelsService().init(), permanent: true);
 
+  // Carry forward: last cycle's budget balance into this cycle (kept with the account).
+  final carry = Get.put<CarryForwardService>(CarryForwardService().init(), permanent: true);
+
   // Over-budget notifications (needs the API and the signed-in account)
   await Get.putAsync<BudgetAlertService>(
     () => BudgetAlertService().init(),
@@ -58,7 +62,10 @@ Future<void> initDependencies() async {
   );
   if (auth.user.value != null) {
     // The account's settings first (a new phone gets its bank email alerts), then the inbox.
-    cloud.sync().whenComplete(bankMail.check);
+    cloud.sync().whenComplete(() {
+      bankMail.check();
+      carry.runAutoAll();
+    });
   }
 
   // Shared groups: invitation links, and what the other members added

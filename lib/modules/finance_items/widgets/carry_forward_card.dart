@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
+import '../../../shared/widgets/custom_button.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/finance_items_controller.dart';
 import '../services/carry_forward_service.dart';
@@ -17,11 +18,11 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
     return Obx(() {
       final s = controller.carry.value;
       final group = controller.group.value;
-      if (s == null || group == null) return const SizedBox.shrink();
+      // Only on the latest period, viewed by the group's own cycle.
+      if (s == null || group == null || !controller.carryVisible) return const SizedBox.shrink();
       final service = CarryForwardService.maybe;
       final auto = service?.auto.contains(group.id) ?? false;
       final busy = controller.carryBusy.value;
-      final f = s.frequency;
       final money = NumberFormat('#,##0.00');
       String amount(double v) => '${group.currency} ${money.format(v.abs())}';
 
@@ -35,10 +36,10 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
       final status = carried == null
           ? null
           : carried == 0
-          ? 'Nothing to add to ${f.thisCycle}’s budget'
+          ? 'Nothing to add to ${s.thisName}’s budget'
           : carried > 0
-          ? 'Added ${amount(carried)} to ${f.thisCycle}’s budget${auto ? ' automatically' : ''}'
-          : 'Took ${amount(carried)} off ${f.thisCycle}’s budget${auto ? ' automatically' : ''}';
+          ? 'Added ${amount(carried)} to ${s.thisName}’s budget${auto ? ' automatically' : ''}'
+          : 'Took ${amount(carried)} off ${s.thisName}’s budget${auto ? ' automatically' : ''}';
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -62,7 +63,7 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${f.lastCycle}’s balance',
+                          '${s.lastName} balance',
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
                         ),
                         const SizedBox(height: 2),
@@ -81,16 +82,9 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
                   ),
                   const SizedBox(width: 8),
                   if (carried == null)
-                    FilledButton(
-                      key: const Key('carry-forward-add'),
+                    _AddButton(
+                      label: 'Add to ${s.thisName}',
                       onPressed: busy || s.balance == 0 ? null : controller.addCarry,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.primaryColor,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        minimumSize: const Size(0, 36),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text('Add to ${f.thisCycle}', style: const TextStyle(fontWeight: FontWeight.w700)),
                     )
                   else if (!auto)
                     TextButton(
@@ -110,7 +104,7 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Carry forward automatically ${f.everyCycle}',
+                      'Carry forward automatically ${s.everyCycle}',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textColor),
                     ),
                   ),
@@ -127,5 +121,39 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
         ),
       );
     });
+  }
+}
+
+/// Green like the + button at the bottom of the page (CustomButton.gradient).
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(12);
+    return Opacity(
+      opacity: onPressed == null ? 0.5 : 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: CustomButton.gradient, borderRadius: radius),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: const Key('carry-forward-add'),
+            borderRadius: radius,
+            onTap: onPressed,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              child: Text(
+                label,
+                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -12,6 +12,7 @@ import '../../../shared/widgets/custom_snackbar.dart';
 import '../../finance/controllers/finance_controller.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../../finance/models/finance_group_summary.dart';
+import '../../finance/models/finance_period.dart';
 import '../models/finance_item_model.dart';
 import '../services/carry_forward_service.dart';
 import '../models/upcoming_entry.dart';
@@ -321,6 +322,20 @@ class FinanceItemsController extends GetxController {
       fetchGroupSummary(),
       fetchUpcomingItems(),
     ]);
+  }
+
+  /// The carry-forward card shows only on the latest period, viewed by the
+  /// group's own cycle (a monthly budget under Monthly, this month).
+  bool get carryVisible {
+    final g = group.value;
+    final fc = _financeController;
+    if (g == null || fc == null || fc.periodOffset.value != 0) return false;
+    return switch (g.resetFrequency) {
+      BudgetResetFrequency.weekly => fc.period.value == FinancePeriod.weekly,
+      BudgetResetFrequency.monthly => fc.period.value == FinancePeriod.monthly,
+      BudgetResetFrequency.yearly => fc.period.value == FinancePeriod.yearly,
+      _ => false,
+    };
   }
 
   /// Loads last cycle's balance (and adds it first when the group carries forward automatically).

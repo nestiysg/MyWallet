@@ -43,13 +43,16 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   with equal space above and below, the name is one line, no type/budget line.
 - Carry forward (owner, Dec 2026, `CarryForwardService`, `carry_forward_card.dart`): at the top of
   an expense group whose budget resets (not shared, not closed), last cycle's balance (budget +
-  what was carried into it − spent; left over or over), "Add to this month" (Undo) and a switch to
+  what was carried into it − spent; left over or over), named by month ("November balance",
+  "Add to December", green like the + button), Undo, and a switch to
   carry forward automatically every cycle (done when the app starts and when groups load). It
   changes the budget only, never adds a transaction (cashflow stays true): amounts per
   "groupId|cycle start" in `finance_carry_forward`, auto groups in `finance_carry_forward_auto`,
   both kept with the account. A view gets the carry into the cycle it starts on (carries inside a
   longer view cancel out); views shorter than the cycle get none. An overspend lowers the budget
   at most to 0. Budget alarms use the carried budget.
+  The card shows only on the latest period viewed by the group's own cycle (a monthly budget under
+  Monthly, this month; not Yearly, not earlier months; daily budgets have no view, so no card).
 - Groups can be closed (lock button on the card): shown grey, no budget alarms, hidden from new
   transactions; the "closed" chip above the groups shows/hides them (`finance_show_closed_groups`).
 - Shared groups (website v92, `lib/modules/shared_groups/`, finance.php `shared_*`): the group only

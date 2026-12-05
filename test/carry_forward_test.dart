@@ -124,4 +124,18 @@ void main() {
     await service.setAuto(g, false);
     expect(service.isAuto('g1'), isFalse);
   });
+
+  test('the card names the months: last month and this one', () {
+    CarryForwardState st(DateTime prev, DateTime cur, [BudgetResetFrequency f = BudgetResetFrequency.monthly]) =>
+        CarryForwardState(frequency: f, previousStart: prev, currentStart: cur, balance: 0);
+    final nov = st(DateTime(2026, 11), DateTime(2026, 12));
+    expect(nov.lastName, 'November');
+    expect(nov.thisName, 'December');
+    final dec = st(DateTime(2025, 12), DateTime(2026, 1));
+    expect(dec.lastName, 'December 2025');
+    expect(dec.thisName, 'January 2026');
+    final year = st(DateTime(2025), DateTime(2026), BudgetResetFrequency.yearly);
+    expect(year.lastName, '2025');
+    expect(st(DateTime(2026, 11, 23), DateTime(2026, 11, 30), BudgetResetFrequency.weekly).lastName, 'Week of 23 Nov');
+  });
 }

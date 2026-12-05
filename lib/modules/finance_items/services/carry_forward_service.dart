@@ -196,23 +196,33 @@ class CarryForwardService extends GetxService {
   }
 }
 
-/// "Last month" / "this month" for the card.
-extension CarryForwardWords on BudgetResetFrequency {
-  String get lastCycle => switch (this) {
-    BudgetResetFrequency.daily => 'Yesterday',
-    BudgetResetFrequency.weekly => 'Last week',
-    BudgetResetFrequency.yearly => 'Last year',
-    _ => 'Last month',
-  };
+/// Names of the cycles for the card: "November", "December" for a monthly
+/// budget; "Week of 24 Nov", "this week"; "2025", "2026".
+extension CarryForwardWords on CarryForwardState {
+  String _name(DateTime start, {required bool current}) {
+    switch (frequency) {
+      case BudgetResetFrequency.weekly:
+        return current ? 'this week' : 'Week of ${DateFormat('d MMM').format(start)}';
+      case BudgetResetFrequency.yearly:
+        return '${start.year}';
+      case BudgetResetFrequency.daily:
+        return current ? 'today' : DateFormat('d MMM').format(start);
+      default:
+        // The year too when last month was in another year (December 2025 → January).
+        return previousStart.year != currentStart.year
+            ? DateFormat('MMMM y').format(start)
+            : DateFormat('MMMM').format(start);
+    }
+  }
 
-  String get thisCycle => switch (this) {
-    BudgetResetFrequency.daily => 'today',
-    BudgetResetFrequency.weekly => 'this week',
-    BudgetResetFrequency.yearly => 'this year',
-    _ => 'this month',
-  };
+  /// Last cycle: "November".
+  String get lastName => _name(previousStart, current: false);
 
-  String get everyCycle => switch (this) {
+  /// This cycle: "December".
+  String get thisName => _name(currentStart, current: true);
+
+  /// "every month".
+  String get everyCycle => switch (frequency) {
     BudgetResetFrequency.daily => 'every day',
     BudgetResetFrequency.weekly => 'every week',
     BudgetResetFrequency.yearly => 'every year',

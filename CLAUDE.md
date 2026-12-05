@@ -10,7 +10,7 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   Analytics without the advertising ID (owner, Dec 2026), so Google Ads can count installs from the
   automatic `first_open` (`lib/app/install_analytics.dart`, `$FirebaseAnalyticsWithoutAdIdSupport`
   in ios/Podfile, no ad personalisation or screen tracking in Info.plist, deactivated on Android;
-  needs ios/Runner/GoogleService-Info.plist from the owner's Firebase project). No own events, no
+  ios/Runner/GoogleService-Info.plist from Firebase project nestiy-6a9d7, in the Runner target). No own events, no
   push, no other Firebase parts, no old-account hand-off. App Privacy: Usage Data → Product
   Interaction (Analytics, Third-Party Advertising; not linked, not tracking). Over-budget notifications are local (BudgetAlertService).
 - Transactions have a direction (website v92): an expense is "− Spent" by default and can be

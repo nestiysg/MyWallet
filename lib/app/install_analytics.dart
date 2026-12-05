@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 /// `first_open` event, which Google Ads counts as an app install (owner, Dec 2026).
 /// Nothing else: no own events, no screen tracking, no advertising ID
 /// (`FirebaseAnalyticsWithoutAdIdSupport` in ios/Podfile, flags in Info.plist).
-/// Needs ios/Runner/GoogleService-Info.plist; without it the app runs as before.
+/// Reads ios/Runner/GoogleService-Info.plist (Firebase project nestiy-6a9d7); if Firebase fails, the app runs as before.
 Future<void> startInstallAnalytics() async {
   if (kIsWeb || !Platform.isIOS) return;
   try {

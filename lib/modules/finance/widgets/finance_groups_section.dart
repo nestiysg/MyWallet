@@ -279,7 +279,7 @@ class _GroupCard extends StatelessWidget {
                         Icon(Icons.group_rounded, size: 16, color: AppTheme.primaryColor),
                         const SizedBox(width: 4),
                       ],
-                      Flexible(
+                      Expanded(
                         child: Text(
                           summary.group.name,
                           maxLines: 1,
@@ -296,7 +296,6 @@ class _GroupCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Icon(Icons.warning_amber_rounded, color: AppTheme.warningAccentStrong, size: 17),
                       ],
-                      const Spacer(),
                       // The lock on the name's line, so the bar below runs the tile's full width.
                       _CloseButton(
                         closed: closed,

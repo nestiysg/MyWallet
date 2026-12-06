@@ -22,10 +22,7 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppTheme.backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: AppTheme.glass(radius: 14),
       child: Obx(
         () => Row(
           children: _labels.entries.map((entry) {
@@ -40,14 +37,15 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
                   decoration: BoxDecoration(
                     // A solid deep-green pill (white text 5:1), so the chosen period
                     // stands out in the dark theme as well as the light one.
-                    color: selected ? const Color(0xFF2E7D32) : Colors.transparent,
+                    // Glossy green, dark enough at both ends for white text.
+                    gradient: selected ? AppTheme.selectedGloss : null,
                     borderRadius: BorderRadius.circular(9),
                     boxShadow: selected
                         ? [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
+                              color: const Color(0xFF2E7D32).withValues(alpha: 0.35),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
                             ),
                           ]
                         : null,

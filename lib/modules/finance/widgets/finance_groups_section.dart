@@ -252,17 +252,7 @@ class _GroupCard extends StatelessWidget {
         height: _tileHeight,
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(_tilePadding),
-        decoration: BoxDecoration(
-          color: AppTheme.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppTheme.glass(radius: 16),
         child: Row(
           children: [
             AspectRatio(
@@ -501,17 +491,7 @@ class FinanceGroupsSectionShimmer extends StatelessWidget {
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
+              decoration: AppTheme.glass(radius: 16),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

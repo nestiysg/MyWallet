@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 import '../../routes/app_routes.dart';
 import '../../shared/widgets/custom_button.dart';
+import '../../shared/widgets/glass_background.dart';
 import '../../theme/theme.dart';
 import '../dashboard/pages/dashboard_page.dart';
 import '../finance/models/finance_group_model.dart';
@@ -66,20 +67,25 @@ class HomePage extends GetView<NavController> {
                     ? 'Add expense'
                     : 'Add income',
               ),
-        body: KeyedSubtree(
-          key: ValueKey(selectedIndex),
-          child: _buildTabPage(selectedIndex),
-        ),
-        // A thin line above the tabs instead of a shadow.
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: AppTheme.dividerColor.withValues(alpha: 0.7),
-              ),
-            ),
+        body: GlassBackground(
+          child: KeyedSubtree(
+            key: ValueKey(selectedIndex),
+            child: _buildTabPage(selectedIndex),
           ),
-          child: BottomNavigationBar(
+        ),
+        // A floating glass bar for the tabs.
+        bottomNavigationBar: Container(
+          color: AppTheme.backgroundColor,
+          child: SafeArea(
+            top: false,
+            minimum: const EdgeInsets.only(bottom: 8),
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              decoration: AppTheme.glass(radius: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: BottomNavigationBar(
+            backgroundColor: Colors.transparent,
             elevation: 0,
             currentIndex: selectedIndex,
             onTap: (index) {
@@ -116,6 +122,9 @@ class HomePage extends GetView<NavController> {
                 label: item.label,
               );
             }).toList(),
+                ),
+              ),
+            ),
           ),
         ),
       );

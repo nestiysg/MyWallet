@@ -23,10 +23,7 @@ class FinanceSummaryShimmer extends StatelessWidget {
         ),
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: AppTheme.white,
-            borderRadius: BorderRadius.circular(24),
-          ),
+          decoration: AppTheme.glass(radius: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

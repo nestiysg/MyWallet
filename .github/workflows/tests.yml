@@ -5,6 +5,11 @@ on:
   push:
     branches: [main, 'claude/**']
   workflow_dispatch:
+    inputs:
+      shots:
+        description: 'Also render the app screens (store/raw) as an artifact'
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -22,3 +27,11 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Tests
         run: flutter test
+      - name: App screens
+        if: ${{ inputs.shots }}
+        run: flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STORE_SHOTS=../shots
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.shots }}
+        with:
+          name: app-screens
+          path: shots/

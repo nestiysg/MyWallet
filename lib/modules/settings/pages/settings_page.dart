@@ -88,12 +88,7 @@ class SettingsPage extends GetView<SettingsController> {
                       const _BudgetAlertsSwitch(),
                       const SizedBox(height: 12),
                       Container(
-                        decoration: BoxDecoration(
-                          color: AppTheme.white,
-                          borderRadius: BorderRadius.circular(
-                            AppConstants.defaultBorderRadius,
-                          ),
-                        ),
+                        decoration: AppTheme.glass(radius: AppConstants.defaultBorderRadius),
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppConstants.defaultPadding,
                         ),
@@ -108,19 +103,7 @@ class SettingsPage extends GetView<SettingsController> {
                       const _SectionTitle(title: 'INFORMATION & SUPPORT'),
                       const SizedBox(height: 12),
                       Container(
-                        decoration: BoxDecoration(
-                          color: AppTheme.white,
-                          borderRadius: BorderRadius.circular(
-                            AppConstants.defaultBorderRadius,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
+                        decoration: AppTheme.glass(radius: AppConstants.defaultBorderRadius),
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppConstants.defaultPadding,
                         ),
@@ -192,17 +175,7 @@ class _BudgetAlertsSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final alerts = Get.find<BudgetAlertService>();
     return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppTheme.glass(radius: AppConstants.defaultBorderRadius),
       padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.defaultPadding,
         vertical: 8,
@@ -291,17 +264,7 @@ class _PersonalIdentityCard extends StatelessWidget {
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(AppConstants.defaultPadding),
-          decoration: BoxDecoration(
-            color: AppTheme.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+          decoration: AppTheme.glass(radius: 12),
           child: Row(
             children: [
               Expanded(
@@ -372,17 +335,7 @@ class _ThemeChooser extends StatelessWidget {
     final themes = Get.find<ThemeService>();
     return Container(
       padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppTheme.glass(radius: AppConstants.defaultBorderRadius),
       child: Obx(
         () => Row(
           children: [

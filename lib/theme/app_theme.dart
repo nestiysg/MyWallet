@@ -32,7 +32,7 @@ class AppTheme {
 
   // Light palette
   static const _lightSurface = Color(0xFFFFFFFF);
-  static const _lightBackground = Color(0xFFFAFAFA);
+  static const _lightBackground = Color(0xFFF4F7F5);
   static const _lightText = Color(0xFF212121);
   static const _lightGrey = Color(0xFF64748B);
   static const _lightGreyTint1 = Color(0xFF94A3B8);
@@ -41,7 +41,7 @@ class AppTheme {
 
   // Dark palette: warm, slightly green-tinted greys so Nestiy's glow stands out.
   static const _darkSurface = Color(0xFF1C211E);
-  static const _darkBackground = Color(0xFF121614);
+  static const _darkBackground = Color(0xFF111614);
   static const _darkText = Color(0xFFECEFEC);
   static const _darkGrey = Color(0xFFA7B2AA);
   static const _darkGreyTint1 = Color(0xFF7F8B83);
@@ -105,6 +105,42 @@ class AppTheme {
   /// A pale tint of [color] for highlight boxes, readable in both themes.
   static Color soft(Color color, [double lightAlpha = 0.12]) =>
       color.withValues(alpha: isDark ? lightAlpha + 0.10 : lightAlpha);
+
+  /// The glassy card (owner, Dec 2026): a soft light-to-dark sheen, a thin
+  /// bright edge and a soft shadow over the calm background
+  /// (GlassBackground). No blur, so it costs nothing to draw.
+  static BoxDecoration glass({double radius = 16}) => BoxDecoration(
+    borderRadius: BorderRadius.circular(radius),
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: isDark
+          ? const [Color(0xFF27312C), Color(0xFF1A201D)]
+          : const [Color(0xFFFFFFFF), Color(0xFFF6FAF7)],
+    ),
+    border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.white),
+    boxShadow: [
+      BoxShadow(
+        color: isDark ? Colors.black.withValues(alpha: 0.35) : const Color(0xFF1E5032).withValues(alpha: 0.09),
+        blurRadius: 24,
+        offset: const Offset(0, 8),
+      ),
+    ],
+  );
+
+  /// Glossy green for selected tabs and main buttons (like the + button).
+  static const glossyGreen = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF7BD893), Color(0xFF2E7D32)],
+  );
+
+  /// The selected period pill: glossy, but dark enough for white text.
+  static const selectedGloss = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF43A047), Color(0xFF2E7D32)],
+  );
 
   static ThemeData get lightTheme => _build(Brightness.light);
   static ThemeData get darkTheme => _build(Brightness.dark);

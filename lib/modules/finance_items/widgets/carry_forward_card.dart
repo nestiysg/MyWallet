@@ -70,11 +70,7 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
         child: Container(
           key: const Key('carry-forward-card'),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: AppTheme.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.dividerColor),
-          ),
+          decoration: AppTheme.glass(radius: 16),
           // The text part has the budget card's shape (two lines, then 10 + 6 px where
           // that card has its bar), so both cards are the same height; the two buttons
           // share that height on the right.

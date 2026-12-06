@@ -10,6 +10,7 @@ import '../../finance/models/finance_group_model.dart';
 import '../controllers/finance_items_controller.dart';
 import '../models/finance_item_model.dart';
 import '../models/upcoming_entry.dart';
+import '../../../shared/widgets/glass_background.dart';
 import '../widgets/carry_forward_card.dart';
 import '../widgets/finance_budget_banner.dart';
 import '../widgets/finance_item_row.dart';
@@ -156,7 +157,8 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
           onPressed: controller.onAddItemTap,
           tooltip: 'Add transaction',
         ),
-        body: Column(
+        body: GlassBackground(
+          child: Column(
           children: [
             FinanceItemSearchField(
               controller: controller.searchController,
@@ -293,6 +295,7 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
               }),
             ),
           ],
+        ),
         ),
       ),
     );

@@ -12,8 +12,10 @@ import 'package:my_wallet/shared/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Controller extends FinanceItemsController {
+  // No group page arguments or API here, so not the real onInit.
+  // ignore: must_call_super
   @override
-  void onInit() {} // no group page arguments or API here
+  void onInit() {}
 
   @override
   bool get carryVisible => true;

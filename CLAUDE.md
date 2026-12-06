@@ -11,7 +11,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   automatic `first_open` (`lib/app/install_analytics.dart`; the build uses Swift Package Manager,
   so `FIREBASE_ANALYTICS_WITHOUT_ADID=true` in ios-testflight.yml picks FirebaseAnalyticsCore, plus
   `$FirebaseAnalyticsWithoutAdIdSupport` in ios/Podfile for CocoaPods; firebase_core 4.x / analytics 12.x
-  because 5.x's Firebase 13 clashes with google_sign_in_ios's app-check 11, no ad personalisation or screen tracking in Info.plist, deactivated on Android;
+  because 5.x's Firebase 13 clashes with google_sign_in_ios's app-check 11, no ad personalisation or screen tracking in Info.plist, deactivated on Android, where the AD_ID and AdServices permissions are removed in the manifest
+  (Play Console says no advertising ID);
   ios/Runner/GoogleService-Info.plist from Firebase project nestiy-6a9d7, in the Runner target). No own events, no
   push, no other Firebase parts, no old-account hand-off. App Privacy: Usage Data → Product
   Interaction (Analytics, Third-Party Advertising; not linked, not tracking). Over-budget notifications are local (BudgetAlertService).

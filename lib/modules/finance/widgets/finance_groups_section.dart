@@ -296,9 +296,15 @@ class _GroupCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Icon(Icons.warning_amber_rounded, color: AppTheme.warningAccentStrong, size: 17),
                       ],
+                      const Spacer(),
+                      // The lock on the name's line, so the bar below runs the tile's full width.
+                      _CloseButton(
+                        closed: closed,
+                        onTap: () => controller.setGroupClosed(summary.group, !closed),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       Flexible(
@@ -350,11 +356,6 @@ class _GroupCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            // The lock in the middle of the tile's right side.
-            _CloseButton(
-              closed: closed,
-              onTap: () => controller.setGroupClosed(summary.group, !closed),
-            ),
           ],
         ),
       ),
@@ -386,7 +387,7 @@ class _CloseButton extends StatelessWidget {
     return IconButton(
       tooltip: closed ? 'Open group' : 'Close group',
       visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 28),
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
       padding: EdgeInsets.zero,
       onPressed: onTap,
       icon: Icon(

@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _FakeApi extends FinanceApi {
   _FakeApi(this.groupList);
   final List<FinanceGroupModel> groupList;
-  final items = <FinanceItemModel>[];
+  final stored = <FinanceItemModel>[];
   var _next = 0;
 
   FinanceItemModel _item(DateTime date, double amount, String? note) => FinanceItemModel.fromJson({
@@ -29,7 +29,7 @@ class _FakeApi extends FinanceApi {
     'isRecurring': false,
   });
 
-  void spend(DateTime date, double amount) => items.add(_item(date, amount, 'Lunch'));
+  void spend(DateTime date, double amount) => stored.add(_item(date, amount, 'Lunch'));
 
   @override
   Future<List<FinanceGroupModel>> groups() async => groupList;
@@ -44,7 +44,7 @@ class _FakeApi extends FinanceApi {
     int offset = 0,
     int limit = 20,
   }) async {
-    final found = items
+    final found = stored
         .where((i) => !i.date.isBefore(start!) && !i.date.isAfter(end!))
         .where((i) => q.isEmpty || (i.note ?? '').toLowerCase().startsWith(q.toLowerCase()))
         .toList();
@@ -69,12 +69,12 @@ class _FakeApi extends FinanceApi {
     Map<String, dynamic>? split,
   }) async {
     final item = _item(date, reversed ? -amount : amount, note);
-    items.add(item);
+    stored.add(item);
     return item;
   }
 
   @override
-  Future<void> deleteItem(String id, {bool stopRecurring = false}) async => items.removeWhere((i) => i.id == id);
+  Future<void> deleteItem(String id, {bool stopRecurring = false}) async => stored.removeWhere((i) => i.id == id);
 }
 
 FinanceGroupModel _group({
@@ -126,7 +126,7 @@ void main() {
     expect(s.isCarried, isFalse);
 
     await service.add(g, s);
-    final added = api.items.last;
+    final added = api.stored.last;
     expect(added.amount, -120); // cash in
     expect(added.note, startsWith('Carried forward from '));
     final today = DateTime.now();
@@ -137,7 +137,7 @@ void main() {
     expect(after.carried, 120);
 
     await service.undo(after);
-    expect(api.items.where((i) => (i.note ?? '').startsWith('Carried')), isEmpty);
+    expect(api.stored.where((i) => (i.note ?? '').startsWith('Carried')), isEmpty);
     expect((await service.state(g))!.isCarried, isFalse);
   });
 
@@ -148,7 +148,7 @@ void main() {
     final s = (await service.state(g))!;
     expect(s.balance, -30);
     await service.add(g, s);
-    expect(api.items.last.amount, 30);
+    expect(api.stored.last.amount, 30);
     expect((await service.state(g))!.carried, -30);
   });
 
@@ -156,7 +156,7 @@ void main() {
     final g = _group();
     final api = _FakeApi([g])
       ..spend(inPrevious, 550)
-      ..items.add(FinanceItemModel.fromJson({
+      ..stored.add(FinanceItemModel.fromJson({
         'id': 'c0', 'itemCode': 'FTX-c0', 'type': 'expenses', 'groupId': 'g1', 'groupName': 'Food',
         'currency': 'SGD', 'amount': -100, 'note': 'Carried forward from earlier',
         'date': previous.add(const Duration(hours: 12)).millisecondsSinceEpoch, 'isRecurring': false,
@@ -170,14 +170,14 @@ void main() {
     final api = _FakeApi([g])..spend(inPrevious, 300);
     service.api = api;
     await service.setAuto(g, true);
-    final carries = api.items.where((i) => (i.note ?? '').startsWith('Carried')).toList();
+    final carries = api.stored.where((i) => (i.note ?? '').startsWith('Carried')).toList();
     expect(carries, hasLength(1));
     expect(carries.single.amount, -200);
     expect(DateTime(carries.single.date.year, carries.single.date.month, carries.single.date.day), current);
     expect(Get.find<StorageService>().getStringList(CarryForwardService.autoKey), ['g1']);
 
     await service.runAutoAll();
-    expect(api.items.where((i) => (i.note ?? '').startsWith('Carried')), hasLength(1));
+    expect(api.stored.where((i) => (i.note ?? '').startsWith('Carried')), hasLength(1));
 
     await service.setAuto(g, false);
     expect(service.isAuto('g1'), isFalse);

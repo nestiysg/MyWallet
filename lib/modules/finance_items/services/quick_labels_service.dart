@@ -70,6 +70,19 @@ class QuickLabelsService extends GetxService {
   final expenses = <QuickLabel>[...defaultExpenses].obs;
   final income = <QuickLabel>[...defaultIncome].obs;
 
+  /// The quick label a transaction's note starts with ("Baby" or "Baby · milk"), if any.
+  QuickLabel? labelOf(String? note, FinanceGroupType type) {
+    final text = (note ?? '').trim();
+    if (text.isEmpty) return null;
+    QuickLabel? best;
+    for (final p in [...of(type), ...of(type == FinanceGroupType.income ? FinanceGroupType.expenses : FinanceGroupType.income)]) {
+      if (text == p.label || text.startsWith('${p.label} · ')) {
+        if (best == null || p.label.length > best.label.length) best = p;
+      }
+    }
+    return best;
+  }
+
   RxList<QuickLabel> of(FinanceGroupType type) => type == FinanceGroupType.income ? income : expenses;
 
   StorageService get _storage => Get.find<StorageService>();

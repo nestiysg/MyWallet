@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../../api/photo_api.dart';
 import '../../../theme/app_theme.dart';
+import '../../finance/models/finance_category.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../models/finance_item_model.dart';
 import '../models/money_direction.dart';
+import '../services/quick_labels_service.dart';
 
 String _money(double amount, String currency) =>
     '$currency ${NumberFormat('#,##0.00').format(amount)}';
@@ -33,6 +37,13 @@ class FinanceItemRow extends StatelessWidget {
     BudgetResetFrequency.yearly: 'Yearly',
   };
 
+  /// The picture of the quick label the note starts with ("Baby · milk" → Baby's icon).
+  String? get _labelIcon {
+    if (!Get.isRegistered<QuickLabelsService>()) return null;
+    final label = Get.find<QuickLabelsService>().labelOf(item.note, item.type);
+    return label == null ? null : FinanceCategory.fromId(label.icon)?.assetPath;
+  }
+
   @override
   Widget build(BuildContext context) {
     final moneyIn = isMoneyIn(item.type, item.amount);
@@ -52,7 +63,7 @@ class FinanceItemRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Thumbnail(billUrl: item.billUrl),
+          _Thumbnail(billUrl: item.billUrl, labelIcon: _labelIcon),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -191,9 +202,12 @@ class FinanceItemRow extends StatelessWidget {
 /// Bill photo thumbnail, falling back to a receipt icon when no
 /// bill was attached (or it fails to load).
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.billUrl});
+  const _Thumbnail({required this.billUrl, this.labelIcon});
 
   final String? billUrl;
+
+  /// The quick label's picture, shown when there's no bill photo.
+  final String? labelIcon;
 
   static const double _size = 52;
 
@@ -205,7 +219,7 @@ class _Thumbnail extends StatelessWidget {
       child: Container(
         width: _size,
         height: _size,
-        color: AppTheme.backgroundColor,
+        decoration: AppTheme.glassInset(radius: 12),
         child: hasBill
             ? Image.network(
                 billUrl!,
@@ -232,6 +246,12 @@ class _Thumbnail extends StatelessWidget {
   }
 
   Widget _placeholder() {
+    if (labelIcon case final icon?) {
+      return Padding(
+        padding: const EdgeInsets.all(10),
+        child: SvgPicture.asset(icon, key: const ValueKey('item-label-icon'), fit: BoxFit.contain),
+      );
+    }
     return Center(
       child: Icon(
         Icons.receipt_long_outlined,

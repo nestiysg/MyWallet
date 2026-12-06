@@ -23,7 +23,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   "Add" chip makes one (name + icon from `assets/finance_categories`), "Edit labels" removes,
   reorders or resets them (QuickLabelsService, `quick_labels_sheet.dart`). Saved with the account
   (finance.php `labels` / `labels_save`, website v94) and cached on the phone; with an older website
-  they stay on the phone and are sent once it has v94.
+  they stay on the phone and are sent once it has v94. A transaction without a bill photo shows its
+  label's picture in its image box (the note starts with the label, `QuickLabelsService.labelOf`).
 - Share one transaction (outside shared groups): "Share with others" on the add/edit page (or the
   Share button on a transaction row) picks the people and how this transaction alone is split
   (equally, by %, exact amounts). Saving makes a link (finance.php `item_share`, website v99,

@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import '../../api/finance_api.dart';
 import '../../modules/auth/services/auth_service.dart';
 import '../../modules/finance/models/finance_group_model.dart';
-import '../../modules/finance_items/services/carry_forward_service.dart';
 import 'storage_service.dart';
 
 /// Sends a phone notification when an expense group goes over its budget.
@@ -122,8 +121,7 @@ class BudgetAlertService extends GetxService with WidgetsBindingObserver {
         final (start, _) = _currentCycle(g.resetFrequency);
         final key = '${g.id}|${DateFormat('yyyy-MM-dd').format(start)}';
         final spent = spentByCycle[g.resetFrequency]?[g.id] ?? 0;
-        // This cycle's budget, with last cycle's balance if it was carried forward.
-        final limit = g.limitAmount + (CarryForwardService.maybe?.extraFor(g, start) ?? 0);
+        final limit = g.limitAmount;
         if (spent <= limit) continue;
         stillCurrent.add(key);
         if (!sent.contains(key)) toSend.add((g, spent, limit, key));

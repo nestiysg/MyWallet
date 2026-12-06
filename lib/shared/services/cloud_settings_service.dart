@@ -55,7 +55,6 @@ class CloudSettingsService extends GetxService with WidgetsBindingObserver {
     'finance_show_closed_groups': CloudKind.boolean,
     'finance_amounts_hidden': CloudKind.boolean,
     'share_recent_people': CloudKind.list,
-    'finance_carry_forward': CloudKind.text,
     'finance_carry_forward_auto': CloudKind.list,
   };
 

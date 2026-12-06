@@ -12,6 +12,7 @@ import '../../../shared/widgets/custom_snackbar.dart';
 import '../../finance/controllers/finance_controller.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../../finance/models/finance_group_summary.dart';
+import '../../membership/membership_notice.dart';
 import '../models/finance_item_model.dart';
 import '../services/carry_forward_service.dart';
 import '../models/upcoming_entry.dart';
@@ -95,10 +96,7 @@ class FinanceItemsController extends GetxController {
   // transaction, for All), or worked out here until that has loaded.
   double scaledLimit(FinanceGroupModel g) =>
       budgetSummary?.scaledLimit ??
-      g.scaledLimitAmount(period: selectedPeriod, periodStart: _selectedRange.$1) +
-          (g.budgetFitsIn(selectedPeriod)
-              ? CarryForwardService.maybe?.extraFor(g, _selectedRange.$1) ?? 0
-              : 0);
+      g.scaledLimitAmount(period: selectedPeriod, periodStart: _selectedRange.$1);
 
   /// This group's card on the Expenses or Income tab, with its real budget and
   /// warning state (see FinanceGroupSummary). Null until it has loaded.
@@ -346,7 +344,11 @@ class FinanceItemsController extends GetxController {
       return;
     }
     try {
-      await service.runAuto([g]);
+      // Automatic: last cycle's balance comes in as a transaction; show it in the list.
+      if (await service.runAuto([g])) {
+        unawaited(fetchItems());
+        unawaited(fetchUpcomingItems());
+      }
       carry.value = await service.state(g);
     } catch (_) {
       // Offline: no card this time.
@@ -357,7 +359,7 @@ class FinanceItemsController extends GetxController {
   Future<void> addCarry() => _carryAction((s, g) => s.add(g, carry.value!));
 
   /// Takes it back off.
-  Future<void> undoCarry() => _carryAction((s, g) => s.undo(g, carry.value!));
+  Future<void> undoCarry() => _carryAction((s, g) => s.undo(carry.value!));
 
   /// Carry forward automatically every cycle.
   Future<void> setCarryAuto(bool on) => _carryAction((s, g) => s.setAuto(g, on));
@@ -370,8 +372,16 @@ class FinanceItemsController extends GetxController {
     try {
       await action(service, g);
       carry.value = await service.state(g);
+      // The new (or removed) transaction in this group's list and totals.
+      unawaited(refresh());
+    } on ApiException catch (e) {
+      if (e.isLimitReached) {
+        showMembershipNotice(e);
+      } else {
+        customSnackBar(text: e.message, type: SnackBarType.error);
+      }
     } catch (_) {
-      customSnackBar(text: 'Couldn’t update the budget. Please try again.', type: SnackBarType.error);
+      customSnackBar(text: 'Couldn’t carry it forward. Please try again.', type: SnackBarType.error);
     } finally {
       carryBusy.value = false;
     }

@@ -392,9 +392,7 @@ class FinanceController extends GetxController {
                   period: p,
                   periodStart: start,
                   firstTransaction: _firstDates[group.id],
-                ) +
-                // Last cycle's balance carried into this one (CarryForwardService).
-                (group.budgetFitsIn(p) ? CarryForwardService.maybe?.extraFor(group, start) ?? 0 : 0),
+                ),
             upcoming: upcomingOf(group.id),
             myShare: group.shared ? summary.myShare[group.id] ?? 0 : null,
             isVirtual:

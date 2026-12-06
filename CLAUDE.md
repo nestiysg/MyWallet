@@ -76,8 +76,14 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   request per day or month) plus the recurring transactions still to come (dashed). Income,
   expenses and cashflow are running totals; cashflow is income so far less expenses so far (owner,
   Nov 2026: future income is not counted ahead, so it can dip below zero before payday).
-- Every chart uses `lib/shared/widgets/chart_style.dart` (owner's reference, Nov 2026): a grid panel
-  (white in the light theme, dark navy in the dark theme), smooth monotone curves with a colour gradient along them and a glow, gradient fills,
+- Glassy look (owner, Dec 2026, calm version of the approved mockup): `AppTheme.glass()` cards (soft
+  sheen, 1 px outline drawn as a shadow so it takes no layout room, soft shadow; no blur), glossy
+  green selected period pills (`AppTheme.selectedGloss`), a floating glass tab bar, `GlassBackground`
+  (faint green-grey glow, no vivid colours) behind Home tabs and the group page, transactions in a
+  glass card per day (`_GlassRow`), picture squares, tinted chips and `GlassProgress` bars on tiles,
+  glass search pill; the chart sits straight on the glass card (no panel).
+- Every chart uses `lib/shared/widgets/chart_style.dart` (owner's reference, Nov 2026): a fine grid on the glass card (the white/navy panel was
+  dropped for the glassy look, Dec 2026), smooth monotone curves with a colour gradient along them and a glow, gradient fills,
   glowing ring markers; income sky blue → green, expenses orange → pink, cashflow violet → magenta
   (`AppTheme.chart*` are the end colours, for dots and swatches). Use it for any new graph.
 - Bank email alerts (Settings → Bank email alerts, `lib/modules/bank_mail/`): the app logs in to

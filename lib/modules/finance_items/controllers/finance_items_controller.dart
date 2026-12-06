@@ -47,6 +47,11 @@ class FinanceItemsController extends GetxController {
   final carry = Rxn<CarryForwardState>();
   final carryBusy = false.obs;
 
+  /// A past period viewed by the group's own cycle: its balance carried
+  /// forward to the next one (+ left over, − overspend), and where to.
+  final carriedOut = Rxn<double>();
+  String carriedTo = '';
+
   /// A shared group's people, balances and how to settle up.
   final shared = Rxn<SharedGroupDetails>();
   final _sharedApi = SharedApi();
@@ -191,6 +196,7 @@ class FinanceItemsController extends GetxController {
       periodSpent.value = page.total;
       periodCount.value = page.count;
       unawaited(fetchCarry());
+      unawaited(_fetchCarriedOut(start));
     } catch (_) {
       // Keep previous values if the summary fails to load.
     } finally {
@@ -327,12 +333,7 @@ class FinanceItemsController extends GetxController {
     final g = group.value;
     final fc = _financeController;
     if (g == null || fc == null || fc.periodOffset.value != 0) return false;
-    return switch (g.resetFrequency) {
-      BudgetResetFrequency.weekly => fc.period.value == FinancePeriod.weekly,
-      BudgetResetFrequency.monthly => fc.period.value == FinancePeriod.monthly,
-      BudgetResetFrequency.yearly => fc.period.value == FinancePeriod.yearly,
-      _ => false,
-    };
+    return CarryForwardService.matchesView(g, fc.period.value);
   }
 
   /// Loads last cycle's balance (and adds it first when the group carries forward automatically).
@@ -352,6 +353,22 @@ class FinanceItemsController extends GetxController {
       carry.value = await service.state(g);
     } catch (_) {
       // Offline: no card this time.
+    }
+  }
+
+  Future<void> _fetchCarriedOut(DateTime start) async {
+    final g = group.value;
+    final service = CarryForwardService.maybe;
+    final offset = _financeController?.periodOffset.value ?? 0;
+    if (g == null || service == null || offset >= 0 || !CarryForwardService.matchesView(g, selectedPeriod)) {
+      carriedOut.value = null;
+      return;
+    }
+    try {
+      carriedTo = CarryForwardService.nextName(g, start);
+      carriedOut.value = await service.carriedOut(g, start);
+    } catch (_) {
+      carriedOut.value = null;
     }
   }
 

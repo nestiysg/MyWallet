@@ -183,6 +183,19 @@ void main() {
     expect(service.isAuto('g1'), isFalse);
   });
 
+  test('last month shows what was carried out of it, and where to', () async {
+    final g = _group();
+    final api = _FakeApi([g])..spend(inPrevious, 380);
+    service.api = api;
+    expect(await service.carriedOut(g, previous), isNull);
+    await service.add(g, (await service.state(g))!);
+    expect(await service.carriedOut(g, previous), 120);
+    // This month's balance isn't carried yet (next month hasn't begun).
+    expect(await service.carriedOut(g, current), isNull);
+    expect(CarryForwardService.nextName(g, DateTime(2026, 11)), 'December');
+    expect(CarryForwardService.nextName(g, DateTime(2026, 11), short: true), 'Dec');
+  });
+
   test('the card names the months: last month and this one', () {
     CarryForwardState st(DateTime prev, DateTime cur, [BudgetResetFrequency f = BudgetResetFrequency.monthly]) =>
         CarryForwardState(frequency: f, previousStart: prev, currentStart: cur, balance: 0);

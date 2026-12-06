@@ -343,6 +343,20 @@ class _GroupCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (summary.carriedOut != null) ...[
+                        const SizedBox(width: 8),
+                        Icon(Icons.redo_rounded, size: 14, color: AppTheme.greyColor),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            'Carried to ${summary.carriedTo}',
+                            key: ValueKey('carried-out-${summary.group.id}'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
+                          ),
+                        ),
+                      ],
                       if (summary.group.shared && summary.myShare != null) ...[
                         const SizedBox(width: 8),
                         Flexible(

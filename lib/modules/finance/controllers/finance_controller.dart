@@ -358,11 +358,22 @@ class FinanceController extends GetxController {
           g.resetFrequency == BudgetResetFrequency.none,
     );
     final now = DateTime.now();
+    // A past period viewed by a group's own cycle: was its balance carried forward?
+    final carriedOut = <String, double>{};
+    final carry = CarryForwardService.maybe;
     final results = await Future.wait([
       _api.summary(start: start, end: end, upcomingUntil: cutoff),
       if (needsAllTime)
         _api.summary(start: kAllTimeStart, end: end.isAfter(now) ? end : now),
       _loadFirstDates(groups).then((_) => null),
+      if (carry != null && offset < 0)
+        Future.wait([
+          for (final g in groups)
+            if (CarryForwardService.matchesView(g, p))
+              carry.carriedOut(g, start).then((v) {
+                if (v != null) carriedOut[g.id] = v;
+              }).catchError((_) {}),
+        ]).then((_) => null),
     ]);
     final summary = results.first!;
     final allTime = needsAllTime ? results[1]!.spent : const <String, double>{};
@@ -395,6 +406,8 @@ class FinanceController extends GetxController {
                 ),
             upcoming: upcomingOf(group.id),
             myShare: group.shared ? summary.myShare[group.id] ?? 0 : null,
+            carriedOut: carriedOut[group.id],
+            carriedTo: carriedOut.containsKey(group.id) ? CarryForwardService.nextName(group, start, short: true) : null,
             isVirtual:
                 group.resetFrequency != BudgetResetFrequency.none &&
                 !group.budgetFitsIn(p),

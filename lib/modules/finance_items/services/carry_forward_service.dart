@@ -6,6 +6,7 @@ import '../../../shared/services/cloud_settings_service.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/services/storage_service.dart';
 import '../../finance/models/finance_group_model.dart';
+import '../../finance/models/finance_period.dart';
 import '../models/finance_item_model.dart';
 
 /// Last cycle's balance of a budget group, and whether it was carried into this one.
@@ -155,6 +156,39 @@ class CarryForwardService extends GetxService {
     await api.deleteItem(id);
     _checked.removeWhere((k) => k.endsWith('|${DateFormat('yyyy-MM-dd').format(s.currentStart)}'));
     _notify();
+  }
+
+  /// A view of the group by its own cycle (a monthly budget under Monthly).
+  static bool matchesView(FinanceGroupModel g, FinancePeriod p) => switch (g.resetFrequency) {
+    BudgetResetFrequency.weekly => p == FinancePeriod.weekly,
+    BudgetResetFrequency.monthly => p == FinancePeriod.monthly,
+    BudgetResetFrequency.yearly => p == FinancePeriod.yearly,
+    _ => false,
+  };
+
+  /// The cycle after the one starting [cycleStart].
+  static DateTime nextCycle(FinanceGroupModel g, DateTime cycleStart) =>
+      g.resetFrequency.cycleRange(g.resetFrequency.cycleRange(cycleStart).$2.add(const Duration(hours: 12))).$1;
+
+  /// "December" (monthly), "the week of 7 Dec", "2027": the cycle after [cycleStart].
+  static String nextName(FinanceGroupModel g, DateTime cycleStart, {bool short = false}) {
+    final next = nextCycle(g, cycleStart);
+    return switch (g.resetFrequency) {
+      BudgetResetFrequency.weekly => short ? 'next week' : 'the week of ${DateFormat('d MMM').format(next)}',
+      BudgetResetFrequency.yearly => '${next.year}',
+      _ => DateFormat(short ? 'MMM' : 'MMMM').format(next),
+    };
+  }
+
+  /// What was carried out of the cycle starting [cycleStart] into the next
+  /// one (+ left over, − overspend), or null when it wasn't (or that next
+  /// cycle hasn't begun).
+  Future<double?> carriedOut(FinanceGroupModel g, DateTime cycleStart) async {
+    if (!appliesTo(g)) return null;
+    final next = nextCycle(g, cycleStart);
+    if (next.isAfter(DateTime.now())) return null;
+    final item = await _carryItem(g, next);
+    return item == null ? null : -item.amount;
   }
 
   bool isAuto(String groupId) => auto.contains(groupId);

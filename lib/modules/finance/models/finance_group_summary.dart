@@ -26,6 +26,12 @@ class FinanceGroupSummary {
   // A shared group: this user's portion of [spent] (the whole group's).
   final double? myShare;
 
+  /// This period's balance carried forward to the next one (+ left over,
+  /// − overspend), and that next period's short name ("Dec"): shown on a
+  /// past period's tile (CarryForwardService).
+  final double? carriedOut;
+  final String? carriedTo;
+
   FinanceGroupSummary({
     required this.group,
     required this.spent,
@@ -33,6 +39,8 @@ class FinanceGroupSummary {
     this.isVirtual = false,
     this.upcoming = 0,
     this.myShare,
+    this.carriedOut,
+    this.carriedTo,
     double? allTimeSpent,
   }) : budgetSpent = allTimeSpent ?? spent,
        budgetLimit = allTimeSpent == null ? scaledLimit : group.limitAmount,

@@ -194,6 +194,25 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
                   ),
                 ),
               ],
+              // A past month whose balance was carried forward to the next.
+              if (controller.carriedOut.value case final carried?) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.redo_rounded, size: 16, color: subtitleColor),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        carried >= 0
+                            ? '${_money(carried, currency)} left over, carried to ${controller.carriedTo}'
+                            : '${_money(-carried, currency)} over, carried to ${controller.carriedTo}',
+                        key: const Key('carried-out-note'),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: subtitleColor),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

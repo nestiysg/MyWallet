@@ -1,3 +1,4 @@
+import '../../../shared/widgets/glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,13 +20,12 @@ class CreateFinanceGroupPage extends GetView<CreateFinanceGroupController> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: AppTheme.white,
         appBar: CustomAppBar(
           leadingIcon: Icons.arrow_back,
           title: controller.pageTitle,
           leadingOnTap: () => Get.back(),
         ),
-        body: Form(
+        body: GlassBackground(child: Form(
           key: controller.formKey,
           child: Column(
             children: [
@@ -67,7 +67,7 @@ class CreateFinanceGroupPage extends GetView<CreateFinanceGroupController> {
               const FinanceGroupSaveButton(),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

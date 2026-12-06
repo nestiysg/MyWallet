@@ -1,3 +1,4 @@
+import '../../../shared/widgets/glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -123,7 +124,7 @@ class _BankMailSettingsPageState extends State<BankMailSettingsPage> {
           title: 'Bank email alerts',
           leadingOnTap: () => Get.back(),
         ),
-        body: ListView(
+        body: GlassBackground(child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             _Card(
@@ -296,7 +297,7 @@ class _BankMailSettingsPageState extends State<BankMailSettingsPage> {
                   : const SizedBox.shrink(),
             ),
           ],
-        ),
+        )),
       ),
     );
   }
@@ -311,11 +312,7 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.dividerColor.withValues(alpha: 0.6)),
-      ),
+      decoration: AppTheme.glass(radius: 18),
       child: child,
     );
   }

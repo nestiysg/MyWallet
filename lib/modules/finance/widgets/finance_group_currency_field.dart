@@ -38,11 +38,7 @@ class FinanceGroupCurrencyField extends GetView<CreateFinanceGroupController> {
             child: Container(
               height: 50,
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: AppTheme.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.dividerColor),
-              ),
+              decoration: AppTheme.glass(radius: 12),
               child: Row(
                 children: [
                   Text(

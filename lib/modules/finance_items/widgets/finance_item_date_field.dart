@@ -28,11 +28,7 @@ class FinanceItemDateField extends GetView<AddFinanceItemController> {
             child: Container(
               height: 54,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppTheme.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.dividerColor),
-              ),
+              decoration: AppTheme.glass(radius: 12),
               child: Row(
                 children: [
                   Text(

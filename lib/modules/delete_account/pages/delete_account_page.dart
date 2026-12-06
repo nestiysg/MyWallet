@@ -1,3 +1,4 @@
+import '../../../shared/widgets/glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -20,7 +21,7 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
         leadingIcon: Icons.arrow_back_rounded,
         leadingOnTap: () => Get.back(),
       ),
-      body: SingleChildScrollView(
+      body: GlassBackground(child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: AppConstants.defaultPadding,
           vertical: 20,
@@ -129,7 +130,7 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

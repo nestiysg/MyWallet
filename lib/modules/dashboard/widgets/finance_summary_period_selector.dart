@@ -22,7 +22,7 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: AppTheme.glass(radius: 14),
+      decoration: AppTheme.glass(radius: 16),
       child: Obx(
         () => Row(
           children: _labels.entries.map((entry) {
@@ -40,15 +40,7 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
                     // Glossy green, dark enough at both ends for white text.
                     gradient: selected ? AppTheme.selectedGloss : null,
                     borderRadius: BorderRadius.circular(9),
-                    boxShadow: selected
-                        ? [
-                            BoxShadow(
-                              color: const Color(0xFF2E7D32).withValues(alpha: 0.35),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ]
-                        : null,
+                    boxShadow: selected ? AppTheme.greenGlow : null,
                   ),
                   alignment: Alignment.center,
                   child: Text(

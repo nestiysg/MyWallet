@@ -46,10 +46,7 @@ class FinancePeriodNavStrip extends GetView<FinanceController> {
       return Container(
         margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        decoration: BoxDecoration(
-          color: AppTheme.backgroundColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: AppTheme.glass(radius: 16),
         child: Row(
           children: [
             _NavArrow(

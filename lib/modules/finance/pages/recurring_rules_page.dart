@@ -1,3 +1,4 @@
+import '../../../shared/widgets/glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -94,7 +95,7 @@ class RecurringRulesPage extends GetView<FinanceController> {
           leadingOnTap: () => Get.back(),
         ),
       ),
-      body: Obx(() {
+      body: GlassBackground(child: Obx(() {
         final groupId = _groupId;
         final rules = groupId == null
             ? controller.recurringRules
@@ -115,8 +116,8 @@ class RecurringRulesPage extends GetView<FinanceController> {
         return ListView.separated(
           padding: const EdgeInsets.symmetric(vertical: 8),
           itemCount: rules.length,
-          separatorBuilder: (context, index) =>
-              Divider(height: 1, color: AppTheme.dividerColor),
+          // Each rule is its own glass card.
+          separatorBuilder: (context, index) => const SizedBox.shrink(),
           itemBuilder: (context, index) {
             final rule = rules[index];
             return Dismissible(
@@ -133,7 +134,7 @@ class RecurringRulesPage extends GetView<FinanceController> {
             );
           },
         );
-      }),
+      })),
     );
   }
 }
@@ -154,8 +155,9 @@ class _RecurringRuleRow extends StatelessWidget {
     final scheduleLabel = _scheduleLabels[rule.frequency] ?? '';
 
     return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      color: AppTheme.white,
+      decoration: AppTheme.glass(radius: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -34,11 +34,7 @@ class FinanceGroupResetSelector extends GetView<CreateFinanceGroupController> {
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: AppTheme.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppTheme.dividerColor),
-          ),
+          decoration: AppTheme.glass(radius: 12),
           child: Obx(
             () => Row(
               children: _resetLabels.entries.map((entry) {

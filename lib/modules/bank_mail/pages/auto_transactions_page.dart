@@ -1,3 +1,4 @@
+import '../../../shared/widgets/glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -58,7 +59,7 @@ class AutoTransactionsPage extends StatelessWidget {
         actionIcon: Icons.settings_outlined,
         actionOnTap: () => Get.toNamed(Routes.BANK_MAIL_SETTINGS),
       ),
-      body: RefreshIndicator(
+      body: GlassBackground(child: RefreshIndicator(
         color: AppTheme.primaryColor,
         onRefresh: _checkNow,
         child: Obx(() {
@@ -141,7 +142,7 @@ class AutoTransactionsPage extends StatelessWidget {
             ],
           );
         }),
-      ),
+      )),
     );
   }
 
@@ -173,11 +174,7 @@ class _AutoTransactionCard extends StatelessWidget {
         .replaceAll('  ', ' ');
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.dividerColor.withValues(alpha: 0.6)),
-      ),
+      decoration: AppTheme.glass(radius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

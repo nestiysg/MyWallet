@@ -118,18 +118,7 @@ class FinanceGroupTypeField extends GetView<CreateFinanceGroupController> {
               ? Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Container(
-                    decoration: BoxDecoration(
-                      color: AppTheme.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppTheme.dividerColor),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 16,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
+                    decoration: AppTheme.glass(radius: 12),
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: FinanceGroupType.values.map((t) {

@@ -130,10 +130,7 @@ class _GroupTile extends StatelessWidget {
                       width: 44,
                       height: 44,
                       padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                        color: AppTheme.white,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      decoration: AppTheme.glass(radius: 12),
                       child: category != null
                           ? SvgPicture.asset(category.assetPath)
                           : Icon(

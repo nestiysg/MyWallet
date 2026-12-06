@@ -106,44 +106,52 @@ class AppTheme {
   static Color soft(Color color, [double lightAlpha = 0.12]) =>
       color.withValues(alpha: isDark ? lightAlpha + 0.10 : lightAlpha);
 
-  /// The glassy card (owner, Dec 2026): a soft light-to-dark sheen, a thin
-  /// bright edge and a soft shadow over the calm background
-  /// (GlassBackground). No blur, so it costs nothing to draw.
+  /// The glassy card (owner, Dec 2026, as in the approved mockup): see-through
+  /// glass (a brighter sheen at the top left fading down), a 1 px bright edge
+  /// drawn as an outline (so it takes no layout room) and, in the light theme,
+  /// a soft shadow. No blur, so it costs nothing to draw.
   static BoxDecoration glass({double radius = 16}) => BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
     gradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: isDark
-          ? const [Color(0xFF27312C), Color(0xFF1A201D)]
-          : const [Color(0xFFFFFFFF), Color(0xFFF6FAF7)],
+          ? [Colors.white.withValues(alpha: 0.13), Colors.white.withValues(alpha: 0.075), Colors.white.withValues(alpha: 0.055)]
+          : [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.78), Colors.white.withValues(alpha: 0.66)],
+      stops: const [0, 0.45, 1],
     ),
-    // The bright edge is a 1 px outline (a shadow), so it takes no room in the layout.
     boxShadow: [
-      BoxShadow(color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.white, spreadRadius: 1),
-      BoxShadow(
-        color: isDark ? Colors.black.withValues(alpha: 0.35) : const Color(0xFF1E5032).withValues(alpha: 0.09),
-        blurRadius: 24,
-        offset: const Offset(0, 8),
-      ),
+      BoxShadow(color: isDark ? Colors.white.withValues(alpha: 0.15) : Colors.white, spreadRadius: 1),
+      if (!isDark)
+        BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
     ],
   );
 
-  /// A transaction row inside a day's glass card.
-  static Color get glassRow => isDark ? const Color(0xFF212925) : Colors.white;
-
-  /// Glossy green for selected tabs and main buttons (like the + button).
-  static const glossyGreen = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF7BD893), Color(0xFF2E7D32)],
+  /// A smaller glass square inside a glass card (a group's picture).
+  static BoxDecoration glassInset({double radius = 16}) => BoxDecoration(
+    borderRadius: BorderRadius.circular(radius),
+    color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.85),
+    boxShadow: [
+      BoxShadow(color: isDark ? Colors.white.withValues(alpha: 0.16) : Colors.white, spreadRadius: 1),
+    ],
   );
+
+  /// Text fields on the glass pages.
+  static Color get glassField => isDark ? Colors.white.withValues(alpha: 0.07) : Colors.white.withValues(alpha: 0.88);
+
+  /// The bright green of the glassy look (chips, bars).
+  static Color get glassGreen => isDark ? const Color(0xFF5EE08A) : const Color(0xFF2E9B57);
+
+  /// The selected pill and main buttons: glossy green with a soft green glow.
+  static List<BoxShadow> get greenGlow => [
+    BoxShadow(color: const Color(0xFF2F8F4E).withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 4)),
+  ];
 
   /// The selected period pill: glossy, but dark enough for white text.
   static const selectedGloss = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF43A047), Color(0xFF2E7D32)],
+    colors: [Color(0xFF6FD08B), Color(0xFF2F8F4E)],
   );
 
   static ThemeData get lightTheme => _build(Brightness.light);

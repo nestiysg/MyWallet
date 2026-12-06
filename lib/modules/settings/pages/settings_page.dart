@@ -1,3 +1,4 @@
+import '../../../shared/widgets/glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -20,7 +21,7 @@ class SettingsPage extends GetView<SettingsController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      body: SafeArea(
+      body: GlassBackground(child: SafeArea(
         child: Obx(
           () => SingleChildScrollView(
             child: Column(
@@ -163,7 +164,7 @@ class SettingsPage extends GetView<SettingsController> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }

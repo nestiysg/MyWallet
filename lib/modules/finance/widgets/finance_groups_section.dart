@@ -215,12 +215,7 @@ class _GroupCard extends StatelessWidget {
         ? AppTheme.accentColor
         : warning
         ? AppTheme.warningAccentStrong
-        : AppTheme.greenText;
-    final badgeBg = over
-        ? AppTheme.accentColor.withValues(alpha: 0.1)
-        : warning
-        ? AppTheme.warningAccentStrong.withValues(alpha: 0.12)
-        : AppTheme.primaryColor.withValues(alpha: 0.12);
+        : AppTheme.glassGreen;
     // Income groups always show a total, never "Remaining" / "Over
     // budget" — those only make sense against an expense budget.
     final badgeLabel = isIncome
@@ -239,7 +234,7 @@ class _GroupCard extends StatelessWidget {
         ? AppTheme.accentColor
         : warning
         ? AppTheme.warningAccentStrong
-        : AppTheme.primaryColor;
+        : AppTheme.glassGreen;
 
     // Every tile is the same height: the group's picture fills it top to
     // bottom (with the same space above and below), and the name stays on
@@ -253,23 +248,14 @@ class _GroupCard extends StatelessWidget {
         height: _tileHeight,
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(_tilePadding),
-        decoration: AppTheme.glass(radius: 20),
+        decoration: AppTheme.glass(radius: 22),
         child: Row(
           children: [
             AspectRatio(
               aspectRatio: 1,
               child: Container(
                 // A small glass square for the picture.
-                decoration: BoxDecoration(
-                  color: AppTheme.isDark ? Colors.white.withValues(alpha: 0.07) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.isDark ? Colors.white.withValues(alpha: 0.12) : const Color(0xFF1E5032).withValues(alpha: 0.10),
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
+                decoration: AppTheme.glassInset(radius: 18),
                 padding: const EdgeInsets.all(10),
                 child: category != null
                     ? SvgPicture.asset(category.assetPath, fit: BoxFit.contain)
@@ -281,11 +267,11 @@ class _GroupCard extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Row(
                     children: [
@@ -293,7 +279,7 @@ class _GroupCard extends StatelessWidget {
                         Icon(Icons.group_rounded, size: 16, color: AppTheme.primaryColor),
                         const SizedBox(width: 4),
                       ],
-                      Expanded(
+                      Flexible(
                         child: Text(
                           summary.group.name,
                           maxLines: 1,
@@ -301,33 +287,25 @@ class _GroupCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             color: AppTheme.textColor,
                           ),
                         ),
                       ),
                       if (warning) ...[
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.warning_amber_rounded,
-                          color: AppTheme.warningAccentStrong,
-                          size: 18,
-                        ),
+                        const SizedBox(width: 6),
+                        Icon(Icons.warning_amber_rounded, color: AppTheme.warningAccentStrong, size: 17),
                       ],
-                      _CloseButton(
-                        closed: closed,
-                        onTap: () => controller.setGroupClosed(summary.group, !closed),
-                      ),
                     ],
                   ),
+                  const SizedBox(height: 7),
                   Row(
                     children: [
                       Flexible(
                         child: Container(
-                          // 3 + the 1 px tinted edge = the old 4 px.
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                           decoration: BoxDecoration(
-                            color: badgeBg,
+                            color: badgeColor.withValues(alpha: AppTheme.isDark ? 0.14 : 0.10),
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(color: badgeColor.withValues(alpha: 0.35)),
                           ),
@@ -335,11 +313,7 @@ class _GroupCard extends StatelessWidget {
                             badgeLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: badgeColor,
-                            ),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: badgeColor),
                           ),
                         ),
                       ),
@@ -370,9 +344,16 @@ class _GroupCard extends StatelessWidget {
                       ],
                     ],
                   ),
+                  const SizedBox(height: 9),
                   GlassProgress(value: progress, color: barColor),
                 ],
               ),
+            ),
+            const SizedBox(width: 4),
+            // The lock in the middle of the tile's right side.
+            _CloseButton(
+              closed: closed,
+              onTap: () => controller.setGroupClosed(summary.group, !closed),
             ),
           ],
         ),

@@ -15,11 +15,7 @@ class FinanceGroupBudgetCard extends GetView<CreateFinanceGroupController> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.greyTint2,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.dividerColor),
-      ),
+      decoration: AppTheme.glass(radius: 16),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

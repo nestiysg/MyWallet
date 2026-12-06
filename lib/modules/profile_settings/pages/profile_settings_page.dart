@@ -1,3 +1,4 @@
+import '../../../shared/widgets/glass_background.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -19,7 +20,7 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
         leadingIcon: Icons.arrow_back,
         leadingOnTap: () => Get.back(),
       ),
-      body: SingleChildScrollView(
+      body: GlassBackground(child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
@@ -139,7 +140,7 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

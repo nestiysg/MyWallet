@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../shared/widgets/glass_segmented.dart';
 import '../controllers/finance_controller.dart';
 
 /// Weekly / Monthly / Yearly / All segmented control.
@@ -19,44 +19,14 @@ class FinancePeriodSelector extends GetView<FinanceController> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: AppTheme.glass(radius: 16),
-        child: Obx(
-          () => Row(
-            children: _labels.entries.map((entry) {
-              final selected = entry.key == controller.period.value;
-              return Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(9),
-                  onTap: () =>
-                      controller.selectPeriod(entry.key),
-                  child: Container(
-                    height: 30,
-                    decoration: BoxDecoration(
-                    // A solid deep-green pill (white text 5:1), so the chosen period
-                    // stands out in the dark theme as well as the light one.
-                    // Glossy green, dark enough at both ends for white text.
-                    gradient: selected ? AppTheme.selectedGloss : null,
-                      borderRadius: BorderRadius.circular(9),
-                      boxShadow: selected ? AppTheme.greenGlow : null,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      entry.value,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                        color: selected ? Colors.white : AppTheme.greyColor,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ),
+      child: Obx(() {
+      final keys = _labels.keys.toList();
+      return GlassSegmented(
+        labels: _labels.values.toList(),
+        selected: keys.indexOf(controller.period.value),
+        onSelect: (i) => controller.selectPeriod(keys[i]),
+      );
+    }),
     );
   }
 }

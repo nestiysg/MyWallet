@@ -1,6 +1,7 @@
 // The floating glass tab bar (owner, Dec 2026, like WhatsApp's): tap or drag to a tab.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_wallet/shared/widgets/glass_segmented.dart';
 import 'package:my_wallet/shared/widgets/glass_tab_bar.dart';
 
 const _tabs = [
@@ -54,5 +55,40 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(picked, [3]);
+  });
+
+  testWidgets('the period bar: tap or drag, and the green highlight slides there', (tester) async {
+    final picked = <int>[];
+    var selected = 1;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 360,
+            child: StatefulBuilder(
+              builder: (context, setState) => GlassSegmented(
+                labels: const ['Weekly', 'Monthly', 'Yearly', 'All'],
+                selected: selected,
+                onSelect: (i) => setState(() {
+                  picked.add(i);
+                  selected = i;
+                }),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Yearly'));
+    await tester.pumpAndSettle();
+    expect(picked, [2]);
+    expect((tester.getCenter(find.byKey(const Key('glass-segment-highlight'))).dx - tester.getCenter(find.text('Yearly')).dx).abs(), lessThan(2));
+
+    final gesture = await tester.startGesture(tester.getCenter(find.text('Yearly')));
+    await gesture.moveBy(const Offset(-30, 0));
+    await gesture.moveTo(tester.getCenter(find.text('Weekly')));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(picked, [2, 0]);
   });
 }

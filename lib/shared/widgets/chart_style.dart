@@ -26,8 +26,8 @@ class ChartStyle {
   static const cashflow = ChartSeries(Color(0xFF7C4DFF), Color(0xFFE040FB)); // violet → magenta
 
   static bool get _dark => AppTheme.isDark;
-  static Color get _panelTop => _dark ? const Color(0xFF30344A) : Colors.white;
-  static Color get _panelBottom => _dark ? const Color(0xFF1E2130) : Colors.white;
+  // The glass card under the chart (AppTheme.glass), for the ring markers' centres.
+  static Color get _panelBottom => _dark ? const Color(0xFF1E2521) : Colors.white;
   static Color get _grid => _dark ? const Color(0x1FFFFFFF) : const Color(0x14212B45);
   static Color get _label => _dark ? const Color(0xFF9AA3B8) : const Color(0xFF7A8499);
   static const radius = 16.0;
@@ -47,19 +47,8 @@ class ChartStyle {
 
   void paintPanel(Canvas canvas) {
     final r = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(radius));
-    canvas.drawRRect(
-      r,
-      Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(0, size.height), [_panelTop, _panelBottom]),
-    );
-    if (!_dark) {
-      canvas.drawRRect(
-        r.deflate(0.5),
-        Paint()
-          ..color = const Color(0x1A212B45)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
-    }
+    // Glassy look (owner, Dec 2026): the lines sit straight on the glass
+    // card, with only the fine grid; no panel of its own.
     canvas.clipRRect(r);
   }
 

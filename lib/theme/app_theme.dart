@@ -129,6 +129,9 @@ class AppTheme {
     ],
   );
 
+  /// A transaction row inside a day's glass card.
+  static Color get glassRow => isDark ? const Color(0xFF212925) : Colors.white;
+
   /// Glossy green for selected tabs and main buttons (like the + button).
   static const glossyGreen = LinearGradient(
     begin: Alignment.topLeft,

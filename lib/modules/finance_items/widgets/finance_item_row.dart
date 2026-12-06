@@ -49,7 +49,6 @@ class FinanceItemRow extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      color: AppTheme.white,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

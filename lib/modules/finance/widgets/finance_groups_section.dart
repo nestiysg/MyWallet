@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../../routes/app_routes.dart';
+import '../../../shared/widgets/glass_progress.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/finance_controller.dart';
 import '../models/finance_category.dart';
@@ -252,15 +253,22 @@ class _GroupCard extends StatelessWidget {
         height: _tileHeight,
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(_tilePadding),
-        decoration: AppTheme.glass(radius: 16),
+        decoration: AppTheme.glass(radius: 20),
         child: Row(
           children: [
             AspectRatio(
               aspectRatio: 1,
               child: Container(
+                // A small glass square for the picture.
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppTheme.isDark ? Colors.white.withValues(alpha: 0.07) : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.isDark ? Colors.white.withValues(alpha: 0.12) : const Color(0xFF1E5032).withValues(alpha: 0.10),
+                      spreadRadius: 1,
+                    ),
+                  ],
                 ),
                 padding: const EdgeInsets.all(10),
                 child: category != null
@@ -320,6 +328,7 @@ class _GroupCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: badgeBg,
                             borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: badgeColor.withValues(alpha: 0.35)),
                           ),
                           child: Text(
                             badgeLabel,
@@ -360,15 +369,7 @@ class _GroupCard extends StatelessWidget {
                       ],
                     ],
                   ),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 6,
-                      backgroundColor: AppTheme.backgroundColor,
-                      valueColor: AlwaysStoppedAnimation(barColor),
-                    ),
-                  ),
+                  GlassProgress(value: progress, color: barColor),
                 ],
               ),
             ),

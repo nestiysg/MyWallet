@@ -29,20 +29,12 @@ class AutoTransactionsCard extends StatelessWidget {
         subtitle = '$count waiting for you to review';
       }
       return Ink(
-        decoration: AppTheme.glass(radius: 20),
+        decoration: AppTheme.glass(radius: 22),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: () => Get.toNamed(Routes.AUTO_TRANSACTIONS),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: count > 0
-                    ? AppTheme.primaryColor.withValues(alpha: 0.5)
-                    : AppTheme.dividerColor.withValues(alpha: 0.6),
-              ),
-            ),
             child: Row(
               children: [
                 Container(

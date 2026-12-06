@@ -6,6 +6,7 @@ import '../../finance/models/finance_group_model.dart';
 import '../../finance/models/finance_group_summary.dart';
 import '../../finance/models/finance_period.dart';
 import '../controllers/finance_items_controller.dart';
+import '../../../shared/widgets/glass_progress.dart';
 import '../../../theme/app_theme.dart';
 
 String _money(double amount, String currency) =>
@@ -184,14 +185,11 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
               ),
               if (hasLimit) ...[
                 const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: (spent / limit).clamp(0, 1).toDouble(),
-                    minHeight: 6,
-                    backgroundColor: border,
-                    valueColor: AlwaysStoppedAnimation(accent),
-                  ),
+                GlassProgress(
+                  value: (spent / limit).clamp(0, 1).toDouble(),
+                  // Within budget: sky blue to green, like the income line.
+                  colors: over || warning ? null : const [Color(0xFF38BDF8), Color(0xFF4ADE80)],
+                  color: accent,
                 ),
               ],
               // A past month whose balance was carried forward to the next.

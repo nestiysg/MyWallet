@@ -25,9 +25,10 @@ class FinanceItemSearchField extends StatelessWidget {
         onFieldSubmitted: onSubmitted,
         onChanged: onSubmitted,
         filled: true,
-        fillColor: AppTheme.backgroundColor,
-        borderColor: AppTheme.dividerColor,
-        borderRadius: BorderRadius.circular(12),
+        // A glass pill.
+        fillColor: AppTheme.isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white,
+        borderColor: AppTheme.isDark ? Colors.white.withValues(alpha: 0.14) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 12,

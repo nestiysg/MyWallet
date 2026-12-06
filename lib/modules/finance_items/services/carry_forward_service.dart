@@ -221,6 +221,13 @@ extension CarryForwardWords on CarryForwardState {
   /// This cycle: "December".
   String get thisName => _name(currentStart, current: true);
 
+  /// This cycle, short, for the button: "Dec", "Jan 2027" across years, "this week", "2026".
+  String get thisShort => frequency == BudgetResetFrequency.monthly
+      ? (previousStart.year != currentStart.year
+            ? DateFormat('MMM y').format(currentStart)
+            : DateFormat('MMM').format(currentStart))
+      : thisName;
+
   /// "every month".
   String get everyCycle => switch (frequency) {
     BudgetResetFrequency.daily => 'every day',

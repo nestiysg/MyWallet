@@ -45,7 +45,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - Carry forward (owner, Dec 2026, `CarryForwardService`, `carry_forward_card.dart`): at the top of
   an expense group whose budget resets (not shared, not closed), last cycle's balance (budget +
   what was carried into it − spent; left over or over), named by month ("November balance",
-  "Add to December", green like the + button), Undo, and a switch to
+  "Add to Dec", green like the + button), Undo; the card is the same size as the budget card below
+  it (test/carry_forward_card_test.dart), so the transactions get the room; and a switch to
   carry forward automatically every cycle (done when the app starts and when groups load). It
   changes the budget only, never adds a transaction (cashflow stays true): amounts per
   "groupId|cycle start" in `finance_carry_forward`, auto groups in `finance_carry_forward_auto`,

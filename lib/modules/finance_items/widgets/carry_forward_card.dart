@@ -9,7 +9,9 @@ import '../services/carry_forward_service.dart';
 
 /// Top of a budget group that resets: last cycle's balance, a button to
 /// add it to this cycle's budget, and a switch to do that automatically
-/// every cycle (CarryForwardService).
+/// every cycle (CarryForwardService). Same size as the budget card below
+/// it (same padding, two text lines, a 16 px bottom line where that card
+/// has its bar), so the transactions get the room.
 class CarryForwardCard extends GetView<FinanceItemsController> {
   const CarryForwardCard({super.key});
 
@@ -27,25 +29,26 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
       String amount(double v) => '${group.currency} ${money.format(v.abs())}';
 
       final over = s.balance < 0;
-      final balanceText = s.balance == 0
+      final accent = over ? AppTheme.dangerText : AppTheme.incomeColor;
+      final title = s.balance == 0
           ? 'Nothing left over'
           : over
-          ? 'Over by ${amount(s.balance)}'
+          ? '${amount(s.balance)} over'
           : '${amount(s.balance)} left over';
       final carried = s.carried;
-      final status = carried == null
-          ? null
+      final subtitle = carried == null
+          ? '${s.lastName} balance'
           : carried == 0
-          ? 'Nothing to add to ${s.thisName}’s budget'
-          : carried > 0
-          ? 'Added ${amount(carried)} to ${s.thisName}’s budget${auto ? ' automatically' : ''}'
-          : 'Took ${amount(carried)} off ${s.thisName}’s budget${auto ? ' automatically' : ''}';
+          ? '${s.lastName} · nothing to add'
+          : auto
+          ? '${s.lastName} · added automatically'
+          : '${s.lastName} · added to ${s.thisName}';
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: Container(
           key: const Key('carry-forward-card'),
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: AppTheme.white,
             borderRadius: BorderRadius.circular(16),
@@ -56,26 +59,27 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.redo_rounded, size: 22, color: over ? AppTheme.dangerText : AppTheme.incomeColor),
+                  Icon(Icons.redo_rounded, size: 22, color: accent),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${s.lastName} balance',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          balanceText,
+                          title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: over ? AppTheme.dangerText : AppTheme.textColor,
                           ),
+                        ),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppTheme.greyColor),
                         ),
                       ],
                     ),
@@ -83,38 +87,47 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
                   const SizedBox(width: 8),
                   if (carried == null)
                     _AddButton(
-                      label: 'Add to ${s.thisName}',
+                      label: 'Add to ${s.thisShort}',
                       onPressed: busy || s.balance == 0 ? null : controller.addCarry,
                     )
                   else if (!auto)
                     TextButton(
                       key: const Key('carry-forward-undo'),
                       onPressed: busy ? null : controller.undoCarry,
-                      child: const Text('Undo'),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 32),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text('Undo', style: TextStyle(fontWeight: FontWeight.w700)),
                     ),
                 ],
               ),
-              if (status != null) ...[
-                const SizedBox(height: 6),
-                Text(status, style: TextStyle(fontSize: 12, color: AppTheme.greyColor)),
-              ],
-              const SizedBox(height: 4),
-              Divider(height: 12, color: AppTheme.dividerColor),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Carry forward automatically ${s.everyCycle}',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textColor),
+              const SizedBox(height: 10),
+              // Where the budget card has its bar: the automatic switch, 16 px high.
+              SizedBox(
+                height: 16,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Auto-add ${s.everyCycle}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
+                      ),
                     ),
-                  ),
-                  Switch.adaptive(
-                    key: const Key('carry-forward-auto'),
-                    value: auto,
-                    activeTrackColor: AppTheme.primaryColor,
-                    onChanged: busy ? null : controller.setCarryAuto,
-                  ),
-                ],
+                    FittedBox(
+                      child: Switch.adaptive(
+                        key: const Key('carry-forward-auto'),
+                        value: auto,
+                        activeTrackColor: AppTheme.primaryColor,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        onChanged: busy ? null : controller.setCarryAuto,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -133,7 +146,7 @@ class _AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(10);
     return Opacity(
       opacity: onPressed == null ? 0.5 : 1,
       child: DecoratedBox(
@@ -145,10 +158,10 @@ class _AddButton extends StatelessWidget {
             borderRadius: radius,
             onTap: onPressed,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               child: Text(
                 label,
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
               ),
             ),
           ),

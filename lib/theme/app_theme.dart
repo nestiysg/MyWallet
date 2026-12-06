@@ -139,6 +139,9 @@ class AppTheme {
   /// Text fields on the glass pages.
   static Color get glassField => isDark ? Colors.white.withValues(alpha: 0.07) : Colors.white.withValues(alpha: 0.88);
 
+  /// A transaction row inside a day's glass card.
+  static Color get glassRow => isDark ? Colors.white.withValues(alpha: 0.085) : Colors.white.withValues(alpha: 0.8);
+
   /// The bright green of the glassy look (chips, bars).
   static Color get glassGreen => isDark ? const Color(0xFF5EE08A) : const Color(0xFF2E9B57);
 

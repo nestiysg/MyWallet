@@ -7,7 +7,6 @@ import '../../expense_share/widgets/my_share_box.dart';
 
 import '../../../shared/constants/app_constants.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
-import '../../../theme/app_theme.dart';
 import '../controllers/add_finance_item_controller.dart';
 import '../widgets/finance_item_bill_field.dart';
 import '../widgets/finance_item_date_field.dart';

@@ -118,8 +118,9 @@ class AppTheme {
           ? const [Color(0xFF27312C), Color(0xFF1A201D)]
           : const [Color(0xFFFFFFFF), Color(0xFFF6FAF7)],
     ),
-    border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.white),
+    // The bright edge is a 1 px outline (a shadow), so it takes no room in the layout.
     boxShadow: [
+      BoxShadow(color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.white, spreadRadius: 1),
       BoxShadow(
         color: isDark ? Colors.black.withValues(alpha: 0.35) : const Color(0xFF1E5032).withValues(alpha: 0.09),
         blurRadius: 24,

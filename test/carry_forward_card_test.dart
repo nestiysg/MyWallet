@@ -68,8 +68,11 @@ void main() {
       final banner = tester.getSize(find.byType(FinanceBudgetBanner));
       expect(card.height, banner.height);
       expect(find.text(carried == null ? 'Add to Dec' : 'Undo'), findsOneWidget);
-      expect(find.text('Auto-add every month'), findsOneWidget);
-      expect(find.text(carried == null ? 'November balance' : 'November · added to December'), findsOneWidget);
+      expect(find.text('Auto: Off'), findsOneWidget);
+      // The two buttons are the same size.
+      expect(tester.getSize(find.byKey(Key(carried == null ? 'carry-forward-add' : 'carry-forward-undo'))),
+          tester.getSize(find.byKey(const Key('carry-forward-auto'))));
+      expect(find.text(carried == null ? 'November balance' : 'November · added'), findsOneWidget);
     });
   }
 }

@@ -38,11 +38,32 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
       final carried = s.carried;
       final subtitle = carried == null
           ? '${s.lastName} balance'
-          : carried == 0
-          ? '${s.lastName} · nothing to add'
           : auto
-          ? '${s.lastName} · added automatically'
-          : '${s.lastName} · added to ${s.thisName}';
+          ? '${s.lastName} · auto-added'
+          : '${s.lastName} · added';
+
+      // Top button: Add / Undo / ✓ Added (auto). Bottom: Auto on or off. Both the same size.
+      final Widget top = carried == null
+          ? _CardButton(
+              key: const Key('carry-forward-add'),
+              label: 'Add to ${s.thisShort}',
+              style: _ButtonStyle.filled,
+              onPressed: busy || s.balance == 0 ? null : controller.addCarry,
+            )
+          : auto
+          ? const _CardButton(key: Key('carry-forward-added'), label: 'Added', icon: Icons.check_rounded, style: _ButtonStyle.status)
+          : _CardButton(
+              key: const Key('carry-forward-undo'),
+              label: 'Undo',
+              style: _ButtonStyle.outlined,
+              onPressed: busy ? null : controller.undoCarry,
+            );
+      final Widget autoButton = _CardButton(
+        key: const Key('carry-forward-auto'),
+        label: auto ? 'Auto: On' : 'Auto: Off',
+        style: auto ? _ButtonStyle.filled : _ButtonStyle.quiet,
+        onPressed: busy ? null : () => controller.setCarryAuto(!auto),
+      );
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -54,85 +75,60 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppTheme.dividerColor),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // The text part has the budget card's shape (two lines, then 10 + 6 px where
+          // that card has its bar), so both cards are the same height; the two buttons
+          // share that height on the right.
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  Icon(Icons.redo_rounded, size: 22, color: accent),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsets.only(right: _buttonWidth + 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: over ? AppTheme.dangerText : AppTheme.textColor,
+                        Icon(Icons.redo_rounded, size: 22, color: accent),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: over ? AppTheme.dangerText : AppTheme.textColor,
+                                ),
+                              ),
+                              Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppTheme.greyColor),
+                              ),
+                            ],
                           ),
-                        ),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppTheme.greyColor),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (carried == null)
-                    _AddButton(
-                      label: 'Add to ${s.thisShort}',
-                      onPressed: busy || s.balance == 0 ? null : controller.addCarry,
-                    )
-                  else if (!auto)
-                    TextButton(
-                      key: const Key('carry-forward-undo'),
-                      onPressed: busy ? null : controller.undoCarry,
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 32),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text('Undo', style: TextStyle(fontWeight: FontWeight.w700)),
-                    ),
-                ],
+                    const SizedBox(height: 16),
+                  ],
+                ),
               ),
-              const SizedBox(height: 4),
-              // Where the budget card has its bar (10 + 6 px): the automatic switch in
-              // 4 + 12 px. The whole line toggles it.
-              InkWell(
-                key: const Key('carry-forward-auto'),
-                onTap: busy ? null : () => controller.setCarryAuto(!auto),
-                child: SizedBox(
-                  height: 12,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Auto-add ${s.everyCycle}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11, height: 1.1, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
-                        ),
-                      ),
-                      FittedBox(
-                        child: IgnorePointer(
-                          child: Switch.adaptive(
-                            value: auto,
-                            activeTrackColor: AppTheme.primaryColor,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            onChanged: busy ? null : (_) {},
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+              Positioned(
+                top: 0,
+                bottom: 0,
+                right: 0,
+                width: _buttonWidth,
+                child: Column(
+                  children: [
+                    Expanded(child: top),
+                    const SizedBox(height: 6),
+                    Expanded(child: autoButton),
+                  ],
                 ),
               ),
             ],
@@ -143,31 +139,58 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
   }
 }
 
-/// Green like the + button at the bottom of the page (CustomButton.gradient).
-class _AddButton extends StatelessWidget {
-  const _AddButton({required this.label, required this.onPressed});
+const double _buttonWidth = 104;
+
+enum _ButtonStyle { filled, outlined, quiet, status }
+
+/// The card's two same-size buttons. Filled is green like the + button at the
+/// bottom of the page (CustomButton.gradient).
+class _CardButton extends StatelessWidget {
+  const _CardButton({super.key, required this.label, required this.style, this.icon, this.onPressed});
 
   final String label;
+  final _ButtonStyle style;
+  final IconData? icon;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(10);
+    final green = AppTheme.incomeColor;
+    final (decoration, color) = switch (style) {
+      _ButtonStyle.filled => (BoxDecoration(gradient: CustomButton.gradient, borderRadius: radius), Colors.white),
+      _ButtonStyle.outlined => (
+        BoxDecoration(borderRadius: radius, border: Border.all(color: AppTheme.primaryColor, width: 1.5)),
+        green,
+      ),
+      _ButtonStyle.quiet => (
+        BoxDecoration(borderRadius: radius, border: Border.all(color: AppTheme.greyColor.withValues(alpha: 0.6), width: 1.5)),
+        AppTheme.greyColor,
+      ),
+      _ButtonStyle.status => (
+        BoxDecoration(borderRadius: radius, color: AppTheme.primaryColor.withValues(alpha: 0.14)),
+        green,
+      ),
+    };
     return Opacity(
-      opacity: onPressed == null ? 0.5 : 1,
+      opacity: onPressed == null && style != _ButtonStyle.status ? 0.5 : 1,
       child: DecoratedBox(
-        decoration: BoxDecoration(gradient: CustomButton.gradient, borderRadius: radius),
+        decoration: decoration,
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            key: const Key('carry-forward-add'),
             borderRadius: radius,
             onTap: onPressed,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              child: Text(
-                label,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[Icon(icon, size: 15, color: color), const SizedBox(width: 3)],
+                    Text(label, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700)),
+                  ],
+                ),
               ),
             ),
           ),

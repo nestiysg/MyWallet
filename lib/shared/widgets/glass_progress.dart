@@ -19,6 +19,7 @@ class GlassProgress extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
       child: SizedBox(
+        width: double.infinity,
         height: height,
         child: Stack(
           children: [

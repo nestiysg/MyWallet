@@ -384,16 +384,21 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: closed ? 'Open group' : 'Close group',
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
-      padding: EdgeInsets.zero,
-      onPressed: onTap,
-      icon: Icon(
-        closed ? Icons.lock_rounded : Icons.lock_open_rounded,
-        size: 20,
-        color: closed ? AppTheme.greyColor : AppTheme.greyTint1,
+    // Compact (it sits on the name's line); the tap area reaches past it.
+    return Tooltip(
+      message: closed ? 'Open group' : 'Close group',
+      child: InkResponse(
+        onTap: onTap,
+        radius: 22,
+        child: SizedBox(
+          width: 32,
+          height: 22,
+          child: Icon(
+            closed ? Icons.lock_rounded : Icons.lock_open_rounded,
+            size: 20,
+            color: closed ? AppTheme.greyColor : AppTheme.greyTint1,
+          ),
+        ),
       ),
     );
   }

@@ -13,8 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Controller extends FinanceItemsController {
   // No group page arguments or API here, so not the real onInit.
-  // ignore: must_call_super
   @override
+  // ignore: must_call_super
   void onInit() {}
 
   @override

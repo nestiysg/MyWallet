@@ -1,6 +1,5 @@
 // The carry-forward card is the same size as the budget card below it (owner, Dec 2026).
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:my_wallet/modules/finance/models/finance_group_model.dart';
@@ -45,7 +44,8 @@ void main() {
 
   for (final carried in [null, 1.48]) {
     testWidgets('same height as the budget card (${carried == null ? 'to add' : 'added'})', (tester) async {
-      tester.view.physicalSize = const Size(1179, 2556);
+      // Wide: the test font is much wider than the app's, so nothing wraps.
+      tester.view.physicalSize = const Size(2400, 2556);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       final c = Get.put<FinanceItemsController>(_Controller());
@@ -66,16 +66,9 @@ void main() {
       expect(tester.takeException(), isNull);
       final card = tester.getSize(find.byType(CarryForwardCard));
       final banner = tester.getSize(find.byType(FinanceBudgetBanner));
-      for (final w in find.descendant(of: find.byType(CarryForwardCard), matching: find.byWidgetPredicate((_) => true)).evaluate().take(60)) {
-        final r = w.renderObject;
-        if (r is RenderBox && r.hasSize) debugPrint('CARD ${w.widget.runtimeType} ${r.size}');
-      }
-      for (final w in find.descendant(of: find.byType(FinanceBudgetBanner), matching: find.byWidgetPredicate((_) => true)).evaluate().take(40)) {
-        final r = w.renderObject;
-        if (r is RenderBox && r.hasSize) debugPrint('BANNER ${w.widget.runtimeType} ${r.size}');
-      }
       expect(card.height, banner.height);
       expect(find.text(carried == null ? 'Add to Dec' : 'Undo'), findsOneWidget);
+      expect(find.text('Auto-add every month'), findsOneWidget);
       expect(find.text(carried == null ? 'November balance' : 'November · added to December'), findsOneWidget);
     });
   }

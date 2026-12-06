@@ -103,30 +103,36 @@ class CarryForwardCard extends GetView<FinanceItemsController> {
                     ),
                 ],
               ),
-              const SizedBox(height: 10),
-              // Where the budget card has its bar: the automatic switch, 16 px high.
-              SizedBox(
-                height: 16,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Auto-add ${s.everyCycle}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
+              const SizedBox(height: 4),
+              // Where the budget card has its bar (10 + 6 px): the automatic switch in
+              // 4 + 12 px. The whole line toggles it.
+              InkWell(
+                key: const Key('carry-forward-auto'),
+                onTap: busy ? null : () => controller.setCarryAuto(!auto),
+                child: SizedBox(
+                  height: 12,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Auto-add ${s.everyCycle}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, height: 1.1, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
+                        ),
                       ),
-                    ),
-                    FittedBox(
-                      child: Switch.adaptive(
-                        key: const Key('carry-forward-auto'),
-                        value: auto,
-                        activeTrackColor: AppTheme.primaryColor,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        onChanged: busy ? null : controller.setCarryAuto,
+                      FittedBox(
+                        child: IgnorePointer(
+                          child: Switch.adaptive(
+                            value: auto,
+                            activeTrackColor: AppTheme.primaryColor,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            onChanged: busy ? null : (_) {},
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

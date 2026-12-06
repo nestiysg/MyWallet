@@ -78,7 +78,9 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   Nov 2026: future income is not counted ahead, so it can dip below zero before payday).
 - Glassy look (owner, Dec 2026, calm version of the approved mockup): `AppTheme.glass()` cards (soft
   sheen, 1 px outline drawn as a shadow so it takes no layout room, soft shadow; no blur), glossy
-  green selected period pills (`AppTheme.selectedGloss`), a floating glass tab bar, `GlassBackground`
+  green selected period pills (`AppTheme.selectedGloss`), a floating frosted tab bar like WhatsApp's
+  (`GlassTabBar`: real blur, content scrolls behind it via `extendBody`, a highlight that springs to
+  the chosen tab and follows a drag along the bar), `GlassBackground`
   (faint green-grey glow, no vivid colours) behind Home tabs and the group page, transactions in a
   glass card per day (`_GlassRow`), picture squares, tinted chips and `GlassProgress` bars on tiles,
   glass search pill; the chart sits straight on the glass card (no panel).

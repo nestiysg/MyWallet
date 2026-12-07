@@ -77,7 +77,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   request per day or month) plus the recurring transactions still to come (dashed). Income,
   expenses and cashflow are running totals; cashflow is income so far less expenses so far (owner,
   Nov 2026: future income is not counted ahead, so it can dip below zero before payday).
-- Glassy look (owner, Dec 2026, calm version of the approved mockup; dark theme in the mockup's
+- **Glass theme** (the finalised look, benchmark for all Nestiy apps: `docs/glass-theme/README.md`).
+  Glassy look (owner, Dec 2026, calm version of the approved mockup; dark theme in the mockup's
   colours: page #141A18, tiles #2D332F → #252B28, bar tracks #3D4341; on Home the period bars are
   their own tiles above the chart's card): `AppTheme.glass()` cards (soft
   sheen, 1 px outline drawn as a shadow so it takes no layout room, soft shadow; no blur), glossy

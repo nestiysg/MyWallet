@@ -1,0 +1,74 @@
+# Glass theme (benchmark)
+
+The **Glass theme** is the Nestiy app look the owner finalised in My Wallet (December 2026, iPhone
+build 36). It's the reference for the other Nestiy apps: when a team adopts it, match these values
+and behaviours exactly. The code lives in My Wallet (`nestiysg/mywallet`, branch
+`claude/my-wallet-updates`); file paths below are in that repo.
+
+![Glass theme: Home, Expenses, a group, Add expense (light), Home (dark)](overview.png)
+
+## Idea
+
+Calm, see-through glass cards on a quiet background. No vivid colours in the background: colour
+only where it means something (glossy green for the chosen thing and main buttons, status colours,
+chart lines). Two moving pieces: a floating frosted tab bar and frosted choice bars whose highlight
+springs to the choice and follows a finger drag.
+
+The Nestiy brand rules still apply: the official logo stays where the logo goes, and each app keeps
+its own character (My Wallet: Eggi; Smart Office: Green).
+
+## Colours
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| Page background | `#F4F7F5` | `#141A18` |
+| Background glow (top left, radial) | `#D9EFE2` | `#2F5A43` at 45% |
+| Background glow (right, radial) | `#E6EEE9` | `#34403A` at 30% |
+| Glass card fill (top-left → bottom-right, stops 0 / 0.45 / 1) | white 95% → 78% → 66% | `#2D332F` → `#282E2B` → `#252B28` |
+| Glass card edge (1 px outline) | white | `#3B423E` |
+| Glass card shadow | `#1E5032` at 7%, blur 24, y 8 | none |
+| Inset square (pictures) | white 85%, white edge | `#353C38`, edge `#454C48` |
+| Row inside a card (transactions) | white 80% | `#272D2A` |
+| Text field fill | white 88% | `#242A27` |
+| Bar track | `#E3E8E5` | `#3D4341` |
+| Status green (chips, bars) | `#2E9B57` | `#5EE08A` |
+| Selected gloss (gradient, top-left → bottom-right) | `#6FD08B` → `#2F8F4E` | same |
+| Green glow under the selected gloss | `#2F8F4E` at 45%, blur 14, y 4 | same |
+| Within-budget bar | `#38BDF8` → `#4ADE80` | same |
+| Warning / over | orange `warningAccentStrong`, red `accentColor` | same |
+
+Font: Manrope (Medium 500, SemiBold 600, Bold 700, ExtraBold 800).
+
+## Components
+
+| Component | Spec | Code |
+| --- | --- | --- |
+| **Glass card** | Fill, edge and shadow above. Radius 22 for tiles and Home cards, 24 for the chart card, 20 for rows, 16 for small bars. The edge is drawn as a 1 px outline shadow, so it takes no layout room. No blur (costs nothing). | `AppTheme.glass(radius:)` in `lib/theme/app_theme.dart` |
+| **Background** | Page colour plus the two soft radial glows; behind every screen. | `lib/shared/widgets/glass_background.dart` |
+| **Tab bar** | Floating pill, 64 high, radius 32, 16 from the sides, above the home indicator. Real blur (sigma 18). Light: white 85% → 62%, white edge; dark: white 16% → 7%, white 18% edge. The highlight (light: green 16%; dark: black 38%) springs to the tab (420 ms, easeOutBack) and follows a finger drag; letting go opens that tab. The active icon grows 12%. Content scrolls behind it (`extendBody`). | `lib/shared/widgets/glass_tab_bar.dart` |
+| **Choice bar** (Weekly / Monthly / Yearly / All) | Frosted glass, radius 16, height 38, blur 14. Highlight is the selected gloss with the green glow, white bold text; it springs to the choice and follows a drag. | `lib/shared/widgets/glass_segmented.dart` |
+| **Date strip** ("‹ December 2026 ›") | Its own glass bar, radius 16, green arrows. On Home the choice bar and date strip are separate tiles above the chart card. | `finance_period_nav_strip.dart`, `finance_summary_period_nav_strip.dart` |
+| **Group tile** | Glass card, radius 22, fixed height 96, padding 12. Left: picture in an inset square (radius 18). Right: name (16, ExtraBold, one line) with the lock at the right end of that line; status chip (12 Bold, tinted fill, 35% tinted edge, never cut short); a full-width 6 px bar. | `lib/modules/finance/widgets/finance_groups_section.dart` |
+| **Progress bar** | 6 px, round ends, track colour above, fill fades from 60% to 100% of the status colour (or the within-budget gradient). | `lib/shared/widgets/glass_progress.dart` |
+| **Transaction list** | Each day: a plain label + "Spent …" pill, then the day's rows in one glass card (top corners on the first row, bottom corners and shadow on the last, thin dividers between). The image box is an inset square showing the bill photo, else the quick label's picture. | `finance_items_list_page.dart` (`_GlassRow`), `finance_item_row.dart` |
+| **Search** | Glass pill, radius 18. | `finance_item_search_field.dart` |
+| **Buttons** | Main actions and the + button: the selected gloss with the green glow. Secondary: outlined. | `custom_button.dart`, `carry_forward_card.dart` |
+| **Chart** | Lines sit straight on the glass card (no panel), fine grid, gradient lines with glow. | `lib/shared/widgets/chart_style.dart` |
+| **Forms and other pages** | Glass background; fields and cards use the glass fill. Bottom sheets and dialogs stay solid. | `custom_textfield.dart` and the pages |
+
+## Rules
+
+- No vivid background colours. Glows stay faint.
+- Glass cards don't blur (cheap to draw); only the tab bar and choice bars blur.
+- Every bright edge is a 1 px outline drawn as a shadow, never a `Border` on a fixed-size tile (a border
+  adds layout room and makes fixed tiles overflow).
+- Status text is never cut short; extras beside it give way.
+- Same-role cards are the same height (for example, the carry-forward and budget cards).
+- Test both themes, and check fixed-height tiles for overflow (My Wallet renders its screens in CI:
+  Tests workflow with `shots: true` → branch `app-screens`).
+
+## Screens
+
+| Home (light) | Expenses | A group | Add expense | Home (dark) |
+| --- | --- | --- | --- | --- |
+| ![](01-home.png) | ![](02-expenses.png) | ![](03-group.png) | ![](04-add-expense.png) | ![](08-dark.png) |

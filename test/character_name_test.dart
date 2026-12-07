@@ -11,7 +11,8 @@ Iterable<String> _strings(String source) sync* {
       .split('\n')
       .map((l) => l.replaceFirst(RegExp(r'(^|\s)//.*$'), ''))
       .join('\n');
-  for (final m in RegExp(r"""'([^'\\]|\\.)*'|"([^"\\]|\\.)*\"""").allMatches(noComments)) {
+  final quoted = RegExp(r"'(?:[^'\\]|\\.)*'" '|' r'"(?:[^"\\]|\\.)*"');
+  for (final m in quoted.allMatches(noComments)) {
     yield m.group(0)!;
   }
 }

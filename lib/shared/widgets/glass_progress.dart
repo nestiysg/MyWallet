@@ -23,7 +23,7 @@ class GlassProgress extends StatelessWidget {
         height: height,
         child: Stack(
           children: [
-            Positioned.fill(child: ColoredBox(color: Colors.grey.withValues(alpha: 0.22))),
+            Positioned.fill(child: ColoredBox(color: AppTheme.glassTrack)),
             FractionallySizedBox(
               widthFactor: value.clamp(0, 1).toDouble(),
               heightFactor: 1,

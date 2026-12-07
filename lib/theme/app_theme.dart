@@ -41,7 +41,7 @@ class AppTheme {
 
   // Dark palette: warm, slightly green-tinted greys so Nestiy's glow stands out.
   static const _darkSurface = Color(0xFF1C211E);
-  static const _darkBackground = Color(0xFF111614);
+  static const _darkBackground = Color(0xFF141A18);
   static const _darkText = Color(0xFFECEFEC);
   static const _darkGrey = Color(0xFFA7B2AA);
   static const _darkGreyTint1 = Color(0xFF7F8B83);
@@ -116,12 +116,13 @@ class AppTheme {
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: isDark
-          ? [Colors.white.withValues(alpha: 0.13), Colors.white.withValues(alpha: 0.075), Colors.white.withValues(alpha: 0.055)]
+          // The approved mockup's dark tiles (#2D332F → #262C2A).
+          ? const [Color(0xFF2D332F), Color(0xFF282E2B), Color(0xFF252B28)]
           : [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.78), Colors.white.withValues(alpha: 0.66)],
       stops: const [0, 0.45, 1],
     ),
     boxShadow: [
-      BoxShadow(color: isDark ? Colors.white.withValues(alpha: 0.15) : Colors.white, spreadRadius: 1),
+      BoxShadow(color: isDark ? const Color(0xFF3B423E) : Colors.white, spreadRadius: 1),
       if (!isDark)
         BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
     ],
@@ -130,17 +131,20 @@ class AppTheme {
   /// A smaller glass square inside a glass card (a group's picture).
   static BoxDecoration glassInset({double radius = 16}) => BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
-    color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.85),
+    color: isDark ? const Color(0xFF353C38) : Colors.white.withValues(alpha: 0.85),
     boxShadow: [
-      BoxShadow(color: isDark ? Colors.white.withValues(alpha: 0.16) : Colors.white, spreadRadius: 1),
+      BoxShadow(color: isDark ? const Color(0xFF454C48) : Colors.white, spreadRadius: 1),
     ],
   );
 
   /// Text fields on the glass pages.
-  static Color get glassField => isDark ? Colors.white.withValues(alpha: 0.07) : Colors.white.withValues(alpha: 0.88);
+  static Color get glassField => isDark ? const Color(0xFF242A27) : Colors.white.withValues(alpha: 0.88);
 
   /// A transaction row inside a day's glass card.
-  static Color get glassRow => isDark ? Colors.white.withValues(alpha: 0.085) : Colors.white.withValues(alpha: 0.8);
+  static Color get glassRow => isDark ? const Color(0xFF272D2A) : Colors.white.withValues(alpha: 0.8);
+
+  /// A bar's empty track (the mockup's #3D4341 in the dark theme).
+  static Color get glassTrack => isDark ? const Color(0xFF3D4341) : const Color(0xFFE3E8E5);
 
   /// The bright green of the glassy look (chips, bars).
   static Color get glassGreen => isDark ? const Color(0xFF5EE08A) : const Color(0xFF2E9B57);

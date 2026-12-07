@@ -33,7 +33,7 @@ class _GlassSegmentedState extends State<GlassSegmented> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
-          BoxShadow(color: dark ? Colors.white.withValues(alpha: 0.15) : Colors.white, spreadRadius: 1),
+          BoxShadow(color: dark ? const Color(0xFF3B423E) : Colors.white, spreadRadius: 1),
           if (!dark) BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 18, offset: const Offset(0, 6)),
         ],
       ),
@@ -47,7 +47,7 @@ class _GlassSegmentedState extends State<GlassSegmented> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: dark
-                    ? [Colors.white.withValues(alpha: 0.14), Colors.white.withValues(alpha: 0.06)]
+                    ? [const Color(0xFF2D332F).withValues(alpha: 0.94), const Color(0xFF252B28).withValues(alpha: 0.94)]
                     : [Colors.white.withValues(alpha: 0.9), Colors.white.withValues(alpha: 0.65)],
               ),
             ),

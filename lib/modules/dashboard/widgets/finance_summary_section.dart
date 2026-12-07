@@ -49,15 +49,16 @@ class FinanceSummarySection extends GetView<FinanceController> {
             ],
           ),
         ),
+        // The period bars are their own glass tiles above the chart's card (as in the mockup).
+        const FinanceSummaryPeriodSelector(),
+        const FinanceSummaryPeriodNavStrip(),
+        const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: AppTheme.glass(radius: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const FinanceSummaryPeriodSelector(),
-              const FinanceSummaryPeriodNavStrip(),
-              const SizedBox(height: 18),
               Obx(
                 () => FinanceCashflowChart(currency: controller.summaryCurrency),
               ),

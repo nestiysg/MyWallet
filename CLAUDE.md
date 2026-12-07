@@ -56,8 +56,8 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   prefix), so every phone agrees; Undo deletes it. Auto groups: `finance_carry_forward_auto`, kept
   with the account. The card shows only on the latest period viewed by the group's own cycle (a
   monthly budget under Monthly, this month; not Yearly, not earlier months).
-  A past month viewed by the group's own cycle still shows its own remaining, plus "Carried to
-  Dec" on its tile (FinanceGroupSummary.carriedOut) and "SGD 1.48 left over, carried to December"
+  A past month viewed by the group's own cycle still shows its own remaining, plus "↪ Dec" beside the
+  status chip on its tile (the chip is never cut short) (FinanceGroupSummary.carriedOut) and "SGD 1.48 left over, carried to December"
   under the group page's budget card, found from the carry transaction in the next cycle.
 - Groups can be closed (lock button on the card): shown grey, no budget alarms, hidden from new
   transactions; the "closed" chip above the groups shows/hides them (`finance_show_closed_groups`).
@@ -77,7 +77,9 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   request per day or month) plus the recurring transactions still to come (dashed). Income,
   expenses and cashflow are running totals; cashflow is income so far less expenses so far (owner,
   Nov 2026: future income is not counted ahead, so it can dip below zero before payday).
-- Glassy look (owner, Dec 2026, calm version of the approved mockup): `AppTheme.glass()` cards (soft
+- Glassy look (owner, Dec 2026, calm version of the approved mockup; dark theme in the mockup's
+  colours: page #141A18, tiles #2D332F → #252B28, bar tracks #3D4341; on Home the period bars are
+  their own tiles above the chart's card): `AppTheme.glass()` cards (soft
   sheen, 1 px outline drawn as a shadow so it takes no layout room, soft shadow; no blur), glossy
   green selected period pills (`AppTheme.selectedGloss`), a floating frosted tab bar like WhatsApp's
   (`GlassTabBar`: real blur, content scrolls behind it via `extendBody`, a highlight that springs to

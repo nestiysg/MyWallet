@@ -306,8 +306,8 @@ class _GroupCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      Flexible(
-                        child: Container(
+                      // The status chip is never cut short; notes beside it give way.
+                      Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                           decoration: BoxDecoration(
                             color: badgeColor.withValues(alpha: AppTheme.isDark ? 0.14 : 0.10),
@@ -320,7 +320,6 @@ class _GroupCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: badgeColor),
                           ),
-                        ),
                       ),
                       if (summary.carriedOut != null) ...[
                         const SizedBox(width: 8),
@@ -328,7 +327,7 @@ class _GroupCard extends StatelessWidget {
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
-                            'Carried to ${summary.carriedTo}',
+                            '${summary.carriedTo}',
                             key: ValueKey('carried-out-${summary.group.id}'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

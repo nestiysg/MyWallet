@@ -63,7 +63,7 @@ class _GlassTabBarState extends State<GlassTabBar> {
                       ? [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0.07)]
                       : [Colors.white.withValues(alpha: 0.85), Colors.white.withValues(alpha: 0.62)],
                 ),
-                border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.18 : 0.9)),
+                border: GlassRim(dark: dark),
               ),
               child: LayoutBuilder(
                 builder: (context, c) {

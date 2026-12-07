@@ -28,9 +28,12 @@ class AutoTransactionsCard extends StatelessWidget {
       } else {
         subtitle = '$count waiting for you to review';
       }
-      return Ink(
+      // The glass on a Container (an Ink would paint under the page background).
+      return Container(
         decoration: AppTheme.glass(radius: 22),
-        child: InkWell(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: () => Get.toNamed(Routes.AUTO_TRANSACTIONS),
           child: Container(
@@ -83,6 +86,7 @@ class AutoTransactionsCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
       );
     });
   }

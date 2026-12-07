@@ -112,32 +112,18 @@ class AppTheme {
   /// a soft shadow. No blur, so it costs nothing to draw.
   static BoxDecoration glass({double radius = 16}) => BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
-    // Thick glass (owner, Dec 2026): a bright band along the top edge (light
-    // catching the glass), the body fading down, a 1.5 px edge and a deeper
-    // shadow underneath.
-    gradient: LinearGradient(
-      begin: const Alignment(-0.4, -1),
-      end: const Alignment(0.4, 1),
-      colors: isDark
-          // The approved mockup's dark tiles (#2D332F → #252B28) with a top highlight.
-          ? const [Color(0xFF414A44), Color(0xFF2F3631), Color(0xFF2A302C), Color(0xFF242A27)]
-          : [Colors.white, Colors.white.withValues(alpha: 0.93), Colors.white.withValues(alpha: 0.80), Colors.white.withValues(alpha: 0.68)],
-      stops: const [0, 0.035, 0.45, 1],
-    ),
+    // Thick glass (owner, Dec 2026, as in the mockup): the tile is one plain
+    // colour; the thickness is in the rim (GlassRim): light along the top and
+    // its corners, fainter down the sides, catching light again at the bottom,
+    // with a soft inner highlight just under the top edge.
+    color: isDark ? const Color(0xFF282E2B) : const Color(0xFFFBFCFB),
+    border: GlassRim(dark: isDark),
     boxShadow: [
-      // The depth under the glass.
       BoxShadow(
         color: isDark ? Colors.black.withValues(alpha: 0.45) : const Color(0xFF1E5032).withValues(alpha: 0.10),
         blurRadius: 28,
         offset: const Offset(0, 10),
       ),
-      // A faint dark rim around the bright edge, so the edge reads as thickness.
-      BoxShadow(
-        color: isDark ? Colors.black.withValues(alpha: 0.35) : const Color(0xFF1E5032).withValues(alpha: 0.08),
-        spreadRadius: 2.5,
-      ),
-      // The bright 1.5 px edge (an outline, so it takes no layout room).
-      BoxShadow(color: isDark ? const Color(0xFF4A524D) : Colors.white, spreadRadius: 1.5),
     ],
   );
 
@@ -291,6 +277,82 @@ class AppTheme {
         labelLarge: style(14, FontWeight.w600, text),
         labelSmall: style(12, FontWeight.w500, greyTint1),
       ),
+    );
+  }
+}
+
+
+/// The glass tile's rim: a light edge graded along the tile (brightest at the
+/// top), plus an inner highlight under the top edge. Takes no layout room
+/// (its dimensions are zero), so fixed-height tiles keep their size.
+class GlassRim extends BoxBorder {
+  const GlassRim({required this.dark});
+
+  final bool dark;
+
+  @override
+  BorderSide get top => BorderSide.none;
+
+  @override
+  BorderSide get bottom => BorderSide.none;
+
+  @override
+  bool get isUniform => true;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    TextDirection? textDirection,
+    BoxShape shape = BoxShape.rectangle,
+    BorderRadius? borderRadius,
+  }) {
+    final radius = borderRadius ?? BorderRadius.zero;
+    Color w(double a) => (dark ? const Color(0xFFE8F0EA) : Colors.white).withValues(alpha: a);
+    // The rim: 1.6 px, brightest at the top, fainter down the sides, lighter again at the bottom.
+    final outer = radius.toRRect(rect).deflate(0.8);
+    canvas.drawRRect(
+      outer,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: dark
+              ? [w(0.34), w(0.14), w(0.08), w(0.16)]
+              : [w(1), w(0.95), w(0.85), w(1)],
+          stops: const [0, 0.25, 0.7, 1],
+        ).createShader(rect),
+    );
+    // In the light theme, a fine darker line just outside the white rim, so it shows on the pale page.
+    if (!dark) {
+      canvas.drawRRect(
+        radius.toRRect(rect).inflate(0.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0xFF1E5032).withValues(alpha: 0.08),
+      );
+    }
+    // The inner highlight: a soft line just under the top edge, fading out by a fifth of the way down.
+    canvas.drawRRect(
+      radius.toRRect(rect).deflate(2.2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [w(dark ? 0.16 : 0.9), w(0)],
+          stops: const [0, 0.22],
+        ).createShader(rect),
     );
   }
 }

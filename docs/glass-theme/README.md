@@ -24,10 +24,10 @@ its own character (My Wallet: Eggi; Smart Office: Green).
 | Page background | `#F4F7F5` | `#141A18` |
 | Background glow (top left, radial) | `#D9EFE2` | `#2F5A43` at 45% |
 | Background glow (right, radial) | `#E6EEE9` | `#34403A` at 30% |
-| Glass card fill (top → bottom, slight slant; stops 0 / 0.035 / 0.45 / 1: a bright top band, then the body) | white 100% → 93% → 80% → 68% | `#414A44` → `#2F3631` → `#2A302C` → `#242A27` |
-| Glass card edge (1.5 px outline) | white | `#4A524D` |
-| Rim around the edge (2.5 px outline, under it) | `#1E5032` at 8% | black 35% |
-| Glass card shadow | `#1E5032` at 10%, blur 28, y 10 | black 45%, blur 28, y 10 |
+| Glass tile fill (one plain colour) | `#FBFCFB` | `#282E2B` |
+| Glass rim (1.6 px, top → bottom, stops 0 / 0.25 / 0.7 / 1: brightest at the top, fainter down the sides, lighter again at the bottom) | white 100% → 95% → 85% → 100%, plus a fine `#1E5032` 8% line just outside | `#E8F0EA` at 34% → 14% → 8% → 16% |
+| Inner highlight (1.2 px, 2 px inside the rim, fading out by 22% of the height) | white 90% → 0 | `#E8F0EA` 16% → 0 |
+| Glass tile shadow | `#1E5032` at 10%, blur 28, y 10 | black 45%, blur 28, y 10 |
 | Inset square (pictures) | white 85%, white edge | `#353C38`, edge `#454C48` |
 | Row inside a card (transactions) | white 80% | `#272D2A` |
 | Text field fill | white 88% | `#242A27` |
@@ -44,7 +44,7 @@ Font: Manrope (Medium 500, SemiBold 600, Bold 700, ExtraBold 800).
 
 | Component | Spec | Code |
 | --- | --- | --- |
-| **Glass card** | Fill, edge and shadow above. Radius 22 for tiles and Home cards, 24 for the chart card, 20 for rows, 16 for small bars. The edge is drawn as a 1 px outline shadow, so it takes no layout room. No blur (costs nothing). | `AppTheme.glass(radius:)` in `lib/theme/app_theme.dart` |
+| **Glass card** | Plain fill, rim, inner highlight and shadow above; the thickness is in the rim (`GlassRim`, a `BoxBorder` with zero dimensions, so it takes no layout room). Radius 22 for tiles and Home cards, 24 for the chart card, 20 for rows, 16 for small bars. The edge is drawn as a 1 px outline shadow, so it takes no layout room. No blur (costs nothing). | `AppTheme.glass(radius:)` in `lib/theme/app_theme.dart` |
 | **Background** | Page colour plus the two soft radial glows; behind every screen. Paint the page colour as its own layer first (a `BoxDecoration` ignores `color` once it has a `gradient`, so over a transparent page the glows would sit on black). | `lib/shared/widgets/glass_background.dart` |
 | **Tab bar** | Floating pill, 64 high, radius 32, 16 from the sides, above the home indicator. Real blur (sigma 18). Light: white 85% → 62%, white edge; dark: white 16% → 7%, white 18% edge. The highlight (light: green 16%; dark: black 38%) springs to the tab (420 ms, easeOutBack) and follows a finger drag; letting go opens that tab. The active icon grows 12%. Content scrolls behind it (`extendBody`). | `lib/shared/widgets/glass_tab_bar.dart` |
 | **Choice bar** (Weekly / Monthly / Yearly / All) | Frosted glass, radius 16, height 38, blur 14. Highlight is the selected gloss with the green glow, white bold text; it springs to the choice and follows a drag. | `lib/shared/widgets/glass_segmented.dart` |

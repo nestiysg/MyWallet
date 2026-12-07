@@ -87,7 +87,7 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   the chosen tab and follows a drag along the bar); the Weekly/Monthly/Yearly/All bars are the same
   frosted glass with the glossy green highlight sliding and following a drag (`GlassSegmented`), `GlassBackground`
   (faint green-grey glow, no vivid colours) behind Home tabs and the group page, transactions in a
-  glass card per day (`_GlassRow`), picture squares, tinted chips and `GlassProgress` bars on tiles,
+  glass card per day with the rim (`_GlassDayCard`); the budget card inside a group has the rim too, picture squares, tinted chips and `GlassProgress` bars on tiles,
   glass search pill; the chart sits straight on the glass card (no panel).
 - Every chart uses `lib/shared/widgets/chart_style.dart` (owner's reference, Nov 2026): a fine grid on the glass card (the white/navy panel was
   dropped for the glassy look, Dec 2026), smooth monotone curves with a colour gradient along them and a glow, gradient fills,

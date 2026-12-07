@@ -228,25 +228,40 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                 // Every row in order: labels, day totals and transactions
                 // (in glass cards, one per day), then "load more".
                 final showSectionLabels = upcoming.isNotEmpty && items.isNotEmpty;
-                final rows = <Object>[
+                final flat = <Object>[
                   if (upcoming.isNotEmpty) const _SectionLabel('Upcoming'),
                   ...upcoming,
                   if (showSectionLabels) const _SectionLabel('Current'),
                   ...current,
                   if (controller.hasMore.value) const _LoadMore(),
                 ];
-                bool inCard(int k) => k >= 0 && k < rows.length && _isCardRow(rows[k]);
+                // Each day's transactions together in one glass card.
+                final rows = <Object>[];
+                for (final r in flat) {
+                  if (_isCardRow(r)) {
+                    if (rows.isNotEmpty && rows.last is _DayCard) {
+                      (rows.last as _DayCard).entries.add(r);
+                    } else {
+                      rows.add(_DayCard([r]));
+                    }
+                  } else {
+                    rows.add(r);
+                  }
+                }
+
+                Widget rowOf(Object row) => switch (row) {
+                  FinanceItemModel item => _deletableRow(context, item),
+                  UpcomingEntryItem(item: final item) => _deletableRow(context, item),
+                  UpcomingEntryOccurrence(occurrence: final occurrence) => UpcomingItemRow(occurrence: occurrence),
+                  _ => const SizedBox.shrink(),
+                };
 
                 return RefreshIndicator(
                   onRefresh: controller.refresh,
                   color: AppTheme.primaryColor,
-                  child: ListView.separated(
+                  child: ListView.builder(
                     padding: const EdgeInsets.only(bottom: 96),
                     itemCount: rows.length,
-                    // A line between two transactions of the same card.
-                    separatorBuilder: (context, index) => inCard(index) && inCard(index + 1)
-                        ? _CardDivider()
-                        : const SizedBox.shrink(),
                     itemBuilder: (context, index) {
                       final row = rows[index];
                       if (row is _SectionLabel) return row;
@@ -264,14 +279,8 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                           ),
                         );
                       }
-                      final Widget child = switch (row) {
-                        FinanceItemModel item => _deletableRow(context, item),
-                        UpcomingEntryItem(item: final item) => _deletableRow(context, item),
-                        UpcomingEntryOccurrence(occurrence: final occurrence) =>
-                          UpcomingItemRow(occurrence: occurrence),
-                        _ => const SizedBox.shrink(),
-                      };
-                      return _GlassRow(first: !inCard(index - 1), last: !inCard(index + 1), child: child);
+                      final card = row as _DayCard;
+                      return _GlassDayCard(children: [for (final e in card.entries) rowOf(e)]);
                     },
                   ),
                 );
@@ -292,38 +301,37 @@ class _LoadMore {
   const _LoadMore();
 }
 
-/// A transaction in its day's glass card (owner's glassy look, Dec 2026):
-/// the card's top corners on the day's first row, its bottom corners and
-/// shadow on the last.
-class _GlassRow extends StatelessWidget {
-  const _GlassRow({required this.first, required this.last, required this.child});
+/// One day's transactions, in order.
+class _DayCard {
+  _DayCard(this.entries);
+  final List<Object> entries;
+}
 
-  final bool first;
-  final bool last;
-  final Widget child;
+/// A day's transactions in one glass card with the thick glass rim (owner,
+/// Dec 2026), thin lines between them.
+class _GlassDayCard extends StatelessWidget {
+  const _GlassDayCard({required this.children});
+
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    const r = Radius.circular(20);
-    final radius = BorderRadius.vertical(top: first ? r : Radius.zero, bottom: last ? r : Radius.zero);
     return Container(
-      margin: EdgeInsets.fromLTRB(16, 0, 16, last ? 6 : 0),
-      decoration: BoxDecoration(
-        color: AppTheme.glassRow,
-        borderRadius: radius,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+      decoration: AppTheme.glass(radius: 20),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) Divider(height: 1, indent: 14, endIndent: 14, color: AppTheme.dividerColor.withValues(alpha: 0.6)),
+              children[i],
+            ],
+          ],
+        ),
       ),
-      child: ClipRRect(borderRadius: radius, child: child),
     );
   }
-}
-
-class _CardDivider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.symmetric(horizontal: 16),
-    color: AppTheme.glassRow,
-    child: Divider(height: 1, indent: 14, endIndent: 14, color: AppTheme.dividerColor.withValues(alpha: 0.6)),
-  );
 }
 
 /// Inserts a [_DayTotal] before the first transaction of each day.

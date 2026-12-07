@@ -24,17 +24,14 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
   const FinanceBudgetBanner({super.key});
 
   static Color get _overBg => AppTheme.warningSurface;
-  static Color get _overBorder => AppTheme.warningBorderStrong;
   static Color get _overAccent => AppTheme.warningAccentStrong;
   static Color get _overTitle => AppTheme.warningTitle;
   static Color get _overSubtitle => AppTheme.warningText;
 
   static Color get _alarmBg => AppTheme.dangerSurface;
-  static Color get _alarmBorder => AppTheme.dangerBorder;
   static Color get _alarmAccent => AppTheme.dangerText;
 
   static Color get _okBg => AppTheme.successSurface;
-  static Color get _okBorder => AppTheme.successBorder;
   static Color get _okAccent => AppTheme.incomeColor;
   static Color get _okTitle => AppTheme.successTitle;
   static Color get _okSubtitle => AppTheme.successText;
@@ -108,7 +105,6 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
           : 'Over with upcoming';
 
       final bg = over ? _alarmBg : warning ? _overBg : _okBg;
-      final border = over ? _alarmBorder : warning ? _overBorder : _okBorder;
       final accent = over ? _alarmAccent : warning ? _overAccent : _okAccent;
       final titleColor = over ? _alarmAccent : warning ? _overTitle : _okTitle;
       final subtitleColor = over || warning ? _overSubtitle : _okSubtitle;
@@ -117,10 +113,11 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          // The status colour with the thick glass rim (like every glass tile).
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border),
+            border: GlassRim(dark: AppTheme.isDark),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,7 +220,6 @@ class _FinanceBudgetBannerShimmer extends StatelessWidget {
   const _FinanceBudgetBannerShimmer();
 
   static Color get _bg => AppTheme.greyTint2;
-  static Color get _border => AppTheme.dividerColor;
 
   @override
   Widget build(BuildContext context) {
@@ -234,7 +230,7 @@ class _FinanceBudgetBannerShimmer extends StatelessWidget {
         decoration: BoxDecoration(
           color: _bg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _border),
+          border: GlassRim(dark: AppTheme.isDark),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

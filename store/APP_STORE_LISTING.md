@@ -2,7 +2,7 @@
 
 Everything to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
 order. Bundle ID `com.nestiy.mywallet`, **iPhone only**. Versions 1.0.0 and 1.0.1 are released; the
-update is **version 1.0.2**, TestFlight build **36**.
+update is **version 1.0.2**, TestFlight build **37**.
 
 ## Version 1.0.2 (the update): what to change in App Store Connect
 
@@ -19,7 +19,7 @@ update is **version 1.0.2**, TestFlight build **36**.
 4. **App Privacy** → Edit, add one data type, then **Publish** before submitting:
    *Usage Data → Product Interaction*: Used for **Analytics** and **Third-Party Advertising**;
    Linked to the user's identity **No**; Used for tracking **No**. Everything else stays.
-5. Build: choose build **36**. Review notes: paste the new text in Step 5h (last paragraph changed).
+5. Build: choose build **37**. Review notes: paste the new text in Step 5h (last paragraph changed).
 6. Version Release: "Manually release this version".
 
 ## Earlier: version 1.0.1
@@ -285,7 +285,7 @@ budget,expense,spending,money,tracker,finance,cashflow,income,bills,savings,plan
 
 ### 5f. Build
 
-Build → **+** → choose build **36** (version 1.0.2). It won't ask about encryption:
+Build → **+** → choose build **37** (version 1.0.2). It won't ask about encryption:
 `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into iOS).
 
 There is no "In-App Purchases and Subscriptions" section to fill in. If App Store Connect shows

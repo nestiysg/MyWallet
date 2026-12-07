@@ -83,7 +83,14 @@ void _item(String groupId, double amount, DateTime date, String note, {bool recu
 void _sampleData() {
   if (_items.isNotEmpty) return;
   for (var m = -5; m <= 0; m++) {
-    DateTime d(int day, [int h = 12]) => DateTime(_now.year, _now.month + m, day, h);
+    // This month's sample days are spread over the days so far, so the
+    // screenshots look full on any date (early in a month too).
+    DateTime d(int day, [int h = 12]) => DateTime(
+      _now.year,
+      _now.month + m,
+      m == 0 ? (1 + (day - 1) * (_now.day - 1) ~/ 27).clamp(1, _now.day) : day,
+      m == 0 && day > _now.day ? 6 + day % 4 : h,
+    );
     final cur = m == 0;
     _item('salary', 6500, d(25, 9), 'Salary', recurring: true);
     _item('freelance', cur ? 650 : 400 + 80.0 * (m + 5), d(12, 18), 'Logo design project');

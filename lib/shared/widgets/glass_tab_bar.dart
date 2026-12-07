@@ -45,9 +45,6 @@ class _GlassTabBarState extends State<GlassTabBar> {
         height: GlassTabBar.height,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(32),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.45 : 0.12), blurRadius: 24, offset: const Offset(0, 8)),
-          ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(32),

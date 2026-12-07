@@ -34,9 +34,6 @@ class _GlassSegmentedState extends State<GlassSegmented> {
       foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), border: GlassRim(dark: dark)),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          if (!dark) BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 18, offset: const Offset(0, 6)),
-        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),

@@ -311,15 +311,6 @@ class _GlassRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.glassRow,
         borderRadius: radius,
-        boxShadow: last
-            ? [
-                BoxShadow(
-                  color: AppTheme.isDark ? Colors.black.withValues(alpha: 0.3) : const Color(0xFF1E5032).withValues(alpha: 0.08),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
       ),
       child: ClipRRect(borderRadius: radius, child: child),
     );

@@ -117,14 +117,8 @@ class AppTheme {
     // its corners, fainter down the sides, catching light again at the bottom,
     // with a soft inner highlight just under the top edge.
     color: isDark ? const Color(0xFF282E2B) : const Color(0xFFFBFCFB),
+    // No shadow (owner): the rim alone gives the glass its thickness.
     border: GlassRim(dark: isDark),
-    boxShadow: [
-      BoxShadow(
-        color: isDark ? Colors.black.withValues(alpha: 0.45) : const Color(0xFF1E5032).withValues(alpha: 0.10),
-        blurRadius: 28,
-        offset: const Offset(0, 10),
-      ),
-    ],
   );
 
   /// A smaller glass square inside a glass card (a group's picture).

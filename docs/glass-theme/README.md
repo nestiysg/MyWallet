@@ -27,7 +27,7 @@ its own character (My Wallet: Eggi; Smart Office: Green).
 | Glass tile fill (one plain colour) | `#FBFCFB` | `#282E2B` |
 | Glass rim (1.6 px, top → bottom, stops 0 / 0.25 / 0.7 / 1: brightest at the top, fainter down the sides, lighter again at the bottom) | white 100% → 95% → 85% → 100%, plus a fine `#1E5032` 8% line just outside | `#E8F0EA` at 34% → 14% → 8% → 16% |
 | Inner highlight (1.2 px, 2 px inside the rim, fading out by 22% of the height) | white 90% → 0 | `#E8F0EA` 16% → 0 |
-| Glass tile shadow | `#1E5032` at 10%, blur 28, y 10 | black 45%, blur 28, y 10 |
+| Shadows | none (owner): the rim alone gives the thickness; only the selected green keeps its glow |
 | Inset square (pictures) | white 85%, white edge | `#353C38`, edge `#454C48` |
 | Row inside a card (transactions) | white 80% | `#272D2A` |
 | Text field fill | white 88% | `#242A27` |

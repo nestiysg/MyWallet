@@ -112,19 +112,32 @@ class AppTheme {
   /// a soft shadow. No blur, so it costs nothing to draw.
   static BoxDecoration glass({double radius = 16}) => BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
+    // Thick glass (owner, Dec 2026): a bright band along the top edge (light
+    // catching the glass), the body fading down, a 1.5 px edge and a deeper
+    // shadow underneath.
     gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
+      begin: const Alignment(-0.4, -1),
+      end: const Alignment(0.4, 1),
       colors: isDark
-          // The approved mockup's dark tiles (#2D332F → #262C2A).
-          ? const [Color(0xFF2D332F), Color(0xFF282E2B), Color(0xFF252B28)]
-          : [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.78), Colors.white.withValues(alpha: 0.66)],
-      stops: const [0, 0.45, 1],
+          // The approved mockup's dark tiles (#2D332F → #252B28) with a top highlight.
+          ? const [Color(0xFF414A44), Color(0xFF2F3631), Color(0xFF2A302C), Color(0xFF242A27)]
+          : [Colors.white, Colors.white.withValues(alpha: 0.93), Colors.white.withValues(alpha: 0.80), Colors.white.withValues(alpha: 0.68)],
+      stops: const [0, 0.035, 0.45, 1],
     ),
     boxShadow: [
-      BoxShadow(color: isDark ? const Color(0xFF3B423E) : Colors.white, spreadRadius: 1),
-      if (!isDark)
-        BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
+      // The depth under the glass.
+      BoxShadow(
+        color: isDark ? Colors.black.withValues(alpha: 0.45) : const Color(0xFF1E5032).withValues(alpha: 0.10),
+        blurRadius: 28,
+        offset: const Offset(0, 10),
+      ),
+      // A faint dark rim around the bright edge, so the edge reads as thickness.
+      BoxShadow(
+        color: isDark ? Colors.black.withValues(alpha: 0.35) : const Color(0xFF1E5032).withValues(alpha: 0.08),
+        spreadRadius: 2.5,
+      ),
+      // The bright 1.5 px edge (an outline, so it takes no layout room).
+      BoxShadow(color: isDark ? const Color(0xFF4A524D) : Colors.white, spreadRadius: 1.5),
     ],
   );
 

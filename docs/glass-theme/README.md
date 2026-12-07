@@ -24,9 +24,10 @@ its own character (My Wallet: Eggi; Smart Office: Green).
 | Page background | `#F4F7F5` | `#141A18` |
 | Background glow (top left, radial) | `#D9EFE2` | `#2F5A43` at 45% |
 | Background glow (right, radial) | `#E6EEE9` | `#34403A` at 30% |
-| Glass card fill (top-left → bottom-right, stops 0 / 0.45 / 1) | white 95% → 78% → 66% | `#2D332F` → `#282E2B` → `#252B28` |
-| Glass card edge (1 px outline) | white | `#3B423E` |
-| Glass card shadow | `#1E5032` at 7%, blur 24, y 8 | none |
+| Glass card fill (top → bottom, slight slant; stops 0 / 0.035 / 0.45 / 1: a bright top band, then the body) | white 100% → 93% → 80% → 68% | `#414A44` → `#2F3631` → `#2A302C` → `#242A27` |
+| Glass card edge (1.5 px outline) | white | `#4A524D` |
+| Rim around the edge (2.5 px outline, under it) | `#1E5032` at 8% | black 35% |
+| Glass card shadow | `#1E5032` at 10%, blur 28, y 10 | black 45%, blur 28, y 10 |
 | Inset square (pictures) | white 85%, white edge | `#353C38`, edge `#454C48` |
 | Row inside a card (transactions) | white 80% | `#272D2A` |
 | Text field fill | white 88% | `#242A27` |

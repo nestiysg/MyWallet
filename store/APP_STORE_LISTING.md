@@ -18,7 +18,7 @@ update is **version 1.0.2**, TestFlight build **38**.
 
 3. Screenshots: keep the ones from 1.0.2 (the Glass look).
 4. App Privacy: no change.
-5. Build: choose **build 40** (version 1.0.3). Review notes: same as 1.0.2 (Step 5h).
+5. Build: choose **build 41** (version 1.0.3). Review notes: same as 1.0.2 (Step 5h).
 6. Version Release: "Manually release this version".
 
 ## Earlier: version 1.0.2 (approved)

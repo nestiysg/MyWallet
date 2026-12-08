@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
+import '../../../routes/app_routes.dart';
 
 import '../../../theme/app_theme.dart';
 import '../models/finance_group_summary.dart';
@@ -85,24 +88,29 @@ class FinanceAlertCard extends StatelessWidget {
               .map(
                 (summary) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: _AlertRow(summary: summary),
+                  child: _AlertRow(summary: summary, onTap: () => _open(summary)),
                 ),
               ),
           const SizedBox(height: 4),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppTheme.accentColor.withValues(alpha: 0.06),
+          Material(
+            color: AppTheme.accentColor.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              key: const Key('view-all-alerts'),
               borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              'View All Alerts',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.accentColor,
+              onTap: () => showAllAlerts(overLimitSummaries),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                alignment: Alignment.center,
+                child: Text(
+                  'View All Alerts',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.accentColor,
+                  ),
+                ),
               ),
             ),
           ),
@@ -112,14 +120,81 @@ class FinanceAlertCard extends StatelessWidget {
   }
 }
 
+/// Opens a group over its budget.
+void _open(FinanceGroupSummary summary) =>
+    Get.toNamed(Routes.financeItems(summary.group.id, summary.group.name));
+
+/// Every group over its budget, each opening its group (the "View All
+/// Alerts" button).
+Future<void> showAllAlerts(List<FinanceGroupSummary> summaries) {
+  return Get.bottomSheet(
+    SafeArea(
+      child: Container(
+        key: const Key('all-alerts-sheet'),
+        constraints: BoxConstraints(maxHeight: Get.height * 0.75),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        decoration: BoxDecoration(
+          color: AppTheme.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(color: AppTheme.dividerColor, borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              summaries.length == 1 ? '1 group out of budget' : '${summaries.length} groups out of budget',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textColor),
+            ),
+            const SizedBox(height: 4),
+            Text('Tap a group to see its transactions.', style: TextStyle(fontSize: 13, color: AppTheme.greyColor)),
+            const SizedBox(height: 14),
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: summaries.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (_, i) => _AlertRow(
+                  summary: summaries[i],
+                  onTap: () {
+                    Get.back();
+                    _open(summaries[i]);
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+    isScrollControlled: true,
+  );
+}
+
 class _AlertRow extends StatelessWidget {
-  const _AlertRow({required this.summary});
+  const _AlertRow({required this.summary, required this.onTap});
 
   final FinanceGroupSummary summary;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final currency = summary.group.currency;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: _row(currency),
+    );
+  }
+
+  Widget _row(String currency) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

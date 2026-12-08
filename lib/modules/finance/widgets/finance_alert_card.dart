@@ -128,14 +128,16 @@ void _open(FinanceGroupSummary summary) =>
 /// Alerts" button).
 Future<void> showAllAlerts(List<FinanceGroupSummary> summaries) {
   return Get.bottomSheet(
-    SafeArea(
-      child: Container(
+    // The panel runs to the bottom edge; only its content keeps clear of the
+    // home indicator (no gap showing the screen behind).
+    Container(
         key: const Key('all-alerts-sheet'),
         constraints: BoxConstraints(maxHeight: Get.height * 0.75),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.paddingOf(Get.context!).bottom),
         decoration: BoxDecoration(
-          color: AppTheme.white,
+          color: AppTheme.isDark ? const Color(0xFF1E2421) : AppTheme.backgroundColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: GlassRim(dark: AppTheme.isDark),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -173,7 +175,6 @@ Future<void> showAllAlerts(List<FinanceGroupSummary> summaries) {
           ],
         ),
       ),
-    ),
     isScrollControlled: true,
   );
 }
@@ -195,13 +196,10 @@ class _AlertRow extends StatelessWidget {
   }
 
   Widget _row(String currency) {
+    // A glass tile with the red mark (like every glass tile).
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.dangerSurface),
-      ),
+      decoration: AppTheme.glass(radius: 16),
       child: Row(
         children: [
           Container(

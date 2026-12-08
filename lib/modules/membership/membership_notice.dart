@@ -15,12 +15,13 @@ import '../../theme/app_theme.dart';
 Future<void> showMembershipNotice(ApiException e) {
   final (title, message) = membershipNoticeText(e.data?['limit']);
   return Get.bottomSheet(
-    SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+    // Runs to the bottom edge (no gap showing the screen behind), glass rim on top.
+    Container(
+        padding: EdgeInsets.fromLTRB(24, 20, 24, 20 + MediaQuery.paddingOf(Get.context!).bottom),
         decoration: BoxDecoration(
           color: AppTheme.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: GlassRim(dark: AppTheme.isDark),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -49,7 +50,6 @@ Future<void> showMembershipNotice(ApiException e) {
           ],
         ),
       ),
-    ),
     isScrollControlled: true,
   );
 }

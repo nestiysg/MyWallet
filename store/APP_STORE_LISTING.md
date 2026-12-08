@@ -4,7 +4,24 @@ Everything to check, paste or choose in App Store Connect (https://appstoreconne
 order. Bundle ID `com.nestiy.mywallet`, **iPhone only**. Versions 1.0.0 and 1.0.1 are released; the
 update is **version 1.0.2**, TestFlight build **38**.
 
-## Version 1.0.2 (the update): what to change in App Store Connect
+## Version 1.0.3 (the update): what to change in App Store Connect
+
+1.0.2 is approved. 1.0.3 fixes "View All Alerts".
+
+1. App Store tab → **+** next to "iOS App" → version `1.0.3`.
+2. **What's New in This Version** (paste):
+
+```
+• "View All Alerts" now opens the full list of groups that are over budget. Tap a group to see its transactions.
+• Small improvements and fixes.
+```
+
+3. Screenshots: keep the ones from 1.0.2 (the Glass look).
+4. App Privacy: no change.
+5. Build: choose the 1.0.3 build from TestFlight. Review notes: same as 1.0.2 (Step 5h).
+6. Version Release: "Manually release this version".
+
+## Earlier: version 1.0.2 (approved)
 
 1. App Store tab → **+** next to "iOS App" → version `1.0.2`.
 2. **What's New in This Version** (paste):

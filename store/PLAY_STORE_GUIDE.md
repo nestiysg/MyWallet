@@ -182,11 +182,10 @@ group) is not "sharing" with third parties. No ads, no analytics, no tracking SD
 
 ## Notes for Android
 
-- **Sign-in on Android:** email and password. Google sign-in stays hidden until set up (it needs an
+- **Sign-in on Android:** email and password. Google sign-in is on (Dec 2026). It uses an
   Android OAuth client for `com.nestiy.mywallet` in the website's Google Cloud project
   (599386397163, next to the iOS client) with the **SHA-1 of the Play app signing key** (and the
-  upload key), from Play Console → Test and release → App integrity → App signing; then I turn on
-  `GOOGLE_ANDROID_READY`). Android, like iPhone, asks nestiy.com which web client to address. Sign in with Apple is
+  upload key), from Play Console → Test and release → App integrity → App signing; `GOOGLE_ANDROID_READY` is true). Android, like iPhone, asks nestiy.com which web client to address. Sign in with Apple is
   iPhone only.
 - Shared group invitations (`mywallet://shared/join?code=`) open the app on Android too.
 - Version numbers: the version name follows `pubspec.yaml` (now 1.0.1); the build number is

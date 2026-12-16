@@ -117,8 +117,9 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
   `apple_client_ids` in the website's `api/config.php`.
 - Google sign-in: on iPhone the iOS OAuth client `599386397163-cr3gjp9b…` (website's Google Cloud
   project, as Smart Office) with the website's client ID from auth.php `config` as server client;
-  set in `lib/app/config.dart` and `GIDClientID` + URL scheme in Info.plist. Android stays hidden
-  until `GOOGLE_ANDROID_READY`.
+  set in `lib/app/config.dart` and `GIDClientID` + URL scheme in Info.plist. On Android (Dec 2026)
+  an Android OAuth client in the same project (Play app signing + upload key SHA-1s), same server
+  client from auth.php `config`; `GOOGLE_ANDROID_READY` defaults to true.
 - Google Play (Nov 2026, `store/PLAY_STORE_GUIDE.md`): `.github/workflows/android-play.yml`
   ("Android Play", run from Actions or a play-* tag, only with the owner's approval each time) builds
   the AAB signed with the upload key (secrets PLAY_UPLOAD_KEYSTORE_BASE64, PLAY_KEYSTORE_PASSWORD,

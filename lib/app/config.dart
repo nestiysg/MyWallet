@@ -28,8 +28,8 @@ class AppConfig {
 
   /// Android needs an Android OAuth client for com.nestiy.mywallet in the website's Google Cloud
   /// project (599386397163, next to the iOS client) with the SHA-1 of the Play app signing key
-  /// (and the upload key); set to true once it exists.
-  static const bool googleAndroidReady = bool.fromEnvironment('GOOGLE_ANDROID_READY', defaultValue: false);
+  /// (and the upload key). Created by the owner, Dec 2026.
+  static const bool googleAndroidReady = bool.fromEnvironment('GOOGLE_ANDROID_READY', defaultValue: true);
 
   static bool get googleSignInAvailable => Platform.isIOS ? googleIosClientId.isNotEmpty : googleAndroidReady;
 

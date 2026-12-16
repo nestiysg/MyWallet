@@ -17,10 +17,6 @@ class AppConfig {
 
   static const String supportEmail = 'hello@nestiy.com';
 
-  /// Google sign-in. The Android "web" client is shared with My Grocery: nestiy.com
-  /// accepts its tokens (google_app_client_ids in the website's config.php).
-  static const String googleServerClientId = '482392428890-n358j9emt3chvd4n9emi4vdmf3viubie.apps.googleusercontent.com';
-
   /// The iOS OAuth client for com.nestiy.mywallet, made in the same Google Cloud project as
   /// the website's Google client (the one Smart Office's iOS client is in: 599386397163).
   /// Until it exists, the Google button is hidden on iPhone. When adding it, also put it in
@@ -30,8 +26,9 @@ class AppConfig {
     defaultValue: '599386397163-cr3gjp9bdgbc6cdirjn2rld93vcn43pp.apps.googleusercontent.com',
   );
 
-  /// Android needs an Android OAuth client for com.nestiy.mywallet with the signing
-  /// key's SHA-1; set to true once it exists.
+  /// Android needs an Android OAuth client for com.nestiy.mywallet in the website's Google Cloud
+  /// project (599386397163, next to the iOS client) with the SHA-1 of the Play app signing key
+  /// (and the upload key); set to true once it exists.
   static const bool googleAndroidReady = bool.fromEnvironment('GOOGLE_ANDROID_READY', defaultValue: false);
 
   static bool get googleSignInAvailable => Platform.isIOS ? googleIosClientId.isNotEmpty : googleAndroidReady;

@@ -1,6 +1,7 @@
 // lib/modules/auth/controllers/login_controller.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:get/get.dart';
 import '../../../api/api_client.dart';
 import '../../../routes/app_routes.dart';
@@ -73,6 +74,8 @@ class LoginController extends GetxController {
       if (await _authService.signInWithGoogle()) Get.offAllNamed(Routes.HOME);
     } on ApiException catch (e) {
       _showError(e.message);
+    } on PlatformException catch (e) {
+      _showError(googleErrorText(e));
     } catch (_) {
       _showError('Google sign-in failed. Please try again.');
     } finally {

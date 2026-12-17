@@ -182,11 +182,12 @@ group) is not "sharing" with third parties. No ads, no analytics, no tracking SD
 
 ## Notes for Android
 
-- **Sign-in on Android:** email and password. Google sign-in is on (Dec 2026). It uses an
-  Android OAuth client for `com.nestiy.mywallet` in the website's Google Cloud project
-  (599386397163, next to the iOS client) with the **SHA-1 of the Play app signing key** (and the
-  upload key), from Play Console → Test and release → App integrity → App signing; `GOOGLE_ANDROID_READY` is true). Android, like iPhone, asks nestiy.com which web client to address. Sign in with Apple is
-  iPhone only.
+- **Sign-in on Android:** email and password, and Google (Dec 2026). Google uses the Android
+  OAuth client of `com.nestiy.mywallet` in the Firebase project nestiy-6a9d7 (Google Cloud
+  482392428890): its Android app in Firebase must list the **SHA-1 of the Play app signing key**
+  (Play Console → Test and release → App integrity → App signing) and the upload key's. The app
+  asks for that project's web client; any other project gives "Google sign-in failed (code 10)".
+  Sign in with Apple is iPhone only.
 - Shared group invitations (`mywallet://shared/join?code=`) open the app on Android too.
 - Version numbers: the version name follows `pubspec.yaml` (now 1.0.1); the build number is
   1000 + the workflow's run number, so it always goes up.

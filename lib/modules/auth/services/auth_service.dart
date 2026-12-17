@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -96,14 +97,19 @@ class AuthService extends GetxService {
     return true;
   }
 
-  // The token is addressed to the website's own Google client ID; the website tells us which one
-  // it uses. The iOS and Android OAuth clients for com.nestiy.mywallet are in that same Google
-  // Cloud project (599386397163, as in Smart Office), so iPhone and Android work the same way.
+  // iPhone: the token is addressed to the website's own Google client ID (the iOS client is in that
+  // Google Cloud project, 599386397163, as in Smart Office); the website tells us which one it uses.
+  // Android: com.nestiy.mywallet's Android client is in the Firebase project nestiy-6a9d7
+  // (482392428890, My Grocery's), and Google needs the server client from that same project
+  // (else error 10), so Android uses its "web" client, which nestiy.com also accepts.
   Future<GoogleSignIn> _googleClient() async {
     if (_google != null) return _google!;
-    final cfg = await api.get('auth', 'config');
-    final serverClientId = (cfg['googleClientId'] as String?) ?? '';
-    if (serverClientId.isEmpty) throw ApiException('Google sign-in is not set up on the Nestiy website yet.');
+    var serverClientId = AppConfig.googleAndroidServerClientId;
+    if (Platform.isIOS) {
+      final cfg = await api.get('auth', 'config');
+      serverClientId = (cfg['googleClientId'] as String?) ?? '';
+      if (serverClientId.isEmpty) throw ApiException('Google sign-in is not set up on the Nestiy website yet.');
+    }
     return _google = GoogleSignIn(
       scopes: const ['email', 'profile'],
       clientId: Platform.isIOS ? AppConfig.googleIosClientId : null,
@@ -251,4 +257,13 @@ class AuthService extends GetxService {
     final r = Random.secure();
     return List.generate(length, (_) => chars[r.nextInt(chars.length)]).join();
   }
+}
+
+/// What to tell the person when Google's own sign-in fails on the phone, with Google's code so the
+/// cause can be found (code 10 = the app's Android client and the server client don't match).
+String googleErrorText(PlatformException e) {
+  final m = RegExp(r'ApiException:\s*(\d+)').firstMatch('${e.message ?? ''} ${e.details ?? ''}');
+  final code = m?.group(1);
+  if (e.code == 'network_error' || code == '7') return 'No connection to Google. Check your internet and try again.';
+  return 'Google sign-in failed${code != null ? ' (code $code)' : ' (${e.code})'}. Please try again.';
 }

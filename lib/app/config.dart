@@ -26,9 +26,13 @@ class AppConfig {
     defaultValue: '599386397163-cr3gjp9bdgbc6cdirjn2rld93vcn43pp.apps.googleusercontent.com',
   );
 
-  /// Android needs an Android OAuth client for com.nestiy.mywallet in the website's Google Cloud
-  /// project (599386397163, next to the iOS client) with the SHA-1 of the Play app signing key
-  /// (and the upload key). Created by the owner, Dec 2026.
+  /// Android: the Android OAuth client for com.nestiy.mywallet is in the Firebase project
+  /// nestiy-6a9d7 (Google Cloud 482392428890, My Grocery's) with the SHA-1 of the Play app signing
+  /// key (and the upload key). Google wants the server client from the same project, so Android
+  /// addresses that project's "web" client; nestiy.com accepts its tokens
+  /// (google_app_client_ids in the website's config.php).
+  static const String googleAndroidServerClientId = '482392428890-n358j9emt3chvd4n9emi4vdmf3viubie.apps.googleusercontent.com';
+
   static const bool googleAndroidReady = bool.fromEnvironment('GOOGLE_ANDROID_READY', defaultValue: true);
 
   static bool get googleSignInAvailable => Platform.isIOS ? googleIosClientId.isNotEmpty : googleAndroidReady;

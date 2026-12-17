@@ -257,7 +257,8 @@ class AuthService extends GetxService {
 /// What to tell the person when Google's own sign-in fails on the phone, with Google's code so the
 /// cause can be found (code 10 = the app's Android client and the server client don't match).
 String googleErrorText(PlatformException e) {
-  final m = RegExp(r'ApiException:\s*(\d+)').firstMatch('${e.message ?? ''} ${e.details ?? ''}');
+  // Release builds shorten Google's class name ("c2: 10: "), so look for the number after any name.
+  final m = RegExp(r'(?:^|\s|:)\s*(\d{1,5})\s*:').firstMatch('${e.message ?? ''} ${e.details ?? ''}');
   final code = m?.group(1);
   if (e.code == 'network_error' || code == '7') return 'No connection to Google. Check your internet and try again.';
   return 'Google sign-in failed${code != null ? ' (code $code)' : ' (${e.code})'}. Please try again.';

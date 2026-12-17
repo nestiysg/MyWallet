@@ -118,11 +118,10 @@ the same nestiy.com accounts and read the same data through the website's PHP AP
 - Google sign-in: on iPhone the iOS OAuth client `599386397163-cr3gjp9b…` (website's Google Cloud
   project, as Smart Office) with the website's client ID from auth.php `config` as server client;
   set in `lib/app/config.dart` and `GIDClientID` + URL scheme in Info.plist. On Android (Dec 2026)
-  the Android OAuth client is in the Firebase project nestiy-6a9d7 (Google Cloud 482392428890,
-  My Grocery's; Play app signing + upload key SHA-1s on its com.nestiy.mywallet Android app), so the
-  server client is that project's web client `482392428890-n358j9…` (nestiy.com accepts it,
-  `google_app_client_ids`); a different project gives Google error 10. `GOOGLE_ANDROID_READY`
-  defaults to true; Google's error code shows in the message (`googleErrorText`).
+  the Android OAuth client "MyWalletAndroid" in the same project (NestiyWebPage), with the SHA-1 of
+  the Play app signing key; same server client from auth.php `config` (Firebase has no Android app
+  for My Wallet). `GOOGLE_ANDROID_READY` defaults to true; Google's error code shows in the message
+  (`googleErrorText`; code 10 = the SHA-1 or package name doesn't match).
 - Google Play (Nov 2026, `store/PLAY_STORE_GUIDE.md`): `.github/workflows/android-play.yml`
   ("Android Play", run from Actions or a play-* tag, only with the owner's approval each time) builds
   the AAB signed with the upload key (secrets PLAY_UPLOAD_KEYSTORE_BASE64, PLAY_KEYSTORE_PASSWORD,

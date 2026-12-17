@@ -97,19 +97,14 @@ class AuthService extends GetxService {
     return true;
   }
 
-  // iPhone: the token is addressed to the website's own Google client ID (the iOS client is in that
-  // Google Cloud project, 599386397163, as in Smart Office); the website tells us which one it uses.
-  // Android: com.nestiy.mywallet's Android client is in the Firebase project nestiy-6a9d7
-  // (482392428890, My Grocery's), and Google needs the server client from that same project
-  // (else error 10), so Android uses its "web" client, which nestiy.com also accepts.
+  // The token is addressed to the website's own Google client ID; the website tells us which one
+  // it uses. My Wallet's iOS and Android OAuth clients are in that same Google Cloud project
+  // (NestiyWebPage, 599386397163), so iPhone and Android work the same way.
   Future<GoogleSignIn> _googleClient() async {
     if (_google != null) return _google!;
-    var serverClientId = AppConfig.googleAndroidServerClientId;
-    if (Platform.isIOS) {
-      final cfg = await api.get('auth', 'config');
-      serverClientId = (cfg['googleClientId'] as String?) ?? '';
-      if (serverClientId.isEmpty) throw ApiException('Google sign-in is not set up on the Nestiy website yet.');
-    }
+    final cfg = await api.get('auth', 'config');
+    final serverClientId = (cfg['googleClientId'] as String?) ?? '';
+    if (serverClientId.isEmpty) throw ApiException('Google sign-in is not set up on the Nestiy website yet.');
     return _google = GoogleSignIn(
       scopes: const ['email', 'profile'],
       clientId: Platform.isIOS ? AppConfig.googleIosClientId : null,

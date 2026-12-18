@@ -3,12 +3,15 @@
 # signed universal APK through the Play Developer API (generatedApks); uploads nothing.
 name: Play signing check
 
+# Runs when this file changes (set CHECK_VERSION_CODE below) or from the Actions tab.
 on:
+  push:
+    paths: ['.github/workflows/play-signing-check.yml']
   workflow_dispatch:
     inputs:
       version_code:
         description: Version code to check (e.g. 1014)
-        required: true
+        required: false
 
 jobs:
   check:
@@ -19,7 +22,7 @@ jobs:
       - name: Download Play's signed APK
         env:
           SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_CODE: ${{ inputs.version_code || '1014' }}
         run: |
           pip install --quiet google-auth requests
           python3 - <<'EOF'

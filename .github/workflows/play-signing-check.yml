@@ -3,7 +3,8 @@
 # signed universal APK through the Play Developer API (generatedApks); uploads nothing.
 name: Play signing check
 
-# Runs when this file changes (set CHECK_VERSION_CODE below) or from the Actions tab.
+# Runs when this file changes (the version code below) or from the Actions tab. Also keeps the
+# Play-signed APK with the run, for testing on real devices (e.g. BrowserStack).
 on:
   push:
     paths: ['.github/workflows/play-signing-check.yml']
@@ -22,7 +23,7 @@ jobs:
       - name: Download Play's signed APK
         env:
           SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          VERSION_CODE: ${{ inputs.version_code || '1014' }}
+          VERSION_CODE: ${{ inputs.version_code || '1015' }}
         run: |
           pip install --quiet google-auth requests
           python3 - <<'EOF'
@@ -56,3 +57,10 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs play.apk | grep -Ei "verified using|signer|SHA-1|SHA-256|minSdk|lineage" || true
           echo "--- rotation lineage (if any) ---"
           "$APKSIGNER" lineage --in play.apk --print-certs 2>&1 | grep -Ei "signer|SHA-1|SHA-256" || echo "no lineage"
+
+      - name: Keep Play's signed APK with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-wallet-play-signed-apk
+          path: play.apk
+          retention-days: 14

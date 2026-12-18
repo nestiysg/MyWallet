@@ -1,0 +1,55 @@
+# Prints the signing fingerprints (SHA-1) of the APK Google Play actually installs for a version
+# code, so Google sign-in's Android OAuth clients can be matched to it. Downloads Play's own
+# signed universal APK through the Play Developer API (generatedApks); uploads nothing.
+name: Play signing check
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: Version code to check (e.g. 1014)
+        required: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE_NAME: com.nestiy.mywallet
+    steps:
+      - name: Download Play's signed APK
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          pip install --quiet google-auth requests
+          python3 - <<'EOF'
+          import json, os, sys, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          creds = service_account.Credentials.from_service_account_info(
+              json.loads(os.environ['SERVICE_ACCOUNT']),
+              scopes=['https://www.googleapis.com/auth/androidpublisher'])
+          creds.refresh(Request())
+          h = {'Authorization': f'Bearer {creds.token}'}
+          base = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{os.environ['PACKAGE_NAME']}/generatedApks/{os.environ['VERSION_CODE']}"
+          r = requests.get(base, headers=h)
+          print('generatedApks', r.status_code)
+          if r.status_code != 200:
+              print(r.text); sys.exit(1)
+          data = r.json()
+          for g in data.get('generatedApks', []):
+              print('Play signing certificate SHA-256 (as Play reports it):', g.get('certificateSha256Hash'))
+          g = next(g for g in data['generatedApks'] if g.get('generatedUniversalApk'))
+          d = g['generatedUniversalApk']['downloadId']
+          apk = requests.get(f'{base}/downloads/{d}:download', headers=h, params={'alt': 'media'})
+          print('download', apk.status_code, len(apk.content), 'bytes')
+          apk.raise_for_status()
+          open('play.apk', 'wb').write(apk.content)
+          EOF
+
+      - name: Print its signing certificates
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs play.apk | grep -Ei "verified using|signer|SHA-1|SHA-256|minSdk|lineage" || true
+          echo "--- rotation lineage (if any) ---"
+          "$APKSIGNER" lineage --in play.apk --print-certs 2>&1 | grep -Ei "signer|SHA-1|SHA-256" || echo "no lineage"
